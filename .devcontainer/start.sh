@@ -3,8 +3,6 @@
 # (make up rebuilds only what changed, make seed is idempotent and opens the demo case only once).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-# Same as containerEnv in devcontainer.json; set here too so a codespace created before it still gets it.
-export COMPOSE_FILE="docker-compose.yml:.devcontainer/compose.codespaces.yml"
 
 echo "Waiting for Docker..."
 for _ in $(seq 60); do docker info >/dev/null 2>&1 && break; sleep 1; done
@@ -12,7 +10,7 @@ docker info >/dev/null 2>&1 || { echo "Docker did not start. Rebuild the codespa
 
 command -v make >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq make; }
 
-make up
+make up   # in a codespace this builds with .devcontainer/build-images.sh (see Makefile)
 
 echo "Waiting for the API..."
 for _ in $(seq 90); do
