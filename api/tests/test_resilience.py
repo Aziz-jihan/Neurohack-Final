@@ -169,3 +169,23 @@ def test_ranker_breaker_skips_the_network(monkeypatch):
         client.rank_remote([{"dma_id": "D", "factors": {}}])
     h = client.health()
     assert h["ok"] is False and h["open"] is True
+
+
+# ---------- Phase 11: metrics ----------
+
+def test_metrics_expose_state_and_route_templates(conn):
+    api.get("/api/dma/DMA-GUL-014")
+    api.get("/api/dma/DMA-MDP-007")
+    text = api.get("/metrics/").text
+    assert 'dependency_up{dependency="db"} 1.0' in text and "api_read_only 0.0" in text
+    assert "queue_items 8.0" in text and 'dma_priority{dma_id="DMA-GUL-014"}' in text
+    assert 'route="/api/dma/{dma_id}"' in text and "DMA-MDP-007\",status" not in text   # templates, not raw paths
+    assert "/metrics" not in "".join(l for l in text.splitlines() if l.startswith("http_requests_total"))
+
+
+def test_metrics_show_read_only(conn, monkeypatch):
+    _db_down(monkeypatch)
+    with pytest.raises(psycopg.OperationalError):
+        db.connect()
+    text = api.get("/metrics/").text
+    assert 'dependency_up{dependency="db"} 0.0' in text and "api_read_only 1.0" in text

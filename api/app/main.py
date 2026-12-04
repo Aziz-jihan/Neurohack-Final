@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from prometheus_client import make_asgi_app
 
-from app import db
+from app import db, observability
 from app.config import settings
 from app.health import check_db, check_redis
 from app.routers import analysis as analysis_router
@@ -59,6 +59,7 @@ app.include_router(analysis_router.router)
 app.include_router(queue_router.router)
 app.include_router(cases_router.router)
 app.include_router(dma_router.router)
+observability.register()
 app.mount("/metrics", make_asgi_app())
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -67,9 +68,13 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 async def access_log(request: Request, call_next):
     start = time.perf_counter()
     response = await call_next(request)
-    ms = (time.perf_counter() - start) * 1000
-    log.info(json.dumps({"event": "http", "method": request.method, "path": request.url.path,
-                         "status": response.status_code, "ms": round(ms, 1)}))
+    secs = time.perf_counter() - start
+    if request.url.path.startswith("/metrics"):
+        return response  # scrapes every few seconds: neither logged nor counted
+    route = observability.route_of(request)
+    observability.observe(request.method, route, response.status_code, secs)
+    log.info(json.dumps({"event": "http", "method": request.method, "route": route, "path": request.url.path,
+                         "status": response.status_code, "ms": round(secs * 1000, 1)}))
     return response
 
 

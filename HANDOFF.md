@@ -1,7 +1,7 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–10 are done and committed. **Next is Phase 11 (observability): ask the user first.**
+> progress log) and the docs it links. Phases 0–11 are done and committed. **Next is Phase 12 (load test): ask the user first.**
 > Last updated: 2026-12-04, end of Phase 8.
 
 ---
@@ -60,7 +60,7 @@ but **everything runs in the `api` container (Python 3.12)**. The `.venv` in the
 ## 4. Running it
 
 ```bash
-make up                    # build + start db, redis, ranker (:8001), api (:8000), ui (:8080)
+make up                    # build + start db, redis, ranker (:8001), api (:8000), ui (:8080), prometheus (:9090), grafana (:3000)
 make reset                 # clear data, load baseline + 280 generated history rows, re-rank, open demo CASE-0001
 make replay SCENARIO=B     # apply scenario A-E on top (reset first for a clean demo), re-rank
 make analyze               # roles + fusion + ranking; prints role table, fused results, queue
@@ -69,7 +69,7 @@ make cases                 # list cases with their audit trail
 make export-mocks          # regenerate docs/mocks/*.json from real API output (demo data untouched)
 make rerank                # rank the newest fusion run again
 make ranker-down / ranker-up   # fallback-ranker demo (stop / start the ranker container + re-rank)
-make test                  # pytest in api (147 tests, ~68 s) and ranker (4 tests) containers
+make test                  # pytest in api (149 tests, ~75 s) and ranker (4 tests) containers
 make validate              # offline validation -> generated/validation/report.json
 make ingest-invalid        # demo: invalid_ingest.csv -> 6/6 rows rejected with reasons
 make rejections            # rejection log
@@ -166,15 +166,14 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 11 (observability) — **ask the user before starting**
+## 7. Next: Phase 12 (load test) — **ask the user before starting**
 
-Phase 10 is done: see `docs/RESILIENCE.md`. Breakers for Postgres, Redis and the ranker live in
-`api/app/resilience.py` (background monitor every 5 s, fail fast, retry 1–10 s); last good copies for read-only
-mode in `api/app/lastgood.py`. Demo targets: `make db-down/db-up/redis-down/redis-up/deps`, `ranker-down/up`.
+Phase 11 is done: see `docs/OBSERVABILITY.md`. Prometheus + Grafana are in `docker-compose.yml`, config in
+`observability/`; API metrics in `api/app/observability.py` (HTTP per route template, scrape-time state
+collector). The Grafana dashboard's API traffic row is where the Phase 12 load test will show up.
 
-For Phase 11 see `PLAN.md` §5: Prometheus + Grafana containers and a provisioned dashboard. Metrics already
-emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total`,
-`ranker_requests_total`, `ranker_mode`. Breaker state is not yet a metric (`dependency_up{name}` would be easy).
+For Phase 12 see `PLAN.md` §5: Locust against `/api/queue`, `/api/dma/{id}`, `/api/status` etc. at 10/25/50
+users; record p50/p95/p99 and errors in `docs/LOADTEST.md` (Grafana screenshots during the run help).
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -185,7 +184,7 @@ emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion
 | 8 | Operator UI (done) | `docs/UI.md`; React 19 + Vite + Tailwind v4 + Leaflet; left: map critical sites/clusters, disagreement section, ingest panel |
 | 9 | Explanations EN + বাংলা (done) | `api/app/explain/templates.py`; sentences carry their source fields |
 | 10 | Resilience demos (done) | `docs/RESILIENCE.md`; breakers + read-only mode |
-| 11 | Observability | Prometheus + Grafana containers, provisioned dashboard; metrics already emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total` |
+| 11 | Observability (done) | `docs/OBSERVABILITY.md`; Prometheus :9090, Grafana :3000 |
 | 12 | Load test | Locust on `/api/queue` etc., 10/25/50 users, p50/p95/p99 + errors → `docs/LOADTEST.md` |
 | 13 | Scenario verification | make each of A–E replay cleanly from `make reset`; automated B and C assertions (mostly exist in `test_fusion.py`) |
 | 14 | Docs | README, ARCHITECTURE (+ diagram), RESPONSIBLE_DESIGN, RESILIENCE, LOADTEST; DATA_NOTE/VALIDATION/FUSION exist |

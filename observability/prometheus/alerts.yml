@@ -1,0 +1,41 @@
+# What an on-call person would want to hear about. No Alertmanager in the demo: firing alerts show in
+# Prometheus (http://localhost:9090/alerts) and on the Grafana dashboard.
+groups:
+  - name: neurahack
+    rules:
+      - alert: ApiReadOnly
+        expr: api_read_only == 1
+        for: 10s
+        labels: {severity: page}
+        annotations:
+          summary: "Database unreachable: the API is read-only (last saved picture, case changes paused)"
+      - alert: DependencyDown
+        expr: dependency_up == 0
+        for: 10s
+        labels: {severity: ticket}
+        annotations:
+          summary: "{{ $labels.dependency }} unreachable from the API"
+      - alert: RankerFallback
+        expr: ranker_mode == 0
+        for: 30s
+        labels: {severity: ticket}
+        annotations:
+          summary: "Queue ranked by the backup formula; every area needs review"
+      - alert: ApiDown
+        expr: up{job="api"} == 0
+        for: 15s
+        labels: {severity: page}
+        annotations:
+          summary: "The API is not answering Prometheus"
+      - alert: ServerErrors
+        expr: sum(rate(http_requests_total{status=~"5..", status!="503"}[1m])) > 0
+        for: 30s
+        labels: {severity: ticket}
+        annotations:
+          summary: "The API is answering with server errors (5xx other than planned 503)"
+      - alert: SlowQueue
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_seconds_bucket{route="/api/queue"}[1m]))) > 1
+        for: 1m
+        labels: {severity: ticket}
+        annotations:
+          summary: "p95 of GET /api/queue above 1 s"

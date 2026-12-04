@@ -14,7 +14,10 @@ import json
 import os
 from pathlib import Path
 
+import time
+
 from fastapi import FastAPI
+from prometheus_client import Counter, Histogram, make_asgi_app
 from pydantic import BaseModel, Field
 
 FACTORS = ("loss_risk", "impact", "sla_urgency", "report_signal")
@@ -34,6 +37,10 @@ class RankRequest(BaseModel):
 
 
 app = FastAPI(title="NeuraHack ranker", version=MODEL_VERSION)
+app.mount("/metrics", make_asgi_app())
+RANK_CALLS = Counter("ranker_rank_requests_total", "POST /rank calls served")
+RANK_ITEMS = Counter("ranker_ranked_items_total", "Areas ranked")
+RANK_SECONDS = Histogram("ranker_rank_seconds", "Time to rank one request")
 
 
 def score(factors: dict[str, float]) -> tuple[float, dict[str, float]]:
@@ -48,9 +55,13 @@ def health():
 
 @app.post("/rank")
 def rank(req: RankRequest):
+    t0 = time.perf_counter()
     out = []
     for it in req.items:
         p, c = score(it.factors)
         out.append({"dma_id": it.dma_id, "priority": p, "contributions": c})
     out.sort(key=lambda x: (-x["priority"], x["dma_id"]))
+    RANK_CALLS.inc()
+    RANK_ITEMS.inc(len(out))
+    RANK_SECONDS.observe(time.perf_counter() - t0)
     return {"model_version": MODEL_VERSION, "weights": WEIGHTS, "items": out}
