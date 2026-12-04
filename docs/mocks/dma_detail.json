@@ -1,95 +1,1309 @@
 {
-  "mock": true,
+  "_sample": "Sample generated from real API output by `make export-mocks` (baseline, DMA-GUL-014). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "rank": 1,
   "dma_id": "DMA-GUL-014",
-  "dma_name": "Gulshan 14",
-  "rank": 2,
-  "priority": 0.74,
-  "confidence": 0.48,
-  "review_required": true,
-  "pattern": "night_flow_uplift+report_cluster",
+  "dma_name": "Mohammadpur Beribadh",
+  "priority": 0.721,
+  "priority_live": 0.721,
+  "contributions": {
+    "loss_risk": 0.2887,
+    "impact": 0.2097,
+    "sla_urgency": 0.0975,
+    "report_signal": 0.125
+  },
+  "confidence": 0.948,
+  "review_required": false,
+  "review_reasons": [],
+  "pattern": "night_flow_uplift+pressure_stress+report_cluster",
   "next_step": "acoustic_survey",
-  "headline": "Suspected loss, needs verification: night flow +18%, 7 reports in 6h",
-  "policy_version": "fusion-0.1.0",
-  "model_version": "roles-0.1.0",
-  "data_as_of": "2026-12-03T14:32:00Z",
-  "frozen_at": "2026-12-03T14:32:00Z",
-  "factors": {"loss_risk": 0.26, "impact": 0.22, "sla_urgency": 0.12, "report_signal": 0.14},
-  "rules_fired": ["F3_signals_agree", "F4_stale_input_cap"],
+  "headline": "Suspected physical loss: night flow +19% vs baseline, drifting since 2025-11-29; est. 37–81 kL/day; 2 distinct citizen complaints",
+  "factors": {
+    "impact": 0.839,
+    "loss_risk": 0.825,
+    "sla_urgency": 0.65,
+    "report_signal": 0.5
+  },
+  "caveats": [],
+  "conflicts": [],
+  "alternatives": [],
+  "rules_fired": [
+    "F3"
+  ],
+  "confidence_parts": {
+    "coverage": 1.0,
+    "agreement": 1.0,
+    "lead_confidence": 0.898,
+    "freshness_factor": 1.0
+  },
+  "degraded": false,
+  "frozen_at": null,
+  "rank_frozen": false,
+  "frozen_from": null,
+  "case_id": "CASE-0001",
+  "case_status": "ACKNOWLEDGED",
+  "case_owner": "coordinator_night",
+  "case_assigned_to": "CREW-N1",
+  "case_wo_closed": false,
+  "suggested_crew": null,
+  "crew_suggestion": {
+    "crew_id": "CREW-N1",
+    "status": "assigned",
+    "case_id": "CASE-0001",
+    "needs_human_confirmation": false,
+    "reason": "Assigned by a person in CASE-0001 (ACKNOWLEDGED)."
+  },
+  "human_decides": [
+    "Whether to send a crew, and which one (the system only suggests).",
+    "Whether the suspected loss is real, after field verification.",
+    "Any customer, billing or enforcement action: the system makes no such decision."
+  ],
+  "auto_dispatch": false,
+  "model_version": "roles-1.0.0",
+  "policy_version": "fusion-1.0.0",
+  "ranker_mode": "model",
+  "ranker_version": "ranker-weighted-1.0.0",
+  "computed_at": "2026-12-04T06:29:39Z",
+  "data_as_of": "2025-12-01T16:14:00Z",
   "roles": {
     "temporal": {
-      "score": 0.78, "confidence": 0.75, "freshness": 1.0, "status": "ok",
+      "tags": [
+        "night_flow_uplift",
+        "apparent_loss_widening",
+        "drift"
+      ],
+      "score": 0.737,
+      "status": "ok",
+      "freshness": 1.0,
+      "confidence": 0.95,
       "evidence": {
-        "uplift_pct": 18.0,
-        "baseline_window": "28d (generated history, labelled)",
-        "cusum_alarm_since": "2026-11-27T21:00:00Z",
+        "cusum": 26.39,
+        "components": {
+          "loss": 0.63,
+          "cusum": 1.0,
+          "iforest": 1.0,
+          "night_flow": 0.62
+        },
+        "data_flags": [
+          "ok"
+        ],
+        "current_day": "2025-12-01",
+        "drift_since": "2025-11-29",
+        "night_flow_z": 15.7,
+        "artifact_flag": false,
+        "current_origin": "original",
+        "night_flow_kl_h": 21.5,
+        "inflow_change_pct": 6.1,
+        "real_history_days": 4,
+        "apparent_loss_kl_day": 72.0,
+        "baseline_window_days": 28,
+        "night_flow_uplift_pct": 18.6,
+        "consumption_change_pct": 1.1,
+        "baseline_generated_share": 1.0,
+        "baseline_night_flow_kl_h": 18.13,
+        "isolation_forest_anomaly": 1.0,
         "isolation_forest_outlier": true,
-        "nrw_band_kl_day": [42, 55],
-        "artifact_flag": false
-      }
+        "estimated_nrw_band_kl_day": [
+          37.2,
+          80.8
+        ],
+        "recent_billing_batch_days": [],
+        "excess_apparent_loss_kl_day": 37.2,
+        "baseline_apparent_loss_kl_day": 34.8
+      },
+      "model_version": "temporal-1.0.0"
     },
     "hydraulic": {
-      "score": 0.40, "confidence": 0.30, "freshness": 0.62, "status": "degraded",
+      "tags": [
+        "pressure_stress",
+        "pressure_drop_without_demand_rise",
+        "open_work_order"
+      ],
+      "score": 0.668,
+      "status": "ok",
+      "freshness": 1.0,
+      "confidence": 0.85,
       "evidence": {
-        "low_pressure_events_6h": 2,
-        "last_pressure_at": "2026-12-03T13:47:00Z",
-        "sensor_status": "stale",
-        "delay_minutes": 45,
-        "wo_id": "WO-8831",
-        "wo_open_days": 13
-      }
+        "events": [
+          {
+            "active": true,
+            "ts_end": null,
+            "event_id": "PE-4401",
+            "severity": "medium",
+            "ts_start": "2025-12-01T14:00:00Z",
+            "pressure_kpa": 142.0
+          }
+        ],
+        "components": {
+          "work_orders": 0.72,
+          "pressure_events": 0.65
+        },
+        "sensor_feed": [
+          {
+            "status": "live",
+            "freshness": 1.0,
+            "sensor_id": "SNS-GUL-14A",
+            "last_live_at": null
+          }
+        ],
+        "open_work_orders": [
+          {
+            "type": "suspected_leak",
+            "wo_id": "WO-8831",
+            "status": "open",
+            "open_days": 13.3,
+            "assignee_role": "crew_lead_night",
+            "sla_hours_remaining": 36.0
+          }
+        ],
+        "global_ingest_status": "ok",
+        "consumption_change_pct": 1.1,
+        "last_known_pressure_at": "2025-12-01T14:00:00Z",
+        "last_known_pressure_kpa": 142.0,
+        "low_pressure_events_24h": 1,
+        "active_low_pressure_events": 1
+      },
+      "model_version": "hydraulic-1.0.0"
     },
     "reports": {
-      "score": 0.65, "confidence": 0.70, "freshness": 1.0, "status": "ok",
+      "tags": [
+        "report_cluster"
+      ],
+      "score": 0.5,
+      "status": "ok",
+      "freshness": 1.0,
+      "confidence": 0.867,
       "evidence": {
-        "raw_reports_6h": 7,
-        "unique_clusters": 3,
-        "dup_ratio": 0.43,
-        "top_landmarks": ["Beribadh"],
-        "categories": {"low_pressure": 5, "visible_leak": 2}
-      }
+        "channels": {
+          "app": 1,
+          "social": 2
+        },
+        "clusters": [
+          {
+            "sample": "মোহাম্মদপুর বেড়িবাধে পানির চাপ খুব কম",
+            "reports": 2,
+            "category": "low_pressure",
+            "cluster_id": "CL-RPT-1001"
+          },
+          {
+            "sample": "Low pressure near Beribadh WASA line",
+            "reports": 1,
+            "category": "low_pressure",
+            "cluster_id": "CL-RPT-1002"
+          }
+        ],
+        "languages": {
+          "bn": 2,
+          "en": 1
+        },
+        "categories": {
+          "no_water": 1,
+          "low_pressure": 2
+        },
+        "social_share": 0.67,
+        "window_hours": 6,
+        "duplicate_ratio": 0.33,
+        "unique_clusters": 2,
+        "unique_locations": 3,
+        "older_reports_72h": 0,
+        "burst_span_minutes": 9,
+        "raw_reports_window": 3,
+        "resolution_methods": {
+          "dma_id_hint": 3
+        },
+        "language_label_mismatches": 1
+      },
+      "model_version": "reports-1.0.0"
     },
     "impact": {
-      "score": 0.85, "confidence": 0.90, "freshness": 1.0, "status": "ok",
+      "tags": [
+        "health_site_nearby",
+        "school_nearby",
+        "sla_at_risk"
+      ],
+      "score": 0.839,
+      "status": "ok",
+      "freshness": 1.0,
+      "confidence": 0.9,
       "evidence": {
-        "critical_sites": [{"type": "clinic", "name": "SITE-CLINIC-03 (synthetic)", "distance_m": 380}],
-        "sla_breach": true,
-        "crews_available": 1
-      }
+        "components": {
+          "population": 0.69,
+          "critical_sites": 0.92
+        },
+        "sla_urgency": 0.65,
+        "critical_sites": [
+          {
+            "name": "Mohammadpur Community Clinic",
+            "type": "clinic",
+            "in_dma": true,
+            "site_id": "SITE-001",
+            "distance_m": 147
+          },
+          {
+            "name": "Beribadh Govt Primary School",
+            "type": "school",
+            "in_dma": true,
+            "site_id": "SITE-002",
+            "distance_m": 240
+          }
+        ],
+        "population_est": 42000,
+        "crews_available": [
+          "CREW-N1"
+        ],
+        "open_work_orders": [
+          {
+            "type": "suspected_leak",
+            "wo_id": "WO-8831",
+            "urgency": 0.65,
+            "priority_hint": "high",
+            "sla_hours_remaining": 36.0
+          }
+        ],
+        "crews_in_home_zone": [
+          "CREW-N1"
+        ],
+        "crews_available_detail": [
+          {
+            "crew_id": "CREW-N1",
+            "crew_type": "acoustic_survey",
+            "base_zone_code": "GUL",
+            "max_jobs_per_shift": 2
+          }
+        ]
+      },
+      "model_version": "impact-1.0.0"
     }
   },
-  "caveats": ["Pressure feed delayed 45 min (rank frozen 14:32 UTC)"],
-  "conflicts": [],
-  "alternatives": [
-    "Demand increase (no heat or event signal found)",
-    "Meter drift at DMA inlet (inflow meter not flagged)"
-  ],
-  "human_decides": [
-    "Whether to dispatch the acoustic crew now or after pressure feed recovers",
-    "Whether excavation is justified after acoustic verification"
-  ],
-  "series": {
-    "night_flow": [
-      {"t": "2026-11-26T21:00:00Z", "value": 100.2, "origin": "generated"},
-      {"t": "2026-11-27T21:00:00Z", "value": 104.8, "origin": "generated"},
-      {"t": "2026-11-28T21:00:00Z", "value": 108.1, "origin": "generated"},
-      {"t": "2026-11-29T21:00:00Z", "value": 110.0, "origin": "generated"},
-      {"t": "2026-11-30T21:00:00Z", "value": 113.4, "origin": "original"},
-      {"t": "2026-12-01T21:00:00Z", "value": 115.9, "origin": "original"},
-      {"t": "2026-12-02T21:00:00Z", "value": 117.6, "origin": "original"},
-      {"t": "2026-12-03T21:00:00Z", "value": 118.0, "origin": "original"}
-    ],
-    "baseline": {"median": 100.0, "low": 95.5, "high": 104.5}
+  "snapshot_id": 2,
+  "run_id": 1,
+  "ranker_weights": {
+    "loss_risk": 0.35,
+    "impact": 0.25,
+    "sla_urgency": 0.15,
+    "report_signal": 0.25
   },
-  "reports": {
-    "clusters": [
-      {"cluster_id": "CL-1", "size": 4, "sample_text": "Beribadh er dike pani er chap khub kom", "lang": "banglish", "landmarks": ["Beribadh"], "first_at": "2026-12-03T09:10:00Z", "last_at": "2026-12-03T13:55:00Z"},
-      {"cluster_id": "CL-2", "size": 2, "sample_text": "Water leaking from road near the embankment", "lang": "en", "landmarks": ["Beribadh"], "first_at": "2026-12-03T11:02:00Z", "last_at": "2026-12-03T12:40:00Z"},
-      {"cluster_id": "CL-3", "size": 1, "sample_text": "বেড়িবাঁধ এলাকায় পানির চাপ কম", "lang": "bn", "landmarks": ["Beribadh"], "first_at": "2026-12-03T13:20:00Z", "last_at": "2026-12-03T13:20:00Z"}
+  "dma": {
+    "zone_code": "GUL",
+    "centroid_lat": 23.7563,
+    "centroid_lon": 90.3689,
+    "population_est": 42000,
+    "pipe_km_est": 18.2,
+    "parent_dma_id": null
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          90.366,
+          23.754
+        ],
+        [
+          90.371,
+          23.754
+        ],
+        [
+          90.371,
+          23.759
+        ],
+        [
+          90.366,
+          23.759
+        ],
+        [
+          90.366,
+          23.754
+        ]
+      ]
     ]
   },
-  "critical_sites": [{"type": "clinic", "name": "SITE-CLINIC-03 (synthetic)", "distance_m": 380}],
-  "sensors": [{"sensor": "pressure", "status": "stale", "last_live_at": "2026-12-03T13:47:00Z"}],
-  "geometry": null,
-  "case_id": null,
-  "suggested_crew": "CREW-ACOUSTIC-1"
+  "series": {
+    "night_flow": [
+      {
+        "t": "2025-10-24T00:00:00Z",
+        "value": 18.15,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-25T00:00:00Z",
+        "value": 18.57,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-26T00:00:00Z",
+        "value": 18.22,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-27T00:00:00Z",
+        "value": 18.44,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-28T00:00:00Z",
+        "value": 18.28,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-29T00:00:00Z",
+        "value": 18.11,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-30T00:00:00Z",
+        "value": 18.28,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-31T00:00:00Z",
+        "value": 18.01,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-01T00:00:00Z",
+        "value": 18.54,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-02T00:00:00Z",
+        "value": 18.83,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-03T00:00:00Z",
+        "value": 18.14,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-04T00:00:00Z",
+        "value": 18.49,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-05T00:00:00Z",
+        "value": 18.47,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-06T00:00:00Z",
+        "value": 18.59,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-07T00:00:00Z",
+        "value": 18.81,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-08T00:00:00Z",
+        "value": 18.91,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-09T00:00:00Z",
+        "value": 18.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-10T00:00:00Z",
+        "value": 18.08,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-11T00:00:00Z",
+        "value": 18.28,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-12T00:00:00Z",
+        "value": 17.37,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-13T00:00:00Z",
+        "value": 18.03,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-14T00:00:00Z",
+        "value": 18.23,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-15T00:00:00Z",
+        "value": 17.37,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-16T00:00:00Z",
+        "value": 17.59,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-17T00:00:00Z",
+        "value": 18.09,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-18T00:00:00Z",
+        "value": 18.08,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-19T00:00:00Z",
+        "value": 18.67,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-20T00:00:00Z",
+        "value": 17.55,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-21T00:00:00Z",
+        "value": 18.87,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-22T00:00:00Z",
+        "value": 18.04,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-23T00:00:00Z",
+        "value": 18.02,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-24T00:00:00Z",
+        "value": 18.19,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-25T00:00:00Z",
+        "value": 18.04,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-26T00:00:00Z",
+        "value": 18.13,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-27T00:00:00Z",
+        "value": 17.99,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-28T00:00:00Z",
+        "value": 18.2,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-29T00:00:00Z",
+        "value": 19.1,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-30T00:00:00Z",
+        "value": 19.8,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-12-01T00:00:00Z",
+        "value": 21.5,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      }
+    ],
+    "daily": [
+      {
+        "t": "2025-10-24T00:00:00Z",
+        "night_flow_kl_h": 18.15,
+        "inflow_kl": 708.2,
+        "metered_consumption_kl": 672.4,
+        "apparent_loss_kl": 35.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-25T00:00:00Z",
+        "night_flow_kl_h": 18.57,
+        "inflow_kl": 708.7,
+        "metered_consumption_kl": 675.6,
+        "apparent_loss_kl": 33.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-26T00:00:00Z",
+        "night_flow_kl_h": 18.22,
+        "inflow_kl": 732.8,
+        "metered_consumption_kl": 698.6,
+        "apparent_loss_kl": 34.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-27T00:00:00Z",
+        "night_flow_kl_h": 18.44,
+        "inflow_kl": 730.1,
+        "metered_consumption_kl": 693.3,
+        "apparent_loss_kl": 36.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-28T00:00:00Z",
+        "night_flow_kl_h": 18.28,
+        "inflow_kl": 729.5,
+        "metered_consumption_kl": 694.0,
+        "apparent_loss_kl": 35.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-29T00:00:00Z",
+        "night_flow_kl_h": 18.11,
+        "inflow_kl": 708.8,
+        "metered_consumption_kl": 675.9,
+        "apparent_loss_kl": 32.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-30T00:00:00Z",
+        "night_flow_kl_h": 18.28,
+        "inflow_kl": 726.1,
+        "metered_consumption_kl": 693.1,
+        "apparent_loss_kl": 33.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-31T00:00:00Z",
+        "night_flow_kl_h": 18.01,
+        "inflow_kl": 704.5,
+        "metered_consumption_kl": 669.7,
+        "apparent_loss_kl": 34.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-01T00:00:00Z",
+        "night_flow_kl_h": 18.54,
+        "inflow_kl": 730.1,
+        "metered_consumption_kl": 695.4,
+        "apparent_loss_kl": 34.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-02T00:00:00Z",
+        "night_flow_kl_h": 18.83,
+        "inflow_kl": 762.7,
+        "metered_consumption_kl": 725.1,
+        "apparent_loss_kl": 37.6,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-03T00:00:00Z",
+        "night_flow_kl_h": 18.14,
+        "inflow_kl": 735.7,
+        "metered_consumption_kl": 701.0,
+        "apparent_loss_kl": 34.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-04T00:00:00Z",
+        "night_flow_kl_h": 18.49,
+        "inflow_kl": 725.2,
+        "metered_consumption_kl": 690.8,
+        "apparent_loss_kl": 34.4,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-05T00:00:00Z",
+        "night_flow_kl_h": 18.47,
+        "inflow_kl": 728.0,
+        "metered_consumption_kl": 696.5,
+        "apparent_loss_kl": 31.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-06T00:00:00Z",
+        "night_flow_kl_h": 18.59,
+        "inflow_kl": 734.0,
+        "metered_consumption_kl": 700.0,
+        "apparent_loss_kl": 34.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-07T00:00:00Z",
+        "night_flow_kl_h": 18.81,
+        "inflow_kl": 716.4,
+        "metered_consumption_kl": 683.8,
+        "apparent_loss_kl": 32.6,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-08T00:00:00Z",
+        "night_flow_kl_h": 18.91,
+        "inflow_kl": 708.0,
+        "metered_consumption_kl": 676.3,
+        "apparent_loss_kl": 31.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-09T00:00:00Z",
+        "night_flow_kl_h": 18.2,
+        "inflow_kl": 733.8,
+        "metered_consumption_kl": 695.3,
+        "apparent_loss_kl": 38.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-10T00:00:00Z",
+        "night_flow_kl_h": 18.08,
+        "inflow_kl": 724.4,
+        "metered_consumption_kl": 687.0,
+        "apparent_loss_kl": 37.4,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-11T00:00:00Z",
+        "night_flow_kl_h": 18.28,
+        "inflow_kl": 741.0,
+        "metered_consumption_kl": 701.9,
+        "apparent_loss_kl": 39.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-12T00:00:00Z",
+        "night_flow_kl_h": 17.37,
+        "inflow_kl": 751.9,
+        "metered_consumption_kl": 713.9,
+        "apparent_loss_kl": 38.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-13T00:00:00Z",
+        "night_flow_kl_h": 18.03,
+        "inflow_kl": 741.3,
+        "metered_consumption_kl": 708.1,
+        "apparent_loss_kl": 33.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-14T00:00:00Z",
+        "night_flow_kl_h": 18.23,
+        "inflow_kl": 716.7,
+        "metered_consumption_kl": 681.0,
+        "apparent_loss_kl": 35.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-15T00:00:00Z",
+        "night_flow_kl_h": 17.37,
+        "inflow_kl": 712.9,
+        "metered_consumption_kl": 677.1,
+        "apparent_loss_kl": 35.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-16T00:00:00Z",
+        "night_flow_kl_h": 17.59,
+        "inflow_kl": 744.6,
+        "metered_consumption_kl": 708.8,
+        "apparent_loss_kl": 35.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-17T00:00:00Z",
+        "night_flow_kl_h": 18.09,
+        "inflow_kl": 737.4,
+        "metered_consumption_kl": 704.4,
+        "apparent_loss_kl": 33.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-18T00:00:00Z",
+        "night_flow_kl_h": 18.08,
+        "inflow_kl": 733.3,
+        "metered_consumption_kl": 699.5,
+        "apparent_loss_kl": 33.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-19T00:00:00Z",
+        "night_flow_kl_h": 18.67,
+        "inflow_kl": 725.3,
+        "metered_consumption_kl": 689.5,
+        "apparent_loss_kl": 35.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-20T00:00:00Z",
+        "night_flow_kl_h": 17.55,
+        "inflow_kl": 741.6,
+        "metered_consumption_kl": 705.8,
+        "apparent_loss_kl": 35.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-21T00:00:00Z",
+        "night_flow_kl_h": 18.87,
+        "inflow_kl": 721.7,
+        "metered_consumption_kl": 686.6,
+        "apparent_loss_kl": 35.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-22T00:00:00Z",
+        "night_flow_kl_h": 18.04,
+        "inflow_kl": 709.8,
+        "metered_consumption_kl": 672.7,
+        "apparent_loss_kl": 37.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-23T00:00:00Z",
+        "night_flow_kl_h": 18.02,
+        "inflow_kl": 735.0,
+        "metered_consumption_kl": 701.5,
+        "apparent_loss_kl": 33.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-24T00:00:00Z",
+        "night_flow_kl_h": 18.19,
+        "inflow_kl": 730.0,
+        "metered_consumption_kl": 697.0,
+        "apparent_loss_kl": 33.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-25T00:00:00Z",
+        "night_flow_kl_h": 18.04,
+        "inflow_kl": 733.3,
+        "metered_consumption_kl": 700.0,
+        "apparent_loss_kl": 33.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-26T00:00:00Z",
+        "night_flow_kl_h": 18.13,
+        "inflow_kl": 751.0,
+        "metered_consumption_kl": 716.5,
+        "apparent_loss_kl": 34.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-27T00:00:00Z",
+        "night_flow_kl_h": 17.99,
+        "inflow_kl": 764.7,
+        "metered_consumption_kl": 729.9,
+        "apparent_loss_kl": 34.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-28T00:00:00Z",
+        "night_flow_kl_h": 18.2,
+        "inflow_kl": 735.0,
+        "metered_consumption_kl": 700.0,
+        "apparent_loss_kl": 35.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-29T00:00:00Z",
+        "night_flow_kl_h": 19.1,
+        "inflow_kl": 747.0,
+        "metered_consumption_kl": 705.0,
+        "apparent_loss_kl": 42.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-30T00:00:00Z",
+        "night_flow_kl_h": 19.8,
+        "inflow_kl": 759.0,
+        "metered_consumption_kl": 704.0,
+        "apparent_loss_kl": 55.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-12-01T00:00:00Z",
+        "night_flow_kl_h": 21.5,
+        "inflow_kl": 778.0,
+        "metered_consumption_kl": 706.0,
+        "apparent_loss_kl": 72.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      }
+    ],
+    "baseline": {
+      "median": 18.135,
+      "low": 17.705,
+      "high": 18.565,
+      "sigma": 0.215,
+      "band": "median ± 2 robust sigma (1.4826 × MAD)",
+      "window_start": "2025-10-31T00:00:00Z",
+      "window_end": "2025-11-28T00:00:00Z",
+      "days": 28,
+      "generated_share": 1.0
+    },
+    "quality_overlays": [],
+    "units": {
+      "night_flow": "kL/h (daily minimum night flow)",
+      "daily": "kL/day"
+    }
+  },
+  "reports": {
+    "window_hours": 6,
+    "clusters": [
+      {
+        "cluster_id": "CL-RPT-1001",
+        "size": 2,
+        "sample_text": "মোহাম্মদপুর বেড়িবাধে পানির চাপ খুব কম",
+        "lang": "bn",
+        "languages": {
+          "bn": 2
+        },
+        "landmarks": [
+          "Beribadh"
+        ],
+        "channels": {
+          "social": 2
+        },
+        "categories": {
+          "low_pressure": 1,
+          "no_water": 1
+        },
+        "first_at": "2025-12-01T16:05:00Z",
+        "last_at": "2025-12-01T16:14:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-1001",
+          "RPT-1003"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-1002",
+        "size": 1,
+        "sample_text": "Low pressure near Beribadh WASA line",
+        "lang": "en",
+        "languages": {
+          "en": 1
+        },
+        "landmarks": [
+          "Beribadh"
+        ],
+        "channels": {
+          "app": 1
+        },
+        "categories": {
+          "low_pressure": 1
+        },
+        "first_at": "2025-12-01T16:12:00Z",
+        "last_at": "2025-12-01T16:12:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-1002"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "report_id": "RPT-1001",
+        "ts": "2025-12-01T16:05:00Z",
+        "channel": "social",
+        "text": "মোহাম্মদপুর বেড়িবাধে পানির চাপ খুব কম",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Beribadh",
+        "cluster_id": "CL-RPT-1001",
+        "category": "low_pressure",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-1002",
+        "ts": "2025-12-01T16:12:00Z",
+        "channel": "app",
+        "text": "Low pressure near Beribadh WASA line",
+        "lang_label": "en",
+        "lang_detected": "en",
+        "landmark": "Beribadh",
+        "cluster_id": "CL-RPT-1002",
+        "category": "low_pressure",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-1003",
+        "ts": "2025-12-01T16:14:00Z",
+        "channel": "social",
+        "text": "বেড়িবাধে পানি আসে না পুরো রাত",
+        "lang_label": "mixed",
+        "lang_detected": "bn",
+        "landmark": "Beribadh",
+        "cluster_id": "CL-RPT-1001",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": "RPT-1001"
+      }
+    ]
+  },
+  "critical_sites": [
+    {
+      "type": "clinic",
+      "name": "Mohammadpur Community Clinic",
+      "distance_m": 147,
+      "in_dma": true,
+      "site_id": "SITE-001"
+    },
+    {
+      "type": "school",
+      "name": "Beribadh Govt Primary School",
+      "distance_m": 240,
+      "in_dma": true,
+      "site_id": "SITE-002"
+    }
+  ],
+  "sensors": [
+    {
+      "sensor": "SNS-GUL-14A",
+      "status": "live",
+      "last_live_at": null,
+      "minutes_since_live": null,
+      "freshness": 1.0
+    }
+  ],
+  "last_known_pressure": {
+    "kpa": 142.0,
+    "at": "2025-12-01T14:00:00Z"
+  },
+  "work_orders": [
+    {
+      "wo_id": "WO-8831",
+      "dma_id": "DMA-GUL-014",
+      "opened_at": "2025-11-18T08:00:00Z",
+      "type": "suspected_leak",
+      "status": "open",
+      "priority_hint": "high",
+      "sla_hours_remaining": 36.0,
+      "assignee_role": "crew_lead_night",
+      "closed_at": null,
+      "resolution_code": null,
+      "notes": null,
+      "origin": "original",
+      "history": []
+    }
+  ],
+  "case": {
+    "case_id": "CASE-0001",
+    "dma_id": "DMA-GUL-014",
+    "status": "ACKNOWLEDGED",
+    "owner": "coordinator_night",
+    "assigned_to": "CREW-N1",
+    "assigned_role": "crew_lead_night",
+    "next_step": "acoustic_survey",
+    "pattern_at_open": "night_flow_uplift+pressure_stress+report_cluster",
+    "linked_wo": "WO-8831",
+    "linked_wo_status": "open",
+    "priority_at_open": 0.721,
+    "confidence_at_open": 0.948,
+    "snapshot_at_open": 1,
+    "data_as_of_at_open": "2025-12-01T16:14:00Z",
+    "resolution_code": null,
+    "close_reason": null,
+    "created_at": "2026-12-04T06:29:39Z",
+    "updated_at": "2026-12-04T06:29:39Z",
+    "allowed_actions": [
+      "start",
+      "escalate",
+      "close_false_positive"
+    ],
+    "wo_closed": false,
+    "human_decides": true,
+    "audit": [
+      {
+        "id": 1,
+        "case_id": "CASE-0001",
+        "at": "2026-12-04T06:29:39Z",
+        "data_as_of": "2025-12-01T16:14:00Z",
+        "actor": "coordinator_night",
+        "actor_role": "coordinator",
+        "action": "create",
+        "from_status": null,
+        "to_status": "NEW",
+        "note": "Demo case: opened from queue rank #1 (night_flow_uplift+pressure_stress+report_cluster)",
+        "details": {
+          "linked_wo": "WO-8831",
+          "queue_rank": 1,
+          "snapshot_id": 1,
+          "linked_wo_auto": true,
+          "review_required": false
+        }
+      },
+      {
+        "id": 2,
+        "case_id": "CASE-0001",
+        "at": "2026-12-04T06:29:39Z",
+        "data_as_of": "2025-12-01T16:14:00Z",
+        "actor": "coordinator_night",
+        "actor_role": "coordinator",
+        "action": "assign",
+        "from_status": "NEW",
+        "to_status": "ASSIGNED",
+        "note": "Confirmed suggested crew CREW-N1: acoustic survey",
+        "details": {
+          "crew": {
+            "crew_id": "CREW-N1",
+            "crew_type": "acoustic_survey",
+            "available_now": true
+          },
+          "suggested_crew": "CREW-N1",
+          "confirmed_suggestion": true
+        }
+      },
+      {
+        "id": 3,
+        "case_id": "CASE-0001",
+        "at": "2026-12-04T06:29:39Z",
+        "data_as_of": "2025-12-01T16:14:00Z",
+        "actor": "crew_lead_night",
+        "actor_role": "crew_lead",
+        "action": "acknowledge",
+        "from_status": "ASSIGNED",
+        "to_status": "ACKNOWLEDGED",
+        "note": "Acknowledged by crew lead (demo)",
+        "details": {}
+      }
+    ]
+  },
+  "past_cases": [],
+  "served_from": "db"
 }

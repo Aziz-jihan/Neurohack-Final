@@ -1,8 +1,8 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–6 are done and committed. **Start at Phase 7.**
-> Last updated: 2026-12-04, end of Phase 6.
+> progress log) and the docs it links. Phases 0–7 are done and committed. **Next is Phase 8 (UI): ask the user first.**
+> Last updated: 2026-12-04, end of Phase 7.
 
 ---
 
@@ -34,7 +34,7 @@ optional polish at the very end, if ever).
 |---|---|
 | Repo (work here) | `/home/jihan/Desktop/NeroHack Finals/Neurohack-Final` |
 | GitHub | `https://github.com/Aziz-jihan/Neurohack-Final` (branch `main`) |
-| Push state | **local `main` is ahead of origin (Phases 1–6 + handoff not pushed). Ask the user before pushing.** |
+| Push state | **local `main` is ahead of origin (Phases 1–7 + handoff not pushed). Ask the user before pushing.** |
 | Original Data_Pack (zip extract) | `/home/jihan/Desktop/NeroHack Finals/Data_Pack/Data_Pack/` (also has `__MACOSX` junk). A copy lives in the repo at `Data_Pack/` and is committed |
 | Master plan + checklist + progress log | `PLAN.md` (tick items, add a progress-log row at the end of each phase) |
 | Docs written so far | `docs/API_CONTRACT.md`, `docs/DATA_NOTE.md`, `docs/VALIDATION.md`, `docs/FUSION.md`, `docs/RANKING.md`, `docs/mocks/*.json` |
@@ -64,9 +64,10 @@ make replay SCENARIO=B     # apply scenario A-E on top (reset first for a clean 
 make analyze               # roles + fusion + ranking; prints role table, fused results, queue
 make queue                 # print the ranked queue with crew suggestions
 make cases                 # list cases with their audit trail
+make export-mocks          # regenerate docs/mocks/*.json from real API output (demo data untouched)
 make rerank                # rank the newest fusion run again
 make ranker-down / ranker-up   # fallback-ranker demo (stop / start the ranker container + re-rank)
-make test                  # pytest in api (118 tests, ~45 s) and ranker (4 tests) containers
+make test                  # pytest in api (137 tests, ~55 s) and ranker (4 tests) containers
 make validate              # offline validation -> generated/validation/report.json
 make ingest-invalid        # demo: invalid_ingest.csv -> 6/6 rows rejected with reasons
 make rejections            # rejection log
@@ -76,11 +77,12 @@ API: `POST /api/ingest/{source}`, `POST /api/replay/{A-E}`, `POST /api/reset`, `
 `GET /api/ingest/runs`, `GET /api/history/summary`, `POST /api/analysis/run`,
 `GET /api/analysis/latest?dma_id=`, `GET /api/queue`, `POST /api/queue/rerank`, `GET /api/crews`,
 `/api/cases` (+ `/{id}`, `/transition`, `/audit`, `/audit.csv`, `/api/cases/audit.csv`), `/health`, `/ready`, `/metrics/`.
-**Still mock (`"mock": true`, from `docs/mocks/`):** `/api/status`, `/api/dma/{id}`. Phase 7 replaces them.
+`GET /api/dma/{id}`, `GET /api/dma/{id}/explain` (stub), `GET /api/status`. **No mock endpoints remain.**
+`docs/mocks/*.json` are now samples of real output (baseline + B/C/E variants) for the UI work.
 
 Role-down demo: `docker compose exec -e NH_DISABLED_ROLES=hydraulic api python -m app.ingest.cli analyze`.
 
-## 5. What is built (Phases 0–6)
+## 5. What is built (Phases 0–7)
 
 ```
 Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Postgres
@@ -100,7 +102,7 @@ Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Pos
 
 | Area | Files | Notes |
 |---|---|---|
-| Config | `api/app/config.py` | every threshold/weight/version, `NH_*` env overrides. Versions: api 0.6.0, `fusion-1.0.0`, `roles-1.0.0`; crew skill map `crew_skills_for_step` |
+| Config | `api/app/config.py` | every threshold/weight/version, `NH_*` env overrides. Versions: api 0.7.0, `fusion-1.0.0`, `roles-1.0.0`; crew skill map `crew_skills_for_step` |
 | DB | `api/app/db/schema.sql`, `db/__init__.py` | plain psycopg, schema applied idempotently at startup; `DATA_TABLES` list drives `reset` |
 | Ingest | `api/app/ingest/{normalize,pipeline,writers,cli}.py`, `routers/ingest.py` | schema-driven coercion + jsonschema; bad rows → `ingest_rejections` (PII redacted); idempotent upserts; Scenario C = flag overlays + sensor status; Scenario E = WO merge with `work_order_history` |
 | History | `api/app/history/{generator,validation_set}.py` | 35 days/DMA anchored on earliest `ok` real row, seed 2026; validation set = 12 synthetic `DMA-VAL-*` DMAs with injected patterns |
@@ -110,6 +112,8 @@ Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Pos
 | Ranker service | `ranker/{ranker.py,weights.json,tests/}` | FastAPI :8001, `POST /rank`, `/health`; `ranker-weighted-1.0.0` |
 | Ranking | `api/app/ranking/{client,queue,crews}.py`, `routers/queue.py` | client + fallback (500 ms), freeze, greedy crews, snapshots + Redis, auto re-check every 15 s on `GET /api/queue`. Details: `docs/RANKING.md` |
 | Cases | `api/app/cases/workflow.py`, `routers/cases.py` | state machine, audit, CSV, WO sync (`sync_work_orders`, run before every re-rank), `seed_demo_case` |
+| Read models | `api/app/views/{dma,status,mocks}.py`, `routers/dma.py` | DMA detail (Redis per snapshot+computed_at), status (each part isolated, `problems`), mock exporter |
+| Errors | `api/app/main.py` | handlers: HTTPException / validation / `psycopg.OperationalError` → 503 / any → 500, all `{"detail": {"error","message"}}` |
 | Validation | `api/app/validation/evaluate.py` | leak precision 1.00 / recall 0.93, holdout BRD-005 rank 3/8 |
 | Tests | `api/tests/test_{phase0,ingest,history,roles,fusion,ranking}.py`, `ranker/tests/` | DB tests use an **isolated Postgres schema** per test module (fixture sets `settings.db_schema`), never the demo data |
 
@@ -160,23 +164,19 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 7 (real API)
+## 7. Next: Phase 8 (Operator UI) — **ask the user before starting**
 
-Checklist in `PLAN.md` §Phase 7. Remaining mocks in `main.py`: `/api/status`, `/api/dma/{id}`.
+The user wants to customise the frontend themselves. Do not touch `ui/` until they say how they want to
+proceed (they may build it, or ask for a base to customise). What they need to know:
+- Contract: `docs/API_CONTRACT.md` (contract-0.2.0); samples: `docs/mocks/*.json` (real output, B/C/E variants).
+- UI checklist in `PLAN.md` §Phase 8: status bar, queue, Leaflet map (polygons for GUL-014 + MDP-007, centroids for
+  the rest, `geometry` null otherwise), evidence drawer (roles, series with generated history shaded,
+  `series.baseline` band, clusters), case actions (`allowed_actions` on each case), banners (`banners[]` on the
+  queue), Bangla toggle (Phase 9 explanations; bundle Noto Sans Bengali), role switcher.
+- The UI container is nginx serving the Vite build with `/api` proxied to the API (Phase 0 shell).
 
-1. **`GET /api/dma/{id}`**: newest queue item for the DMA + role evidence (`engine.latest(conn, dma_id)`), alternatives,
-   human_decides, `series.night_flow` from `dma_metrics` (with `origin`, so generated history can be shaded) and
-   baseline band (R1 evidence), `reports.clusters` from `citizen_reports` (cluster_id, size, sample text, lang,
-   landmarks, first/last), critical sites (R4 evidence), sensors (`sensor_status`), geometry (`dma.geometry` or null),
-   open case. 404 for unknown DMA.
-2. **`GET /api/status`**: feed status per source/DMA/sensor (`sensor_status`, `feed_state`, newest ts per table vs data
-   clock), ranker mode/version (`ranking.client.health()` + latest snapshot), role health (`role_runs.role_status`),
-   versions, last refresh, open-case counts.
-3. **`GET /api/dma/{id}/explain?lang=en|bn`** is Phase 9; a stub that returns the fused headline + caveats is fine now.
-4. Consistent error format: add exception handlers so 422 validation errors and unexpected 500s also come back as
-   `{"detail": {"error", "message"}}` (keep details for 422 under `detail.fields`).
-5. Regenerate `docs/mocks/*.json` from real output (reset baseline; B and C variants are useful for the UI work).
-6. Then **STOP before Phase 8 (UI)** and check with the user.
+If the user wants to skip ahead instead, Phases 9–13 do not depend on the UI (explanations, resilience, Grafana,
+Locust, scenario checks).
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -199,6 +199,8 @@ Checklist in `PLAN.md` §Phase 7. Remaining mocks in `main.py`: `/api/status`, `
   (`make replay` etc.) run in a separate process.
 - In Scenario C the frozen priorities equal the live ones (priority factors don't use the stale
   pressure value), so the freeze shows as labels/caveats rather than a changed order.
+- DMA detail Redis entries expire after 1 h; keyed by snapshot id + computed_at (ids restart after reset).
+- `/api/dma/{id}/explain` is a stub (English headline + caveats) until Phase 9.
 - Case audit `at` is wall-clock (2026), `data_as_of` is the data clock (2025-12-01): both are stored on purpose.
 - Every case create/transition calls `rerank_from_db` (a new queue snapshot each time; cheap with 8 DMAs).
 - A degraded, low-confidence item can still take the only free crew in the greedy suggestion

@@ -1,0 +1,1440 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (scenario B, DMA-DHN-003). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "rank": 3,
+  "dma_id": "DMA-DHN-003",
+  "dma_name": "Dhanmondi Rd 27 West",
+  "priority": 0.325,
+  "priority_live": 0.325,
+  "contributions": {
+    "loss_risk": 0.0,
+    "impact": 0.1745,
+    "sla_urgency": 0.0,
+    "report_signal": 0.15
+  },
+  "confidence": 0.27,
+  "review_required": true,
+  "review_reasons": [
+    "fusion: F2, F8"
+  ],
+  "pattern": "report_driven",
+  "next_step": "verify_on_site",
+  "headline": "Unverified report cluster: 10 reports, 6 distinct; meters and pressure normal. Verify first",
+  "factors": {
+    "loss_risk": 0.0,
+    "impact": 0.698,
+    "sla_urgency": 0.0,
+    "report_signal": 0.6
+  },
+  "caveats": [
+    "Meters and pressure show nothing unusual; 10 reports in the last 6 h collapse to 6 distinct complaints. Needs verification before any crew is committed.",
+    "80% came from social media within 18 min: possible repost/rumour wave."
+  ],
+  "conflicts": [],
+  "alternatives": [
+    "Local supply problem below DMA-meter level (building pump, service line).",
+    "Repost or rumour wave on social media.",
+    "Scheduled supply interruption not communicated."
+  ],
+  "rules_fired": [
+    "F2",
+    "F8"
+  ],
+  "confidence_parts": {
+    "agreement": 0.6,
+    "freshness_factor": 1.0,
+    "coverage": 1.0,
+    "lead_confidence": 0.45
+  },
+  "degraded": false,
+  "frozen_at": null,
+  "rank_frozen": false,
+  "frozen_from": null,
+  "case_id": null,
+  "case_status": null,
+  "case_owner": null,
+  "case_assigned_to": null,
+  "case_wo_closed": false,
+  "suggested_crew": null,
+  "crew_suggestion": {
+    "crew_id": null,
+    "status": "no_crew_available",
+    "needs_human_confirmation": true,
+    "reason": "No acoustic_survey / pressure_survey / meter_audit crew free at 2025-12-01T18:00:00Z: CREW-N1 already has 2/2 suggested jobs this shift; CREW-D1 off shift; CREW-D2 off shift; CREW-D3 off shift."
+  },
+  "human_decides": [
+    "Whether to send a crew, and which one (the system only suggests).",
+    "Whether the suspected loss is real, after field verification.",
+    "Any customer, billing or enforcement action: the system makes no such decision."
+  ],
+  "auto_dispatch": false,
+  "model_version": "roles-1.0.0",
+  "policy_version": "fusion-1.0.0",
+  "ranker_mode": "model",
+  "ranker_version": "ranker-weighted-1.0.0",
+  "computed_at": "2026-12-04T06:29:39Z",
+  "data_as_of": "2025-12-01T18:00:00Z",
+  "roles": {
+    "temporal": {
+      "score": 0.0,
+      "confidence": 0.855,
+      "freshness": 1.0,
+      "status": "ok",
+      "tags": [],
+      "evidence": {
+        "cusum": 0.0,
+        "components": {
+          "loss": 0.0,
+          "cusum": 0.0,
+          "iforest": 0.0,
+          "night_flow": 0.0
+        },
+        "data_flags": [
+          "ok"
+        ],
+        "current_day": "2025-12-01",
+        "drift_since": null,
+        "night_flow_z": -0.6,
+        "artifact_flag": false,
+        "current_origin": "scenario_B",
+        "night_flow_kl_h": 12.4,
+        "inflow_change_pct": 0.5,
+        "real_history_days": 4,
+        "apparent_loss_kl_day": 9.5,
+        "baseline_window_days": 28,
+        "night_flow_uplift_pct": -0.9,
+        "consumption_change_pct": 0.6,
+        "baseline_generated_share": 1.0,
+        "baseline_night_flow_kl_h": 12.51,
+        "isolation_forest_anomaly": 0.0,
+        "isolation_forest_outlier": false,
+        "estimated_nrw_band_kl_day": null,
+        "recent_billing_batch_days": [
+          "2025-11-30"
+        ],
+        "excess_apparent_loss_kl_day": -0.2,
+        "baseline_apparent_loss_kl_day": 9.7
+      },
+      "model_version": "temporal-1.0.0"
+    },
+    "hydraulic": {
+      "score": 0.0,
+      "confidence": 0.85,
+      "freshness": 1.0,
+      "status": "ok",
+      "tags": [],
+      "evidence": {
+        "events": [],
+        "components": {
+          "work_orders": 0.0,
+          "pressure_events": 0.0
+        },
+        "sensor_feed": [
+          {
+            "status": "live",
+            "freshness": 1.0,
+            "sensor_id": "SNS-DHN-03",
+            "last_live_at": null
+          }
+        ],
+        "open_work_orders": [],
+        "global_ingest_status": "ok",
+        "consumption_change_pct": 0.6,
+        "last_known_pressure_at": "2025-11-30T08:00:00Z",
+        "last_known_pressure_kpa": 155.0,
+        "low_pressure_events_24h": 0,
+        "active_low_pressure_events": 0
+      },
+      "model_version": "hydraulic-1.0.0"
+    },
+    "reports": {
+      "score": 0.6,
+      "confidence": 0.45,
+      "freshness": 1.0,
+      "status": "ok",
+      "tags": [
+        "report_cluster",
+        "viral_flood",
+        "mostly_unverified_social"
+      ],
+      "evidence": {
+        "channels": {
+          "app": 1,
+          "social": 8,
+          "call_center": 1
+        },
+        "clusters": [
+          {
+            "sample": "ধানমন্ডি ২৭-এ পানি নেই",
+            "reports": 5,
+            "category": "no_water",
+            "cluster_id": "CL-RPT-B-0001"
+          },
+          {
+            "sample": "চাপ একদম কম",
+            "reports": 1,
+            "category": "low_pressure",
+            "cluster_id": "CL-RPT-B-0004"
+          },
+          {
+            "sample": "WASA line dry Dhanmondi 27",
+            "reports": 1,
+            "category": "no_water",
+            "cluster_id": "CL-RPT-B-0005"
+          },
+          {
+            "sample": "ধানমন্ডি ২৭ জলাবদ্ধতা না পানি নেই",
+            "reports": 1,
+            "category": "no_water",
+            "cluster_id": "CL-RPT-B-0006"
+          },
+          {
+            "sample": "low pressure dhanmondi",
+            "reports": 1,
+            "category": "low_pressure",
+            "cluster_id": "CL-RPT-B-0007"
+          },
+          {
+            "sample": "help dhanmondi water",
+            "reports": 1,
+            "category": "no_water",
+            "cluster_id": "CL-RPT-B-0009"
+          }
+        ],
+        "languages": {
+          "bn": 6,
+          "en": 4
+        },
+        "categories": {
+          "no_water": 8,
+          "low_pressure": 2
+        },
+        "social_share": 0.8,
+        "window_hours": 6,
+        "duplicate_ratio": 0.4,
+        "unique_clusters": 6,
+        "unique_locations": 2,
+        "older_reports_72h": 0,
+        "burst_span_minutes": 18,
+        "raw_reports_window": 10,
+        "resolution_methods": {
+          "dma_id_hint": 7,
+          "gazetteer_exact": 3
+        },
+        "language_label_mismatches": 0
+      },
+      "model_version": "reports-1.0.0"
+    },
+    "impact": {
+      "score": 0.698,
+      "confidence": 0.9,
+      "freshness": 1.0,
+      "status": "ok",
+      "tags": [
+        "health_site_nearby"
+      ],
+      "evidence": {
+        "components": {
+          "population": 0.51,
+          "critical_sites": 0.8
+        },
+        "sla_urgency": 0.0,
+        "critical_sites": [
+          {
+            "name": "Dhanmondi Diagnostic Center",
+            "type": "clinic",
+            "in_dma": true,
+            "site_id": "SITE-003",
+            "distance_m": 188
+          }
+        ],
+        "population_est": 31000,
+        "crews_available": [
+          "CREW-N1"
+        ],
+        "open_work_orders": [
+          {
+            "type": "meter_audit",
+            "wo_id": "WO-9100",
+            "urgency": 0.0,
+            "priority_hint": "low",
+            "sla_hours_remaining": 120.0
+          }
+        ],
+        "crews_in_home_zone": [],
+        "crews_available_detail": [
+          {
+            "crew_id": "CREW-N1",
+            "crew_type": "acoustic_survey",
+            "base_zone_code": "GUL",
+            "max_jobs_per_shift": 2
+          }
+        ]
+      },
+      "model_version": "impact-1.0.0"
+    }
+  },
+  "snapshot_id": 3,
+  "run_id": 2,
+  "ranker_weights": {
+    "loss_risk": 0.35,
+    "impact": 0.25,
+    "sla_urgency": 0.15,
+    "report_signal": 0.25
+  },
+  "dma": {
+    "zone_code": "DHN",
+    "centroid_lat": 23.7461,
+    "centroid_lon": 90.3824,
+    "population_est": 31000,
+    "pipe_km_est": 12.4,
+    "parent_dma_id": null
+  },
+  "geometry": null,
+  "series": {
+    "night_flow": [
+      {
+        "t": "2025-10-24T00:00:00Z",
+        "value": 12.16,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-25T00:00:00Z",
+        "value": 12.34,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-26T00:00:00Z",
+        "value": 12.59,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-27T00:00:00Z",
+        "value": 12.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-28T00:00:00Z",
+        "value": 12.47,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-29T00:00:00Z",
+        "value": 12.39,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-30T00:00:00Z",
+        "value": 12.69,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-31T00:00:00Z",
+        "value": 12.62,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-01T00:00:00Z",
+        "value": 12.35,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-02T00:00:00Z",
+        "value": 12.48,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-03T00:00:00Z",
+        "value": 12.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-04T00:00:00Z",
+        "value": 12.61,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-05T00:00:00Z",
+        "value": 12.46,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-06T00:00:00Z",
+        "value": 12.56,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-07T00:00:00Z",
+        "value": 12.62,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-08T00:00:00Z",
+        "value": 12.41,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-09T00:00:00Z",
+        "value": 12.55,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-10T00:00:00Z",
+        "value": 12.63,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-11T00:00:00Z",
+        "value": 12.72,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-12T00:00:00Z",
+        "value": 12.18,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-13T00:00:00Z",
+        "value": 12.33,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-14T00:00:00Z",
+        "value": 12.29,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-15T00:00:00Z",
+        "value": 12.72,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-16T00:00:00Z",
+        "value": 12.84,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-17T00:00:00Z",
+        "value": 11.88,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-18T00:00:00Z",
+        "value": 12.39,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-19T00:00:00Z",
+        "value": 12.39,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-20T00:00:00Z",
+        "value": 12.15,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-21T00:00:00Z",
+        "value": 12.66,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-22T00:00:00Z",
+        "value": 12.54,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-23T00:00:00Z",
+        "value": 12.13,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-24T00:00:00Z",
+        "value": 12.41,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-25T00:00:00Z",
+        "value": 12.64,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-26T00:00:00Z",
+        "value": 12.77,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-27T00:00:00Z",
+        "value": 12.46,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-28T00:00:00Z",
+        "value": 12.4,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-29T00:00:00Z",
+        "value": 12.3,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-30T00:00:00Z",
+        "value": 12.5,
+        "origin": "original",
+        "flags": [
+          "billing_batch"
+        ]
+      },
+      {
+        "t": "2025-12-01T00:00:00Z",
+        "value": 12.4,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-12-01T18:00:00Z",
+        "value": 12.4,
+        "origin": "scenario_B",
+        "flags": [
+          "ok"
+        ]
+      }
+    ],
+    "daily": [
+      {
+        "t": "2025-10-24T00:00:00Z",
+        "night_flow_kl_h": 12.16,
+        "inflow_kl": 378.4,
+        "metered_consumption_kl": 368.6,
+        "apparent_loss_kl": 9.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-25T00:00:00Z",
+        "night_flow_kl_h": 12.34,
+        "inflow_kl": 391.2,
+        "metered_consumption_kl": 381.9,
+        "apparent_loss_kl": 9.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-26T00:00:00Z",
+        "night_flow_kl_h": 12.59,
+        "inflow_kl": 390.2,
+        "metered_consumption_kl": 380.0,
+        "apparent_loss_kl": 10.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-27T00:00:00Z",
+        "night_flow_kl_h": 12.8,
+        "inflow_kl": 393.0,
+        "metered_consumption_kl": 383.8,
+        "apparent_loss_kl": 9.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-28T00:00:00Z",
+        "night_flow_kl_h": 12.47,
+        "inflow_kl": 384.3,
+        "metered_consumption_kl": 374.3,
+        "apparent_loss_kl": 10.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-29T00:00:00Z",
+        "night_flow_kl_h": 12.39,
+        "inflow_kl": 384.4,
+        "metered_consumption_kl": 375.0,
+        "apparent_loss_kl": 9.4,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-30T00:00:00Z",
+        "night_flow_kl_h": 12.69,
+        "inflow_kl": 389.6,
+        "metered_consumption_kl": 379.7,
+        "apparent_loss_kl": 9.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-31T00:00:00Z",
+        "night_flow_kl_h": 12.62,
+        "inflow_kl": 378.7,
+        "metered_consumption_kl": 369.6,
+        "apparent_loss_kl": 9.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-01T00:00:00Z",
+        "night_flow_kl_h": 12.35,
+        "inflow_kl": 385.3,
+        "metered_consumption_kl": 375.4,
+        "apparent_loss_kl": 9.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-02T00:00:00Z",
+        "night_flow_kl_h": 12.48,
+        "inflow_kl": 400.7,
+        "metered_consumption_kl": 390.2,
+        "apparent_loss_kl": 10.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-03T00:00:00Z",
+        "night_flow_kl_h": 12.7,
+        "inflow_kl": 388.5,
+        "metered_consumption_kl": 378.9,
+        "apparent_loss_kl": 9.6,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-04T00:00:00Z",
+        "night_flow_kl_h": 12.61,
+        "inflow_kl": 389.9,
+        "metered_consumption_kl": 379.9,
+        "apparent_loss_kl": 10.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-05T00:00:00Z",
+        "night_flow_kl_h": 12.46,
+        "inflow_kl": 394.0,
+        "metered_consumption_kl": 384.7,
+        "apparent_loss_kl": 9.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-06T00:00:00Z",
+        "night_flow_kl_h": 12.56,
+        "inflow_kl": 383.8,
+        "metered_consumption_kl": 374.9,
+        "apparent_loss_kl": 8.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-07T00:00:00Z",
+        "night_flow_kl_h": 12.62,
+        "inflow_kl": 389.5,
+        "metered_consumption_kl": 379.7,
+        "apparent_loss_kl": 9.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-08T00:00:00Z",
+        "night_flow_kl_h": 12.41,
+        "inflow_kl": 392.3,
+        "metered_consumption_kl": 382.8,
+        "apparent_loss_kl": 9.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-09T00:00:00Z",
+        "night_flow_kl_h": 12.55,
+        "inflow_kl": 397.2,
+        "metered_consumption_kl": 387.9,
+        "apparent_loss_kl": 9.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-10T00:00:00Z",
+        "night_flow_kl_h": 12.63,
+        "inflow_kl": 396.2,
+        "metered_consumption_kl": 384.7,
+        "apparent_loss_kl": 11.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-11T00:00:00Z",
+        "night_flow_kl_h": 12.72,
+        "inflow_kl": 383.1,
+        "metered_consumption_kl": 373.2,
+        "apparent_loss_kl": 9.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-12T00:00:00Z",
+        "night_flow_kl_h": 12.18,
+        "inflow_kl": 389.5,
+        "metered_consumption_kl": 379.8,
+        "apparent_loss_kl": 9.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-13T00:00:00Z",
+        "night_flow_kl_h": 12.33,
+        "inflow_kl": 399.7,
+        "metered_consumption_kl": 390.1,
+        "apparent_loss_kl": 9.6,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-14T00:00:00Z",
+        "night_flow_kl_h": 12.29,
+        "inflow_kl": 371.8,
+        "metered_consumption_kl": 361.6,
+        "apparent_loss_kl": 10.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-15T00:00:00Z",
+        "night_flow_kl_h": 12.72,
+        "inflow_kl": 391.0,
+        "metered_consumption_kl": 380.2,
+        "apparent_loss_kl": 10.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-16T00:00:00Z",
+        "night_flow_kl_h": 12.84,
+        "inflow_kl": 388.3,
+        "metered_consumption_kl": 379.4,
+        "apparent_loss_kl": 8.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-17T00:00:00Z",
+        "night_flow_kl_h": 11.88,
+        "inflow_kl": 391.9,
+        "metered_consumption_kl": 382.8,
+        "apparent_loss_kl": 9.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-18T00:00:00Z",
+        "night_flow_kl_h": 12.39,
+        "inflow_kl": 380.0,
+        "metered_consumption_kl": 368.7,
+        "apparent_loss_kl": 11.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-19T00:00:00Z",
+        "night_flow_kl_h": 12.39,
+        "inflow_kl": 382.3,
+        "metered_consumption_kl": 372.7,
+        "apparent_loss_kl": 9.6,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-20T00:00:00Z",
+        "night_flow_kl_h": 12.15,
+        "inflow_kl": 402.6,
+        "metered_consumption_kl": 392.9,
+        "apparent_loss_kl": 9.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-21T00:00:00Z",
+        "night_flow_kl_h": 12.66,
+        "inflow_kl": 374.0,
+        "metered_consumption_kl": 364.9,
+        "apparent_loss_kl": 9.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-22T00:00:00Z",
+        "night_flow_kl_h": 12.54,
+        "inflow_kl": 384.0,
+        "metered_consumption_kl": 373.8,
+        "apparent_loss_kl": 10.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-23T00:00:00Z",
+        "night_flow_kl_h": 12.13,
+        "inflow_kl": 385.5,
+        "metered_consumption_kl": 375.9,
+        "apparent_loss_kl": 9.6,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-24T00:00:00Z",
+        "night_flow_kl_h": 12.41,
+        "inflow_kl": 400.2,
+        "metered_consumption_kl": 389.4,
+        "apparent_loss_kl": 10.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-25T00:00:00Z",
+        "night_flow_kl_h": 12.64,
+        "inflow_kl": 388.5,
+        "metered_consumption_kl": 377.7,
+        "apparent_loss_kl": 10.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-26T00:00:00Z",
+        "night_flow_kl_h": 12.77,
+        "inflow_kl": 395.1,
+        "metered_consumption_kl": 386.3,
+        "apparent_loss_kl": 8.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-27T00:00:00Z",
+        "night_flow_kl_h": 12.46,
+        "inflow_kl": 403.6,
+        "metered_consumption_kl": 393.1,
+        "apparent_loss_kl": 10.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-28T00:00:00Z",
+        "night_flow_kl_h": 12.4,
+        "inflow_kl": 390.0,
+        "metered_consumption_kl": 380.2,
+        "apparent_loss_kl": 9.8,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-29T00:00:00Z",
+        "night_flow_kl_h": 12.3,
+        "inflow_kl": 391.2,
+        "metered_consumption_kl": 381.0,
+        "apparent_loss_kl": 10.2,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-30T00:00:00Z",
+        "night_flow_kl_h": 12.5,
+        "inflow_kl": 391.5,
+        "metered_consumption_kl": 520.8,
+        "apparent_loss_kl": -129.3,
+        "origin": "original",
+        "flags": [
+          "billing_batch"
+        ]
+      },
+      {
+        "t": "2025-12-01T00:00:00Z",
+        "night_flow_kl_h": 12.4,
+        "inflow_kl": 392.0,
+        "metered_consumption_kl": 382.5,
+        "apparent_loss_kl": 9.5,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-12-01T18:00:00Z",
+        "night_flow_kl_h": 12.4,
+        "inflow_kl": 391.5,
+        "metered_consumption_kl": 382.0,
+        "apparent_loss_kl": 9.5,
+        "origin": "scenario_B",
+        "flags": [
+          "ok"
+        ]
+      }
+    ],
+    "baseline": {
+      "median": 12.51,
+      "low": 12.139,
+      "high": 12.881,
+      "sigma": 0.185,
+      "band": "median ± 2 robust sigma (1.4826 × MAD)",
+      "window_start": "2025-10-31T00:00:00Z",
+      "window_end": "2025-11-28T00:00:00Z",
+      "days": 28,
+      "generated_share": 1.0
+    },
+    "quality_overlays": [],
+    "units": {
+      "night_flow": "kL/h (daily minimum night flow)",
+      "daily": "kL/day"
+    }
+  },
+  "reports": {
+    "window_hours": 6,
+    "clusters": [
+      {
+        "cluster_id": "CL-RPT-B-0001",
+        "size": 5,
+        "sample_text": "ধানমন্ডি ২৭-এ পানি নেই",
+        "lang": "bn",
+        "languages": {
+          "bn": 4,
+          "en": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "social": 5
+        },
+        "categories": {
+          "no_water": 5
+        },
+        "first_at": "2025-12-01T17:00:00Z",
+        "last_at": "2025-12-01T17:18:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-B-0001",
+          "RPT-B-0002",
+          "RPT-B-0003",
+          "RPT-B-0008",
+          "RPT-B-0010"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-B-0004",
+        "size": 1,
+        "sample_text": "চাপ একদম কম",
+        "lang": "bn",
+        "languages": {
+          "bn": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "app": 1
+        },
+        "categories": {
+          "low_pressure": 1
+        },
+        "first_at": "2025-12-01T17:05:00Z",
+        "last_at": "2025-12-01T17:05:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-B-0004"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-B-0005",
+        "size": 1,
+        "sample_text": "WASA line dry Dhanmondi 27",
+        "lang": "en",
+        "languages": {
+          "en": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "social": 1
+        },
+        "categories": {
+          "no_water": 1
+        },
+        "first_at": "2025-12-01T17:06:00Z",
+        "last_at": "2025-12-01T17:06:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-B-0005"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-B-0006",
+        "size": 1,
+        "sample_text": "ধানমন্ডি ২৭ জলাবদ্ধতা না পানি নেই",
+        "lang": "bn",
+        "languages": {
+          "bn": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "social": 1
+        },
+        "categories": {
+          "no_water": 1
+        },
+        "first_at": "2025-12-01T17:08:00Z",
+        "last_at": "2025-12-01T17:08:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-B-0006"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-B-0007",
+        "size": 1,
+        "sample_text": "low pressure dhanmondi",
+        "lang": "en",
+        "languages": {
+          "en": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "call_center": 1
+        },
+        "categories": {
+          "low_pressure": 1
+        },
+        "first_at": "2025-12-01T17:10:00Z",
+        "last_at": "2025-12-01T17:10:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-B-0007"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-B-0009",
+        "size": 1,
+        "sample_text": "help dhanmondi water",
+        "lang": "en",
+        "languages": {
+          "en": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "social": 1
+        },
+        "categories": {
+          "no_water": 1
+        },
+        "first_at": "2025-12-01T17:15:00Z",
+        "last_at": "2025-12-01T17:15:00Z",
+        "in_window": true,
+        "report_ids": [
+          "RPT-B-0009"
+        ]
+      },
+      {
+        "cluster_id": "CL-RPT-1020",
+        "size": 1,
+        "sample_text": "Dhanmondi road e matro trickle",
+        "lang": "banglish",
+        "languages": {
+          "banglish": 1
+        },
+        "landmarks": [
+          "Dhanmondi 27"
+        ],
+        "channels": {
+          "ward_booth": 1
+        },
+        "categories": {
+          "low_pressure": 1
+        },
+        "first_at": "2025-11-28T11:30:00Z",
+        "last_at": "2025-11-28T11:30:00Z",
+        "in_window": false,
+        "report_ids": [
+          "RPT-1020"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "report_id": "RPT-1020",
+        "ts": "2025-11-28T11:30:00Z",
+        "channel": "ward_booth",
+        "text": "Dhanmondi road e matro trickle",
+        "lang_label": "en",
+        "lang_detected": "banglish",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-1020",
+        "category": "low_pressure",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0001",
+        "ts": "2025-12-01T17:00:00Z",
+        "channel": "social",
+        "text": "ধানমন্ডি ২৭-এ পানি নেই",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0001",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0002",
+        "ts": "2025-12-01T17:02:00Z",
+        "channel": "social",
+        "text": "ধানমন্ডি ২৭-এ পানি নেই",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0001",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": "RPT-B-0001"
+      },
+      {
+        "report_id": "RPT-B-0003",
+        "ts": "2025-12-01T17:03:00Z",
+        "channel": "social",
+        "text": "Dhanmondi 27 no water",
+        "lang_label": "en",
+        "lang_detected": "en",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0001",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": "RPT-B-0001"
+      },
+      {
+        "report_id": "RPT-B-0004",
+        "ts": "2025-12-01T17:05:00Z",
+        "channel": "app",
+        "text": "চাপ একদম কম",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0004",
+        "category": "low_pressure",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0005",
+        "ts": "2025-12-01T17:06:00Z",
+        "channel": "social",
+        "text": "WASA line dry Dhanmondi 27",
+        "lang_label": "en",
+        "lang_detected": "en",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0005",
+        "category": "no_water",
+        "resolution_method": "gazetteer_exact",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0006",
+        "ts": "2025-12-01T17:08:00Z",
+        "channel": "social",
+        "text": "ধানমন্ডি ২৭ জলাবদ্ধতা না পানি নেই",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0006",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0007",
+        "ts": "2025-12-01T17:10:00Z",
+        "channel": "call_center",
+        "text": "low pressure dhanmondi",
+        "lang_label": "en",
+        "lang_detected": "en",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0007",
+        "category": "low_pressure",
+        "resolution_method": "gazetteer_exact",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0008",
+        "ts": "2025-12-01T17:12:00Z",
+        "channel": "social",
+        "text": "ধানমন্ডি ২৭-এ পানি নেই",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0001",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": "RPT-B-0001"
+      },
+      {
+        "report_id": "RPT-B-0009",
+        "ts": "2025-12-01T17:15:00Z",
+        "channel": "social",
+        "text": "help dhanmondi water",
+        "lang_label": "en",
+        "lang_detected": "en",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0009",
+        "category": "no_water",
+        "resolution_method": "gazetteer_exact",
+        "duplicate_of": null
+      },
+      {
+        "report_id": "RPT-B-0010",
+        "ts": "2025-12-01T17:18:00Z",
+        "channel": "social",
+        "text": "ধানমন্ডি ২৭-এ পানি নেই",
+        "lang_label": "bn",
+        "lang_detected": "bn",
+        "landmark": "Dhanmondi 27",
+        "cluster_id": "CL-RPT-B-0001",
+        "category": "no_water",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": "RPT-B-0001"
+      }
+    ]
+  },
+  "critical_sites": [
+    {
+      "type": "clinic",
+      "name": "Dhanmondi Diagnostic Center",
+      "distance_m": 188,
+      "in_dma": true,
+      "site_id": "SITE-003"
+    }
+  ],
+  "sensors": [
+    {
+      "sensor": "SNS-DHN-03",
+      "status": "live",
+      "last_live_at": null,
+      "minutes_since_live": null,
+      "freshness": 1.0
+    }
+  ],
+  "last_known_pressure": {
+    "kpa": 155.0,
+    "at": "2025-11-30T08:00:00Z"
+  },
+  "work_orders": [
+    {
+      "wo_id": "WO-9100",
+      "dma_id": "DMA-DHN-003",
+      "opened_at": "2025-11-29T14:00:00Z",
+      "type": "meter_audit",
+      "status": "open",
+      "priority_hint": "low",
+      "sla_hours_remaining": 120.0,
+      "assignee_role": null,
+      "closed_at": null,
+      "resolution_code": null,
+      "notes": null,
+      "origin": "original",
+      "history": []
+    }
+  ],
+  "case": null,
+  "past_cases": [],
+  "served_from": "db"
+}

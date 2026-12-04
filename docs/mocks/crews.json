@@ -1,0 +1,90 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "data_as_of": "2025-12-01T16:14:00Z",
+  "snapshot_id": 2,
+  "items": [
+    {
+      "crew_id": "CREW-D1",
+      "name": "Day Acoustic Crew 1",
+      "skill": "acoustic_survey",
+      "shift": "day",
+      "status": "off_shift",
+      "on_shift": false,
+      "available": false,
+      "base_zone_code": "DHN",
+      "max_jobs_per_shift": 2,
+      "suggested_jobs": []
+    },
+    {
+      "crew_id": "CREW-D2",
+      "name": "Mirpur Pressure Survey Team",
+      "skill": "pressure_survey",
+      "shift": "day",
+      "status": "off_shift",
+      "on_shift": false,
+      "available": false,
+      "base_zone_code": "MDP",
+      "max_jobs_per_shift": 2,
+      "suggested_jobs": []
+    },
+    {
+      "crew_id": "CREW-D3",
+      "name": "Meter Audit Team",
+      "skill": "meter_audit",
+      "shift": "day",
+      "status": "off_shift",
+      "on_shift": false,
+      "available": false,
+      "base_zone_code": "JTR",
+      "max_jobs_per_shift": 3,
+      "suggested_jobs": []
+    },
+    {
+      "crew_id": "CREW-N1",
+      "name": "Night Acoustic Crew 1",
+      "skill": "acoustic_survey",
+      "shift": "night",
+      "status": "available",
+      "on_shift": true,
+      "available": true,
+      "base_zone_code": "GUL",
+      "max_jobs_per_shift": 2,
+      "suggested_jobs": [
+        "DMA-GUL-014",
+        "DMA-MDP-007"
+      ]
+    },
+    {
+      "crew_id": "CREW-N2",
+      "name": "Night Repair Crew 1",
+      "skill": "excavation_repair",
+      "shift": "night",
+      "status": "busy",
+      "on_shift": true,
+      "available": false,
+      "base_zone_code": "GUL",
+      "max_jobs_per_shift": 1,
+      "suggested_jobs": []
+    }
+  ],
+  "suggestions": [
+    {
+      "rank": 1,
+      "dma_id": "DMA-GUL-014",
+      "next_step": "acoustic_survey",
+      "crew_id": null,
+      "status": "assigned",
+      "reason": "Assigned by a person in CASE-0001 (ACKNOWLEDGED).",
+      "needs_human_confirmation": true
+    },
+    {
+      "rank": 2,
+      "dma_id": "DMA-MDP-007",
+      "next_step": "acoustic_survey",
+      "crew_id": "CREW-N1",
+      "status": "suggested",
+      "reason": "acoustic_survey crew on shift and available; job 2/2 this shift; based in zone GUL",
+      "needs_human_confirmation": true
+    }
+  ]
+}

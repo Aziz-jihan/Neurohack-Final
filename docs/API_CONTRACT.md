@@ -1,21 +1,25 @@
 # API Contract (frozen at Phase 0)
 
-Version: **contract-0.1.0**. The UI and backend both build against this. Changes need
-the whole team's agreement and a version bump here.
+Version: **contract-0.2.0** (Phase 7: every endpoint is real; no mocks remain in the API). The UI and backend
+both build against this. Changes need the whole team's agreement and a version bump here.
 
-> Field names for source data (metrics, reports, work orders) are provisional until
-> the Data_Pack schemas are read. Response shapes below are the contract the UI depends on.
+> `docs/mocks/*.json` are **samples of real API output** (`make export-mocks`, run in a throwaway schema):
+> `queue`, `dma_detail`, `status`, `crews`, `cases`, `case_detail`, `explain`, `error_invalid_transition`, plus
+> Scenario variants `queue_scenario_b|c`, `dma_detail_scenario_b|c`, `status_scenario_c`, `case_detail_scenario_e`.
+> Each has a `_sample` note saying which scenario it shows.
 
 ## Conventions
 - JSON, UTF-8. All timestamps are ISO-8601 **UTC** with `Z`. The UI converts to Bangladesh time (UTC+6) for display and labels it.
 - Scores, priorities and confidences are floats in **[0, 1]**.
 - Every list/queue response carries `policy_version`, `model_version` and `data_as_of`.
-- While an endpoint is still mocked, its response includes `"mock": true`.
-- Errors always look like:
+- Errors always look like (framework errors too: unknown route, wrong method, validation, crashes):
   ```json
-  {"detail": {"error": "invalid_transition", "message": "Cannot go from RESOLVED to ASSIGNED"}}
+  {"detail": {"error": "invalid_transition", "message": "Cannot resolve a case in status NEW; allowed: [...]"}}
   ```
-  Codes: 400 bad input · 404 not found · 409 invalid transition/conflict · 422 schema validation · 503 dependency down.
+  Status codes: 400 bad input · 404 `not_found` · 405 `method_not_allowed` · 409 conflict (`invalid_transition`,
+  `case_exists`, `no_data`) · 413 `file_too_large` · 422 `validation_error` (adds `fields: [{loc, msg, type}]`) ·
+  500 `internal_error` (no internals in the message; details in the API log) · 503 `database_unavailable` /
+  `queue_unavailable`. `/ready` 503 keeps its own `{"detail": {"status", "checks"}}` shape.
 
 ## Enumerations
 
@@ -108,24 +112,47 @@ In `fallback` mode every item has `review_required: true` and a `ranker_fallback
 **POST `/api/queue/rerank?full=false`** — rank the newest fusion run again (`full=true` also re-runs roles + fusion).
 Returns the snapshot summary plus `ranker_mode`, `ranker_error`.
 
-### DMA detail
-**GET `/api/dma/{dma_id}`** — see `mocks/dma_detail.json`. Contains the full queue item plus:
-- `roles.<role>.evidence`: role-specific evidence fields (all numbers come from stored data)
-- `alternatives`: other explanations considered
-- `human_decides`: what the system does **not** decide
-- `series.night_flow`: `[{t, value, origin}]` + `series.baseline`: `{median, low, high}`
-- `reports.clusters`: `[{cluster_id, size, sample_text, lang, landmarks, first_at, last_at}]`
-- `critical_sites`: `[{type, name, distance_m}]`
-- `sensors`: `[{sensor, status, last_live_at}]`
-- `geometry`: GeoJSON or `null`
+### DMA detail (real since Phase 7)
+**GET `/api/dma/{dma_id}`** — see `mocks/dma_detail.json` (+ `_scenario_b`, `_scenario_c`). `dma_id` must match
+`^[A-Za-z0-9-]{3,40}$` (else 422); unknown → 404; nothing loaded → 409. Cached in Redis per queue snapshot
+(`served_from`: `cache` | `db`), so a DMA already opened can be shown while Postgres is down.
+Contains the DMA's **full queue item** (same rank/priority/confidence as the queue) plus:
+- `roles.<role>`: `{score, confidence, freshness, status, tags, evidence, model_version}` (evidence from the same run)
+- `dma`: `{zone_code, centroid_lat, centroid_lon, population_est, pipe_km_est, parent_dma_id}`; `geometry`: GeoJSON or `null`
+- `series.night_flow`: `[{t, value, origin, flags}]` (origin `generated` = synthetic history: shade it);
+  `series.daily`: `[{t, night_flow_kl_h, inflow_kl, metered_consumption_kl, apparent_loss_kl, origin, flags}]`;
+  `series.baseline`: `{median, low, high, sigma, band, window_start, window_end, days, generated_share}` (the
+  same robust baseline R1 used; band = median ± 2 robust sigma) or `null`; `series.quality_overlays`: `[{t, flags, origin}]`
+- `reports.clusters`: `[{cluster_id, size, sample_text, lang, languages, landmarks, channels, categories, first_at,
+  last_at, in_window, report_ids}]`; `reports.items`: last 50 reports (phones / e-mails masked); `reports.window_hours`
+- `critical_sites`: `[{type, name, distance_m, in_dma, site_id}]`
+- `sensors`: `[{sensor, status, last_live_at, minutes_since_live, freshness}]`; `last_known_pressure`: `{kpa, at}` (original timestamp)
+- `work_orders`: `[{wo_id, type, status, priority_hint, sla_hours_remaining, assignee_role, opened_at, closed_at,
+  resolution_code, notes, origin, history: [{at, changes, origin}]}]`
+- `case`: the open case with `audit` (or `null`); `past_cases`: `[case_id]`
+- `snapshot_id`, `run_id`, `ranker_weights`
 
-**GET `/api/dma/{dma_id}/explain?lang=en|bn`**
+**GET `/api/dma/{dma_id}/explain?lang=en|bn`** (Phase 7 stub; Phase 9 adds EN + Bangla templates)
 ```json
-{"lang":"bn","text":"…","fields_used":["roles.temporal.evidence.uplift_pct","…"],"generator":"template"}
+{"lang":"en","requested_lang":"bn","text":"…","fields_used":["headline","caveats","review_required"],"generator":"stub","note":"…"}
 ```
 
-### Status
-**GET `/api/status`** — see `mocks/status.json`: feeds (status per DMA and sensor), `ranker_mode`, role health, versions, last refresh.
+### Status (real since Phase 7)
+**GET `/api/status`** — see `mocks/status.json`, `mocks/status_scenario_c.json`. Always 200 unless the code crashes:
+each part is gathered on its own and failures are listed in `problems`.
+```
+{status: "ok"|"degraded", computed_at, data_as_of, last_refresh, snapshot_id, queue_served_from,
+ api_version, policy_version, model_version,
+ ranker_mode, ranker_version, ranker_error, ranker: {mode, service_ok, service_version, fallback_version, timeout_ms},
+ dependencies: {db: {ok}, redis: {ok}, ranker: {ok, model_version?}},
+ roles: {role: {status: "ok"|"degraded"|"unavailable", raw_status, last_run_at, note}},
+ feeds: [{dma_id, feed: "pressure", sensor, status, last_live_at, minutes_since_live, freshness}
+       | {dma_id, feed: "dma_metrics", status: "live"|"stale"|"estimated", last_data_day, flags, freshness}],
+ sources: [{source, last_ingest_at, last_file, last_origin, last_accepted, last_rejected, rejected_last_24h, newest_data_at?}],
+ global_ingest_status, degraded_dmas, banners, cases: {status: count}, open_cases, problems: [string]}
+```
+`status` is `degraded` when anything is in `problems` or any DMA is degraded. A role is `degraded` when it ran
+but some DMAs had stale/offline input.
 
 ### Cases (real since Phase 6)
 | Method | Path | Body / Response |

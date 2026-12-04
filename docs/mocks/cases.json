@@ -1,24 +1,32 @@
 {
-  "mock": true,
+  "_sample": "Sample generated from real API output by `make export-mocks` (baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
   "items": [
     {
       "case_id": "CASE-0001",
-      "dma_id": "DMA-DHN-003",
+      "dma_id": "DMA-GUL-014",
       "status": "ACKNOWLEDGED",
-      "owner": "coordinator.night (synthetic)",
-      "assigned_to": "CREW-ACOUSTIC-1",
-      "assigned_role": "leak_detection_lead",
+      "owner": "coordinator_night",
+      "assigned_to": "CREW-N1",
+      "assigned_role": "crew_lead_night",
       "next_step": "acoustic_survey",
-      "linked_wo": "WO-9002",
-      "priority_at_open": 0.81,
-      "confidence_at_open": 0.78,
-      "created_at": "2026-12-03T14:41:00Z",
-      "updated_at": "2026-12-03T14:52:00Z",
-      "audit": [
-        {"at": "2026-12-03T14:41:00Z", "actor": "coordinator.night", "action": "create", "from_status": null, "to_status": "NEW", "note": "Opened from queue rank #1"},
-        {"at": "2026-12-03T14:43:00Z", "actor": "coordinator.night", "action": "assign", "from_status": "NEW", "to_status": "ASSIGNED", "note": "Acoustic verification before excavation"},
-        {"at": "2026-12-03T14:52:00Z", "actor": "crew.lead.1", "action": "acknowledge", "from_status": "ASSIGNED", "to_status": "ACKNOWLEDGED", "note": "ETA 40 min"}
-      ]
+      "pattern_at_open": "night_flow_uplift+pressure_stress+report_cluster",
+      "linked_wo": "WO-8831",
+      "linked_wo_status": "open",
+      "priority_at_open": 0.721,
+      "confidence_at_open": 0.948,
+      "snapshot_at_open": 1,
+      "data_as_of_at_open": "2025-12-01T16:14:00Z",
+      "resolution_code": null,
+      "close_reason": null,
+      "created_at": "2026-12-04T06:29:39Z",
+      "updated_at": "2026-12-04T06:29:39Z",
+      "allowed_actions": [
+        "start",
+        "escalate",
+        "close_false_positive"
+      ],
+      "wo_closed": false,
+      "human_decides": true
     }
   ]
 }

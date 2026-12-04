@@ -1,0 +1,7 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (invalid transition, HTTP 409). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "detail": {
+    "error": "invalid_transition",
+    "message": "Cannot resolve a case in status ACKNOWLEDGED; allowed: ['start', 'escalate', 'close_false_positive']"
+  }
+}

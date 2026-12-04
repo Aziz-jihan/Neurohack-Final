@@ -1,0 +1,83 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "case_id": "CASE-0001",
+  "dma_id": "DMA-GUL-014",
+  "status": "ACKNOWLEDGED",
+  "owner": "coordinator_night",
+  "assigned_to": "CREW-N1",
+  "assigned_role": "crew_lead_night",
+  "next_step": "acoustic_survey",
+  "pattern_at_open": "night_flow_uplift+pressure_stress+report_cluster",
+  "linked_wo": "WO-8831",
+  "linked_wo_status": "open",
+  "priority_at_open": 0.721,
+  "confidence_at_open": 0.948,
+  "snapshot_at_open": 1,
+  "data_as_of_at_open": "2025-12-01T16:14:00Z",
+  "resolution_code": null,
+  "close_reason": null,
+  "created_at": "2026-12-04T06:29:39Z",
+  "updated_at": "2026-12-04T06:29:39Z",
+  "allowed_actions": [
+    "start",
+    "escalate",
+    "close_false_positive"
+  ],
+  "wo_closed": false,
+  "human_decides": true,
+  "audit": [
+    {
+      "id": 1,
+      "case_id": "CASE-0001",
+      "at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T16:14:00Z",
+      "actor": "coordinator_night",
+      "actor_role": "coordinator",
+      "action": "create",
+      "from_status": null,
+      "to_status": "NEW",
+      "note": "Demo case: opened from queue rank #1 (night_flow_uplift+pressure_stress+report_cluster)",
+      "details": {
+        "linked_wo": "WO-8831",
+        "queue_rank": 1,
+        "snapshot_id": 1,
+        "linked_wo_auto": true,
+        "review_required": false
+      }
+    },
+    {
+      "id": 2,
+      "case_id": "CASE-0001",
+      "at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T16:14:00Z",
+      "actor": "coordinator_night",
+      "actor_role": "coordinator",
+      "action": "assign",
+      "from_status": "NEW",
+      "to_status": "ASSIGNED",
+      "note": "Confirmed suggested crew CREW-N1: acoustic survey",
+      "details": {
+        "crew": {
+          "crew_id": "CREW-N1",
+          "crew_type": "acoustic_survey",
+          "available_now": true
+        },
+        "suggested_crew": "CREW-N1",
+        "confirmed_suggestion": true
+      }
+    },
+    {
+      "id": 3,
+      "case_id": "CASE-0001",
+      "at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T16:14:00Z",
+      "actor": "crew_lead_night",
+      "actor_role": "crew_lead",
+      "action": "acknowledge",
+      "from_status": "ASSIGNED",
+      "to_status": "ACKNOWLEDGED",
+      "note": "Acknowledged by crew lead (demo)",
+      "details": {}
+    }
+  ]
+}

@@ -1,0 +1,896 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (scenario B on baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "data_as_of": "2025-12-01T18:00:00Z",
+  "computed_at": "2026-12-04T06:29:39Z",
+  "run_id": 2,
+  "snapshot_id": 3,
+  "policy_version": "fusion-1.0.0",
+  "model_version": "roles-1.0.0",
+  "ranker_mode": "model",
+  "ranker_version": "ranker-weighted-1.0.0",
+  "ranker_error": null,
+  "ranker_weights": {
+    "loss_risk": 0.35,
+    "impact": 0.25,
+    "sla_urgency": 0.15,
+    "report_signal": 0.25
+  },
+  "role_status": {
+    "temporal": "ok",
+    "hydraulic": "ok",
+    "reports": "ok",
+    "impact": "ok"
+  },
+  "degraded_dmas": [],
+  "banners": [],
+  "auto_dispatch": false,
+  "open_cases": 1,
+  "items": [
+    {
+      "rank": 1,
+      "dma_id": "DMA-GUL-014",
+      "dma_name": "Mohammadpur Beribadh",
+      "priority": 0.721,
+      "priority_live": 0.721,
+      "contributions": {
+        "loss_risk": 0.2887,
+        "impact": 0.2097,
+        "sla_urgency": 0.0975,
+        "report_signal": 0.125
+      },
+      "confidence": 0.948,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "night_flow_uplift+pressure_stress+report_cluster",
+      "next_step": "acoustic_survey",
+      "headline": "Suspected physical loss: night flow +19% vs baseline, drifting since 2025-11-29; est. 37–81 kL/day; 2 distinct citizen complaints",
+      "factors": {
+        "loss_risk": 0.825,
+        "impact": 0.839,
+        "sla_urgency": 0.65,
+        "report_signal": 0.5
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.737,
+          "confidence": 0.95,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "night_flow_uplift",
+            "apparent_loss_widening",
+            "drift"
+          ]
+        },
+        "hydraulic": {
+          "score": 0.668,
+          "confidence": 0.85,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "pressure_stress",
+            "pressure_drop_without_demand_rise",
+            "open_work_order"
+          ]
+        },
+        "reports": {
+          "score": 0.5,
+          "confidence": 0.867,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "report_cluster"
+          ]
+        },
+        "impact": {
+          "score": 0.839,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "health_site_nearby",
+            "school_nearby",
+            "sla_at_risk"
+          ]
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [
+        "F3"
+      ],
+      "confidence_parts": {
+        "agreement": 1.0,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.898
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": "CASE-0001",
+      "case_status": "ACKNOWLEDGED",
+      "case_owner": "coordinator_night",
+      "case_assigned_to": "CREW-N1",
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": "CREW-N1",
+        "status": "assigned",
+        "case_id": "CASE-0001",
+        "needs_human_confirmation": false,
+        "reason": "Assigned by a person in CASE-0001 (ACKNOWLEDGED)."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 2,
+      "dma_id": "DMA-MDP-007",
+      "dma_name": "Mirpur-10 Block A",
+      "priority": 0.526,
+      "priority_live": 0.526,
+      "contributions": {
+        "loss_risk": 0.35,
+        "impact": 0.1765,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "confidence": 0.816,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "night_flow_uplift+pressure_stress",
+      "next_step": "acoustic_survey",
+      "headline": "Suspected physical loss: night flow +57% vs baseline, drifting since 2025-11-29; est. 150–203 kL/day",
+      "factors": {
+        "loss_risk": 1.0,
+        "impact": 0.706,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "roles": {
+        "temporal": {
+          "score": 1.0,
+          "confidence": 0.95,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "night_flow_uplift",
+            "apparent_loss_widening",
+            "drift"
+          ]
+        },
+        "hydraulic": {
+          "score": 0.601,
+          "confidence": 0.85,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "pressure_stress",
+            "pressure_drop_without_demand_rise",
+            "open_work_order"
+          ]
+        },
+        "reports": {
+          "score": 0.0,
+          "confidence": 0.6,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "impact": {
+          "score": 0.706,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "school_nearby"
+          ]
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [],
+      "confidence_parts": {
+        "agreement": 0.9,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.906
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": "CREW-N1",
+      "crew_suggestion": {
+        "crew_id": "CREW-N1",
+        "crew_name": "Night Acoustic Crew 1",
+        "crew_type": "acoustic_survey",
+        "slot": "2/2",
+        "status": "suggested",
+        "needs_human_confirmation": true,
+        "reason": "acoustic_survey crew on shift and available; job 2/2 this shift; based in zone GUL"
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 3,
+      "dma_id": "DMA-DHN-003",
+      "dma_name": "Dhanmondi Rd 27 West",
+      "priority": 0.325,
+      "priority_live": 0.325,
+      "contributions": {
+        "loss_risk": 0.0,
+        "impact": 0.1745,
+        "sla_urgency": 0.0,
+        "report_signal": 0.15
+      },
+      "confidence": 0.27,
+      "review_required": true,
+      "review_reasons": [
+        "fusion: F2, F8"
+      ],
+      "pattern": "report_driven",
+      "next_step": "verify_on_site",
+      "headline": "Unverified report cluster: 10 reports, 6 distinct; meters and pressure normal. Verify first",
+      "factors": {
+        "loss_risk": 0.0,
+        "impact": 0.698,
+        "sla_urgency": 0.0,
+        "report_signal": 0.6
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.0,
+          "confidence": 0.855,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "hydraulic": {
+          "score": 0.0,
+          "confidence": 0.85,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "reports": {
+          "score": 0.6,
+          "confidence": 0.45,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "report_cluster",
+            "viral_flood",
+            "mostly_unverified_social"
+          ]
+        },
+        "impact": {
+          "score": 0.698,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "health_site_nearby"
+          ]
+        }
+      },
+      "caveats": [
+        "Meters and pressure show nothing unusual; 10 reports in the last 6 h collapse to 6 distinct complaints. Needs verification before any crew is committed.",
+        "80% came from social media within 18 min: possible repost/rumour wave."
+      ],
+      "conflicts": [],
+      "alternatives": [
+        "Local supply problem below DMA-meter level (building pump, service line).",
+        "Repost or rumour wave on social media.",
+        "Scheduled supply interruption not communicated."
+      ],
+      "rules_fired": [
+        "F2",
+        "F8"
+      ],
+      "confidence_parts": {
+        "agreement": 0.6,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.45
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": null,
+        "status": "no_crew_available",
+        "needs_human_confirmation": true,
+        "reason": "No acoustic_survey / pressure_survey / meter_audit crew free at 2025-12-01T18:00:00Z: CREW-N1 already has 2/2 suggested jobs this shift; CREW-D1 off shift; CREW-D2 off shift; CREW-D3 off shift."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 4,
+      "dma_id": "DMA-JTR-002",
+      "dma_name": "Jatrabari Kadamtali",
+      "priority": 0.286,
+      "priority_live": 0.286,
+      "contributions": {
+        "loss_risk": 0.0231,
+        "impact": 0.2137,
+        "sla_urgency": 0.0495,
+        "report_signal": 0.0
+      },
+      "confidence": 0.575,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "no_significant_signal",
+      "next_step": "monitor",
+      "headline": "No unusual pattern",
+      "factors": {
+        "loss_risk": 0.066,
+        "impact": 0.855,
+        "sla_urgency": 0.33,
+        "report_signal": 0.0
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.0,
+          "confidence": 0.855,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "hydraulic": {
+          "score": 0.131,
+          "confidence": 0.2,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "open_work_order",
+            "no_pressure_feed"
+          ]
+        },
+        "reports": {
+          "score": 0.0,
+          "confidence": 0.6,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "impact": {
+          "score": 0.855,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "health_site_nearby"
+          ]
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [],
+      "confidence_parts": {
+        "agreement": 1.0,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.575
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": null,
+        "status": "not_needed",
+        "reason": "No field action suggested for this pattern (monitor)."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 5,
+      "dma_id": "DMA-MDP-019",
+      "dma_name": "Mirpur-12 Pallabi",
+      "priority": 0.088,
+      "priority_live": 0.088,
+      "contributions": {
+        "loss_risk": 0.0003,
+        "impact": 0.0875,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "confidence": 0.575,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "no_significant_signal",
+      "next_step": "monitor",
+      "headline": "No unusual pattern",
+      "factors": {
+        "loss_risk": 0.001,
+        "impact": 0.35,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.001,
+          "confidence": 0.855,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "hydraulic": {
+          "score": 0.0,
+          "confidence": 0.2,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "no_pressure_feed"
+          ]
+        },
+        "reports": {
+          "score": 0.0,
+          "confidence": 0.6,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "impact": {
+          "score": 0.35,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [],
+      "confidence_parts": {
+        "agreement": 1.0,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.575
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": null,
+        "status": "not_needed",
+        "reason": "No field action suggested for this pattern (monitor)."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 6,
+      "dma_id": "DMA-BRD-005",
+      "dma_name": "Johnson Road",
+      "priority": 0.064,
+      "priority_live": 0.064,
+      "contributions": {
+        "loss_risk": 0.0227,
+        "impact": 0.0415,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "confidence": 0.575,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "no_significant_signal",
+      "next_step": "monitor",
+      "headline": "No unusual pattern",
+      "factors": {
+        "loss_risk": 0.065,
+        "impact": 0.166,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.065,
+          "confidence": 0.855,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "hydraulic": {
+          "score": 0.0,
+          "confidence": 0.2,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "no_pressure_feed"
+          ]
+        },
+        "reports": {
+          "score": 0.0,
+          "confidence": 0.6,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "impact": {
+          "score": 0.166,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [],
+      "confidence_parts": {
+        "agreement": 1.0,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.575
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": null,
+        "status": "not_needed",
+        "reason": "No field action suggested for this pattern (monitor)."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 7,
+      "dma_id": "DMA-UTT-011",
+      "dma_name": "Uttara Sector 7",
+      "priority": 0.055,
+      "priority_live": 0.055,
+      "contributions": {
+        "loss_risk": 0.0003,
+        "impact": 0.0545,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "confidence": 0.575,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "no_significant_signal",
+      "next_step": "monitor",
+      "headline": "No unusual pattern",
+      "factors": {
+        "loss_risk": 0.001,
+        "impact": 0.218,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.001,
+          "confidence": 0.855,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "hydraulic": {
+          "score": 0.0,
+          "confidence": 0.2,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "no_pressure_feed"
+          ]
+        },
+        "reports": {
+          "score": 0.0,
+          "confidence": 0.6,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "impact": {
+          "score": 0.218,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [],
+      "confidence_parts": {
+        "agreement": 1.0,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.575
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": null,
+        "status": "not_needed",
+        "reason": "No field action suggested for this pattern (monitor)."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    },
+    {
+      "rank": 8,
+      "dma_id": "DMA-MOT-012",
+      "dma_name": "Motijheel Commercial",
+      "priority": 0.036,
+      "priority_live": 0.036,
+      "contributions": {
+        "loss_risk": 0.0182,
+        "impact": 0.0173,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "confidence": 0.575,
+      "review_required": false,
+      "review_reasons": [],
+      "pattern": "no_significant_signal",
+      "next_step": "monitor",
+      "headline": "No unusual pattern",
+      "factors": {
+        "loss_risk": 0.052,
+        "impact": 0.069,
+        "sla_urgency": 0.0,
+        "report_signal": 0.0
+      },
+      "roles": {
+        "temporal": {
+          "score": 0.052,
+          "confidence": 0.855,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "hydraulic": {
+          "score": 0.0,
+          "confidence": 0.2,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": [
+            "no_pressure_feed"
+          ]
+        },
+        "reports": {
+          "score": 0.0,
+          "confidence": 0.6,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        },
+        "impact": {
+          "score": 0.069,
+          "confidence": 0.9,
+          "freshness": 1.0,
+          "status": "ok",
+          "tags": []
+        }
+      },
+      "caveats": [],
+      "conflicts": [],
+      "alternatives": [],
+      "rules_fired": [],
+      "confidence_parts": {
+        "agreement": 1.0,
+        "freshness_factor": 1.0,
+        "coverage": 1.0,
+        "lead_confidence": 0.575
+      },
+      "degraded": false,
+      "frozen_at": null,
+      "rank_frozen": false,
+      "frozen_from": null,
+      "case_id": null,
+      "case_status": null,
+      "case_owner": null,
+      "case_assigned_to": null,
+      "case_wo_closed": false,
+      "suggested_crew": null,
+      "crew_suggestion": {
+        "crew_id": null,
+        "status": "not_needed",
+        "reason": "No field action suggested for this pattern (monitor)."
+      },
+      "human_decides": [
+        "Whether to send a crew, and which one (the system only suggests).",
+        "Whether the suspected loss is real, after field verification.",
+        "Any customer, billing or enforcement action: the system makes no such decision."
+      ],
+      "auto_dispatch": false,
+      "model_version": "roles-1.0.0",
+      "policy_version": "fusion-1.0.0",
+      "ranker_mode": "model",
+      "ranker_version": "ranker-weighted-1.0.0",
+      "computed_at": "2026-12-04T06:29:39Z",
+      "data_as_of": "2025-12-01T18:00:00Z"
+    }
+  ],
+  "crews": [
+    {
+      "crew_id": "CREW-D1",
+      "crew_name": "Day Acoustic Crew 1",
+      "crew_type": "acoustic_survey",
+      "shift": "day",
+      "status": "off_shift",
+      "on_shift": false,
+      "available": false,
+      "base_zone_code": "DHN",
+      "max_jobs_per_shift": 2,
+      "suggested_jobs": []
+    },
+    {
+      "crew_id": "CREW-D2",
+      "crew_name": "Mirpur Pressure Survey Team",
+      "crew_type": "pressure_survey",
+      "shift": "day",
+      "status": "off_shift",
+      "on_shift": false,
+      "available": false,
+      "base_zone_code": "MDP",
+      "max_jobs_per_shift": 2,
+      "suggested_jobs": []
+    },
+    {
+      "crew_id": "CREW-D3",
+      "crew_name": "Meter Audit Team",
+      "crew_type": "meter_audit",
+      "shift": "day",
+      "status": "off_shift",
+      "on_shift": false,
+      "available": false,
+      "base_zone_code": "JTR",
+      "max_jobs_per_shift": 3,
+      "suggested_jobs": []
+    },
+    {
+      "crew_id": "CREW-N1",
+      "crew_name": "Night Acoustic Crew 1",
+      "crew_type": "acoustic_survey",
+      "shift": "night",
+      "status": "available",
+      "on_shift": true,
+      "available": true,
+      "base_zone_code": "GUL",
+      "max_jobs_per_shift": 2,
+      "suggested_jobs": [
+        "DMA-GUL-014",
+        "DMA-MDP-007"
+      ]
+    },
+    {
+      "crew_id": "CREW-N2",
+      "crew_name": "Night Repair Crew 1",
+      "crew_type": "excavation_repair",
+      "shift": "night",
+      "status": "busy",
+      "on_shift": true,
+      "available": false,
+      "base_zone_code": "GUL",
+      "max_jobs_per_shift": 1,
+      "suggested_jobs": []
+    }
+  ],
+  "served_from": "cache"
+}

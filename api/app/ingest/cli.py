@@ -113,6 +113,8 @@ def main(argv=None) -> int:
     fp.add_argument("path", type=Path)
     fp.add_argument("--origin", default="manual")
     sub.add_parser("analyze", help="run roles, fusion and ranking at the data clock")
+    mx = sub.add_parser("export-mocks", help="regenerate UI mocks from real API output (throwaway schema)")
+    mx.add_argument("--out", type=Path, default=Path(settings.generated_dir) / "mocks")
     cp = sub.add_parser("cases", help="list cases with their audit trail")
     cp.add_argument("--status", default=None)
     qp = sub.add_parser("queue", help="print the ranked queue")
@@ -159,6 +161,11 @@ def main(argv=None) -> int:
         _print_analysis(run)
         print()
         return _print_queue(q)
+    if a.cmd == "export-mocks":
+        from app.views import mocks
+        names = mocks.export(a.out)
+        print(f"wrote {len(names)} mocks to {a.out}: {', '.join(names)}")
+        return 0
     if a.cmd == "cases":
         from app.cases import workflow as wf
         with db.connect() as conn:

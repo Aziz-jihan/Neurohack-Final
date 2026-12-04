@@ -239,10 +239,11 @@ Code: `api/app/cases/workflow.py`, `api/app/routers/cases.py`; contract in `docs
 - [x] Queue shows case_id/status; human-assigned crews count against capacity
 
 ### Phase 7: API
-- [ ] All endpoints from `docs/API_CONTRACT.md`
-- [ ] Pydantic validation on inputs
-- [ ] Consistent error format
-- [ ] Queue response includes data_as_of, policy_version, ranker_mode, degraded_dmas
+- [x] All endpoints from `docs/API_CONTRACT.md` are real (no mocks): `/api/dma/{id}` (`views/dma.py`, Redis-cached per snapshot), `/api/status` (`views/status.py`, never fails as a whole), `/api/dma/{id}/explain` (stub until Phase 9)
+- [x] Pydantic validation on inputs (case bodies, `dma_id` pattern, `lang`, query limits)
+- [x] Consistent error format for every error incl. 404/405/422/500, plus 503 `database_unavailable`
+- [x] Queue response includes data_as_of, policy_version, ranker_mode, degraded_dmas
+- [x] `docs/mocks/` regenerated from real output (`make export-mocks`, throwaway schema; B/C/E variants); contract-0.2.0
 
 ### Phase 8: Operator UI (P3, 0:30–5:30)
 - [ ] Status bar: feed status per source, ranker mode, policy version, last refresh
@@ -458,3 +459,4 @@ Code: `api/app/cases/workflow.py`, `api/app/routers/cases.py`; contract in `docs
 | 2026-12-04 | 4 | Fusion policy F1–F8 with explicit confidence formula, stored per run, logged + counted; scenarios A–E and role-down verified; docs/FUSION.md. Narrowed F6 after it flagged MDP-007 on a stale pressure event. 84 tests pass. | Phase 5 (ranker service, fallback, rank freeze, crews) |
 | 2026-12-04 | 5 | Ranker service container (weighted, versioned weights, factor breakdown) + API fallback (timeout/down/bad answer → fallback mode, review on every item, banner, auto-recovery); rank freezing from the last non-degraded snapshot; greedy crew suggestion (skill, shift, capacity, zone, reasons); re-rank after every ingest/replay/reset with Postgres snapshots + Redis cache; real `/api/queue`, `/api/crews`, `/api/queue/rerank`; ranker in `/ready`; RANKING.md. Verified live: baseline, B, C, ranker stop → fallback → restart → model. 100 API + 4 ranker tests pass. | Phase 6 (case workflow & audit) |
 | 2026-12-04 | 6 | Case workflow (state machine per contract, 409s, one open case per DMA, reason for false positive, reopen), append-only audit with CSV export, human-confirmed crew assignment, WO sync audit for Scenario E (no auto-resolve), demo case seeded on reset, queue shows cases and assigned-crew capacity; real `/api/cases*`. 118 API + 4 ranker tests pass. | Phase 7 (real API for status / DMA detail, error format, regenerate mocks) |
+| 2026-12-04 | 7 | Real `/api/dma/{id}` (queue item + same-run evidence, series with generated labels, R1's own baseline band, report clusters with PII masked, sensors with original timestamps, WOs + history, open case + audit; Redis-cached so it serves with the DB down), real `/api/status` (roles, feeds, sources, rejections, cases, problems), explain stub, one error format for all errors, mocks regenerated from real API output; contract-0.2.0. 137 API + 4 ranker tests pass. | **Stop: Phase 8 (UI) needs the user's go-ahead** |

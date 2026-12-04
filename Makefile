@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation analyze queue rerank cases ranker-down ranker-up validate loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation export-mocks analyze queue rerank cases ranker-down ranker-up validate loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -77,6 +77,12 @@ history:         ## Generate missing baseline history (seed/reset already do thi
 export-validation: ## Write the validation-only injected dataset to ./generated/validation
 	$(INGEST) export-validation
 	docker compose exec api chown -R $(HOST_UID) /data/generated
+
+export-mocks:    ## Regenerate docs/mocks/*.json from real API output (throwaway schema; demo data untouched)
+	$(INGEST) export-mocks
+	docker compose exec api chown -R $(HOST_UID) /data/generated
+	rm -f docs/mocks/*.json
+	cp generated/mocks/*.json docs/mocks/
 
 loadtest:        ## Run Locust (Phase 12)
 	@echo "Not implemented yet (Phase 12)"

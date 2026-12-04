@@ -1,0 +1,13 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (baseline (Phase 7 stub)). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "lang": "en",
+  "requested_lang": "en",
+  "text": "Suspected physical loss: night flow +19% vs baseline, drifting since 2025-11-29; est. 37–81 kL/day; 2 distinct citizen complaints.",
+  "fields_used": [
+    "headline",
+    "caveats",
+    "review_required"
+  ],
+  "generator": "stub",
+  "note": null
+}

@@ -1,25 +1,283 @@
 {
-  "mock": true,
-  "computed_at": "2026-12-03T14:40:00Z",
-  "data_as_of": "2026-12-03T14:32:00Z",
-  "api_version": "0.1.0",
-  "policy_version": "fusion-0.1.0",
-  "model_version": "roles-0.1.0",
+  "_sample": "Sample generated from real API output by `make export-mocks` (baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "computed_at": "2026-12-04T06:29:39Z",
+  "api_version": "0.7.0",
+  "policy_version": "fusion-1.0.0",
+  "model_version": "roles-1.0.0",
+  "dependencies": {
+    "db": {
+      "ok": true
+    },
+    "redis": {
+      "ok": true
+    },
+    "ranker": {
+      "ok": true,
+      "model_version": "ranker-weighted-1.0.0"
+    }
+  },
+  "problems": [],
+  "data_as_of": "2025-12-01T16:14:00Z",
+  "last_refresh": "2026-12-04T06:29:39Z",
+  "snapshot_id": 2,
+  "queue_served_from": "cache",
   "ranker_mode": "model",
+  "ranker_version": "ranker-weighted-1.0.0",
+  "ranker_error": null,
+  "degraded_dmas": [],
+  "banners": [],
+  "ranker": {
+    "mode": "model",
+    "service_ok": true,
+    "service_version": "ranker-weighted-1.0.0",
+    "fallback_version": "fallback-weighted-1.0.0",
+    "timeout_ms": 500
+  },
   "roles": {
-    "temporal": {"status": "ok", "last_run_at": "2026-12-03T14:40:00Z"},
-    "hydraulic": {"status": "degraded", "last_run_at": "2026-12-03T14:40:00Z", "note": "2 DMAs with stale/offline pressure"},
-    "reports": {"status": "ok", "last_run_at": "2026-12-03T14:40:00Z"},
-    "impact": {"status": "ok", "last_run_at": "2026-12-03T14:40:00Z"}
+    "temporal": {
+      "status": "ok",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:39Z",
+      "note": null
+    },
+    "hydraulic": {
+      "status": "ok",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:39Z",
+      "note": null
+    },
+    "reports": {
+      "status": "ok",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:39Z",
+      "note": null
+    },
+    "impact": {
+      "status": "ok",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:39Z",
+      "note": null
+    }
   },
   "feeds": [
-    {"dma_id": "DMA-GUL-014", "sensor": "pressure", "status": "stale", "last_live_at": "2026-12-03T13:47:00Z"},
-    {"dma_id": "DMA-MDP-007", "sensor": "pressure", "status": "offline", "last_live_at": "2026-12-03T12:05:00Z"},
-    {"dma_id": "DMA-DHN-003", "sensor": "pressure", "status": "live", "last_live_at": "2026-12-03T14:31:00Z"}
+    {
+      "dma_id": "DMA-BRD-005",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-DHN-003",
+      "feed": "pressure",
+      "sensor": "SNS-DHN-03",
+      "status": "live",
+      "last_live_at": null,
+      "minutes_since_live": null,
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-DHN-003",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-GUL-014",
+      "feed": "pressure",
+      "sensor": "SNS-GUL-14A",
+      "status": "live",
+      "last_live_at": null,
+      "minutes_since_live": null,
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-GUL-014",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-JTR-002",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "feed": "pressure",
+      "sensor": "SNS-MDP-07B",
+      "status": "live",
+      "last_live_at": null,
+      "minutes_since_live": null,
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-MDP-019",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-MOT-012",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-UTT-011",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    }
   ],
   "sources": [
-    {"source": "dma_metrics", "last_ingest_at": "2026-12-03T14:30:00Z", "rejected_last_24h": 0},
-    {"source": "citizen_reports", "last_ingest_at": "2026-12-03T14:35:00Z", "rejected_last_24h": 3},
-    {"source": "work_orders", "last_ingest_at": "2026-12-03T10:00:00Z", "rejected_last_24h": 0}
-  ]
+    {
+      "source": "citizen_reports",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "citizen_reports.csv",
+      "last_origin": "original",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-12-01T16:14:00Z"
+    },
+    {
+      "source": "crews",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "crews.csv",
+      "last_origin": "original",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "critical_sites",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "critical_sites.csv",
+      "last_origin": "original",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "dma_boundaries",
+      "last_ingest_at": "2026-12-04T06:29:38Z",
+      "last_file": "dma_boundaries.geojson",
+      "last_origin": "original",
+      "last_accepted": 2,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "dma_master",
+      "last_ingest_at": "2026-12-04T06:29:38Z",
+      "last_file": "dma_master.csv",
+      "last_origin": "original",
+      "last_accepted": 8,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "dma_metrics",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "dma_metrics.csv",
+      "last_origin": "original",
+      "last_accepted": 17,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-12-01T00:00:00Z"
+    },
+    {
+      "source": "history_generator",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "history-1.1.0",
+      "last_origin": "generated",
+      "last_accepted": 280,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "landmark_gazetteer",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "landmark_gazetteer.csv",
+      "last_origin": "original",
+      "last_accepted": 8,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "pressure_events",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "pressure_events.csv",
+      "last_origin": "original",
+      "last_accepted": 3,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-12-01T14:00:00Z"
+    },
+    {
+      "source": "work_orders",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "work_orders.csv",
+      "last_origin": "original",
+      "last_accepted": 4,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-11-30T06:00:00Z"
+    }
+  ],
+  "global_ingest_status": {
+    "status": "ok"
+  },
+  "cases": {
+    "ACKNOWLEDGED": 1
+  },
+  "open_cases": 1,
+  "status": "ok"
 }

@@ -1,18 +1,22 @@
 """FastAPI entry point.
 
-Health/readiness, Prometheus /metrics, real ingest endpoints (Phase 1), plus the ranked queue (Phase 5), cases (Phase 6), plus mock endpoints that follow docs/API_CONTRACT.md,
-so the UI can be built against the frozen contract before the real pipeline exists.
-Mock responses carry "mock": true and are replaced phase by phase.
+Health/readiness, Prometheus /metrics and the real API from docs/API_CONTRACT.md: ingest/replay/reset,
+analysis, ranked queue + crews, cases + audit, DMA detail and status. No mock endpoints remain.
+
+Every error has one shape: {"detail": {"error": <code>, "message": <text>, ...}}.
 """
 
 import json
 import logging
 import time
 from contextlib import asynccontextmanager
-from pathlib import Path
 
+import psycopg
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from prometheus_client import make_asgi_app
 
 from app import db
@@ -22,13 +26,15 @@ from app.routers import analysis as analysis_router
 from app.routers import ingest as ingest_router
 from app.routers import queue as queue_router
 from app.routers import cases as cases_router
+from app.routers import dma as dma_router
 from app.ranking import client as ranker_client
 
 logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}')
 log = logging.getLogger("api")
 
-MOCKS = Path(__file__).parent / "mocks"
-
+HTTP_CODES = {400: "bad_request", 401: "unauthorized", 403: "forbidden", 404: "not_found",
+              405: "method_not_allowed", 409: "conflict", 413: "too_large", 422: "validation_error",
+              503: "unavailable"}
 
 
 @asynccontextmanager
@@ -44,6 +50,7 @@ app.include_router(ingest_router.router)
 app.include_router(analysis_router.router)
 app.include_router(queue_router.router)
 app.include_router(cases_router.router)
+app.include_router(dma_router.router)
 app.mount("/metrics", make_asgi_app())
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -58,8 +65,37 @@ async def access_log(request: Request, call_next):
     return response
 
 
-def _mock(name: str):
-    return json.loads((MOCKS / f"{name}.json").read_text(encoding="utf-8"))
+# ---- one error format ----
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error(request: Request, exc: StarletteHTTPException):
+    detail = exc.detail
+    if not isinstance(detail, dict):   # framework errors (unknown route, wrong method) carry a string
+        detail = {"error": HTTP_CODES.get(exc.status_code, "error"), "message": str(detail)}
+    return JSONResponse({"detail": detail}, status_code=exc.status_code, headers=getattr(exc, "headers", None))
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    fields = [{"loc": [str(x) for x in e["loc"]], "msg": e["msg"], "type": e["type"]} for e in exc.errors()]
+    msg = "; ".join(f"{'.'.join(f['loc'][1:]) or f['loc'][0]}: {f['msg']}" for f in fields)
+    return JSONResponse({"detail": {"error": "validation_error", "message": msg, "fields": fields}}, status_code=422)
+
+
+@app.exception_handler(psycopg.OperationalError)
+async def db_down(request: Request, exc: psycopg.OperationalError):
+    log.error(json.dumps({"event": "db_unavailable", "path": request.url.path, "error": type(exc).__name__}))
+    return JSONResponse({"detail": {"error": "database_unavailable",
+                                    "message": "The database is unreachable; cached views may still work."}},
+                        status_code=503)
+
+
+@app.exception_handler(Exception)
+async def unexpected(request: Request, exc: Exception):
+    log.exception(json.dumps({"event": "unhandled_error", "path": request.url.path}))
+    return JSONResponse({"detail": {"error": "internal_error",
+                                    "message": f"Unexpected {type(exc).__name__}; details are in the API log."}},
+                        status_code=500)
 
 
 @app.get("/health")
@@ -79,19 +115,3 @@ def ready():
     if not ok:
         raise HTTPException(status_code=503, detail={"status": "degraded", "checks": checks})
     return {"status": "ready", "checks": checks}
-
-
-# ---- Mock endpoints (contract-shaped) ----
-
-@app.get("/api/status")
-def status():
-    return _mock("status")
-
-
-@app.get("/api/dma/{dma_id}")
-def dma_detail(dma_id: str):
-    data = _mock("dma_detail")
-    if dma_id != data["dma_id"]:
-        raise HTTPException(status_code=404, detail={"error": "not_found", "message": f"No mock for {dma_id}"})
-    return data
-

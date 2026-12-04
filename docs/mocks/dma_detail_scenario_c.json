@@ -1,0 +1,1144 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (scenario C, DMA-MDP-007 (offline)). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "rank": 2,
+  "dma_id": "DMA-MDP-007",
+  "dma_name": "Mirpur-10 Block A",
+  "priority": 0.526,
+  "priority_live": 0.526,
+  "contributions": {
+    "loss_risk": 0.35,
+    "impact": 0.1765,
+    "sla_urgency": 0.0,
+    "report_signal": 0.0
+  },
+  "confidence": 0.14,
+  "review_required": true,
+  "review_reasons": [
+    "fusion: F4, F8"
+  ],
+  "pattern": "night_flow_uplift+pressure_stress",
+  "next_step": "acoustic_survey",
+  "headline": "Suspected physical loss: night flow +57% vs baseline, drifting since 2025-11-29; est. 150–203 kL/day",
+  "factors": {
+    "loss_risk": 1.0,
+    "impact": 0.706,
+    "sla_urgency": 0.0,
+    "report_signal": 0.0
+  },
+  "caveats": [
+    "Data delayed: pressure sensor SNS-MDP-07B offline since 2025-12-01T10:05:00Z (475 min); metrics flagged stale. Showing last known values with their original timestamps (last pressure 128.0 kPa at 2025-11-30T18:00:00Z). Rank frozen until data recovers.",
+    "Rank frozen: priority 0.53 kept from the last ranking with live data (data as of 2025-12-01T16:14:00Z); live value would be 0.53."
+  ],
+  "conflicts": [],
+  "alternatives": [],
+  "rules_fired": [
+    "F4",
+    "F8"
+  ],
+  "confidence_parts": {
+    "agreement": 0.9,
+    "freshness_factor": 0.5,
+    "coverage": 1.0,
+    "lead_confidence": 0.311
+  },
+  "degraded": true,
+  "frozen_at": "2025-12-01T10:05:00Z",
+  "rank_frozen": true,
+  "frozen_from": {
+    "snapshot_id": 2,
+    "rank": 2,
+    "data_as_of": "2025-12-01T16:14:00Z",
+    "priority": 0.526
+  },
+  "case_id": null,
+  "case_status": null,
+  "case_owner": null,
+  "case_assigned_to": null,
+  "case_wo_closed": false,
+  "suggested_crew": "CREW-N1",
+  "crew_suggestion": {
+    "crew_id": "CREW-N1",
+    "crew_name": "Night Acoustic Crew 1",
+    "crew_type": "acoustic_survey",
+    "slot": "2/2",
+    "status": "suggested",
+    "needs_human_confirmation": true,
+    "reason": "acoustic_survey crew on shift and available; job 2/2 this shift; based in zone GUL. Item needs human review before any crew is committed"
+  },
+  "human_decides": [
+    "Whether to send a crew, and which one (the system only suggests).",
+    "Whether the suspected loss is real, after field verification.",
+    "Any customer, billing or enforcement action: the system makes no such decision."
+  ],
+  "auto_dispatch": false,
+  "model_version": "roles-1.0.0",
+  "policy_version": "fusion-1.0.0",
+  "ranker_mode": "model",
+  "ranker_version": "ranker-weighted-1.0.0",
+  "computed_at": "2026-12-04T06:29:40Z",
+  "data_as_of": "2025-12-01T18:00:00Z",
+  "roles": {
+    "temporal": {
+      "score": 1.0,
+      "confidence": 0.475,
+      "freshness": 0.35,
+      "status": "ok",
+      "tags": [
+        "night_flow_uplift",
+        "apparent_loss_widening",
+        "drift"
+      ],
+      "evidence": {
+        "cusum": 40.81,
+        "components": {
+          "loss": 1.0,
+          "cusum": 1.0,
+          "iforest": 1.0,
+          "night_flow": 1.0
+        },
+        "data_flags": [
+          "stale"
+        ],
+        "current_day": "2025-12-01",
+        "drift_since": "2025-11-29",
+        "night_flow_z": 21.6,
+        "artifact_flag": false,
+        "current_origin": "original",
+        "night_flow_kl_h": 23.4,
+        "inflow_change_pct": 38.3,
+        "real_history_days": 4,
+        "apparent_loss_kl_day": 160.0,
+        "baseline_window_days": 28,
+        "night_flow_uplift_pct": 56.8,
+        "consumption_change_pct": 9.5,
+        "baseline_generated_share": 1.0,
+        "baseline_night_flow_kl_h": 14.93,
+        "isolation_forest_anomaly": 1.0,
+        "isolation_forest_outlier": true,
+        "estimated_nrw_band_kl_day": [
+          149.9,
+          203.4
+        ],
+        "recent_billing_batch_days": [],
+        "excess_apparent_loss_kl_day": 149.9,
+        "baseline_apparent_loss_kl_day": 10.1
+      },
+      "model_version": "temporal-1.0.0"
+    },
+    "hydraulic": {
+      "score": 0.601,
+      "confidence": 0.1,
+      "freshness": 0.0,
+      "status": "ok",
+      "tags": [
+        "pressure_stress",
+        "pressure_drop_without_demand_rise",
+        "open_work_order",
+        "feed_offline"
+      ],
+      "evidence": {
+        "events": [
+          {
+            "active": false,
+            "ts_end": "2025-11-30T22:00:00Z",
+            "event_id": "PE-4402",
+            "severity": "high",
+            "ts_start": "2025-11-30T18:00:00Z",
+            "pressure_kpa": 128.0
+          }
+        ],
+        "components": {
+          "work_orders": 0.61,
+          "pressure_events": 0.6
+        },
+        "sensor_feed": [
+          {
+            "status": "offline",
+            "freshness": 0.0,
+            "sensor_id": "SNS-MDP-07B",
+            "last_live_at": "2025-12-01T10:05:00Z",
+            "minutes_since_live": 475
+          }
+        ],
+        "open_work_orders": [
+          {
+            "type": "pressure_survey",
+            "wo_id": "WO-9012",
+            "status": "assigned",
+            "open_days": 6.3,
+            "assignee_role": "zone_engineer_mirpur",
+            "sla_hours_remaining": 72.0
+          }
+        ],
+        "global_ingest_status": "degraded",
+        "consumption_change_pct": 9.5,
+        "last_known_pressure_at": "2025-11-30T18:00:00Z",
+        "last_known_pressure_kpa": 128.0,
+        "low_pressure_events_24h": 1,
+        "active_low_pressure_events": 0
+      },
+      "model_version": "hydraulic-1.0.0"
+    },
+    "reports": {
+      "score": 0.0,
+      "confidence": 0.6,
+      "freshness": 1.0,
+      "status": "ok",
+      "tags": [],
+      "evidence": {
+        "unique_clusters": 0,
+        "older_reports_72h": 1,
+        "raw_reports_window": 0
+      },
+      "model_version": "reports-1.0.0"
+    },
+    "impact": {
+      "score": 0.706,
+      "confidence": 0.9,
+      "freshness": 1.0,
+      "status": "ok",
+      "tags": [
+        "school_nearby"
+      ],
+      "evidence": {
+        "components": {
+          "population": 0.9,
+          "critical_sites": 0.6
+        },
+        "sla_urgency": 0.0,
+        "critical_sites": [
+          {
+            "name": "Mirpur-10 High School",
+            "type": "school",
+            "in_dma": true,
+            "site_id": "SITE-004",
+            "distance_m": 129
+          }
+        ],
+        "population_est": 55000,
+        "crews_available": [
+          "CREW-N1"
+        ],
+        "open_work_orders": [
+          {
+            "type": "pressure_survey",
+            "wo_id": "WO-9012",
+            "urgency": 0.0,
+            "priority_hint": "medium",
+            "sla_hours_remaining": 72.0
+          }
+        ],
+        "crews_in_home_zone": [],
+        "crews_available_detail": [
+          {
+            "crew_id": "CREW-N1",
+            "crew_type": "acoustic_survey",
+            "base_zone_code": "GUL",
+            "max_jobs_per_shift": 2
+          }
+        ]
+      },
+      "model_version": "impact-1.0.0"
+    }
+  },
+  "snapshot_id": 3,
+  "run_id": 2,
+  "ranker_weights": {
+    "loss_risk": 0.35,
+    "impact": 0.25,
+    "sla_urgency": 0.15,
+    "report_signal": 0.25
+  },
+  "dma": {
+    "zone_code": "MDP",
+    "centroid_lat": 23.8066,
+    "centroid_lon": 90.3683,
+    "population_est": 55000,
+    "pipe_km_est": 22.0,
+    "parent_dma_id": null
+  },
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          90.366,
+          23.805
+        ],
+        [
+          90.371,
+          23.805
+        ],
+        [
+          90.371,
+          23.81
+        ],
+        [
+          90.366,
+          23.81
+        ],
+        [
+          90.366,
+          23.805
+        ]
+      ]
+    ]
+  },
+  "series": {
+    "night_flow": [
+      {
+        "t": "2025-10-24T00:00:00Z",
+        "value": 15.33,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-25T00:00:00Z",
+        "value": 15.18,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-26T00:00:00Z",
+        "value": 15.53,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-27T00:00:00Z",
+        "value": 14.86,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-28T00:00:00Z",
+        "value": 15.57,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-29T00:00:00Z",
+        "value": 15.51,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-30T00:00:00Z",
+        "value": 14.98,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-31T00:00:00Z",
+        "value": 15.36,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-01T00:00:00Z",
+        "value": 15.29,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-02T00:00:00Z",
+        "value": 14.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-03T00:00:00Z",
+        "value": 15.24,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-04T00:00:00Z",
+        "value": 14.37,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-05T00:00:00Z",
+        "value": 14.38,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-06T00:00:00Z",
+        "value": 14.51,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-07T00:00:00Z",
+        "value": 14.94,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-08T00:00:00Z",
+        "value": 14.82,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-09T00:00:00Z",
+        "value": 15.08,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-10T00:00:00Z",
+        "value": 15.12,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-11T00:00:00Z",
+        "value": 14.96,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-12T00:00:00Z",
+        "value": 14.81,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-13T00:00:00Z",
+        "value": 14.57,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-14T00:00:00Z",
+        "value": 15.07,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-15T00:00:00Z",
+        "value": 14.79,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-16T00:00:00Z",
+        "value": 14.91,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-17T00:00:00Z",
+        "value": 14.63,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-18T00:00:00Z",
+        "value": 15.33,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-19T00:00:00Z",
+        "value": 14.96,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-20T00:00:00Z",
+        "value": 15.01,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-21T00:00:00Z",
+        "value": 14.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-22T00:00:00Z",
+        "value": 14.54,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-23T00:00:00Z",
+        "value": 15.08,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-24T00:00:00Z",
+        "value": 14.45,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-25T00:00:00Z",
+        "value": 15.24,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-26T00:00:00Z",
+        "value": 14.39,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-27T00:00:00Z",
+        "value": 15.16,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-28T00:00:00Z",
+        "value": 15.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-29T00:00:00Z",
+        "value": 15.2,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-30T00:00:00Z",
+        "value": 22.8,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-12-01T00:00:00Z",
+        "value": 23.4,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      }
+    ],
+    "daily": [
+      {
+        "t": "2025-10-24T00:00:00Z",
+        "night_flow_kl_h": 15.33,
+        "inflow_kl": 509.4,
+        "metered_consumption_kl": 499.6,
+        "apparent_loss_kl": 9.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-25T00:00:00Z",
+        "night_flow_kl_h": 15.18,
+        "inflow_kl": 523.7,
+        "metered_consumption_kl": 513.2,
+        "apparent_loss_kl": 10.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-26T00:00:00Z",
+        "night_flow_kl_h": 15.53,
+        "inflow_kl": 529.9,
+        "metered_consumption_kl": 519.0,
+        "apparent_loss_kl": 10.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-27T00:00:00Z",
+        "night_flow_kl_h": 14.86,
+        "inflow_kl": 513.1,
+        "metered_consumption_kl": 503.8,
+        "apparent_loss_kl": 9.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-28T00:00:00Z",
+        "night_flow_kl_h": 15.57,
+        "inflow_kl": 518.9,
+        "metered_consumption_kl": 507.9,
+        "apparent_loss_kl": 11.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-29T00:00:00Z",
+        "night_flow_kl_h": 15.51,
+        "inflow_kl": 524.1,
+        "metered_consumption_kl": 513.8,
+        "apparent_loss_kl": 10.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-30T00:00:00Z",
+        "night_flow_kl_h": 14.98,
+        "inflow_kl": 526.2,
+        "metered_consumption_kl": 517.0,
+        "apparent_loss_kl": 9.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-10-31T00:00:00Z",
+        "night_flow_kl_h": 15.36,
+        "inflow_kl": 511.5,
+        "metered_consumption_kl": 501.4,
+        "apparent_loss_kl": 10.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-01T00:00:00Z",
+        "night_flow_kl_h": 15.29,
+        "inflow_kl": 509.9,
+        "metered_consumption_kl": 498.9,
+        "apparent_loss_kl": 11.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-02T00:00:00Z",
+        "night_flow_kl_h": 14.5,
+        "inflow_kl": 510.5,
+        "metered_consumption_kl": 500.0,
+        "apparent_loss_kl": 10.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-03T00:00:00Z",
+        "night_flow_kl_h": 15.24,
+        "inflow_kl": 514.7,
+        "metered_consumption_kl": 503.9,
+        "apparent_loss_kl": 10.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-04T00:00:00Z",
+        "night_flow_kl_h": 14.37,
+        "inflow_kl": 519.0,
+        "metered_consumption_kl": 510.0,
+        "apparent_loss_kl": 9.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-05T00:00:00Z",
+        "night_flow_kl_h": 14.38,
+        "inflow_kl": 522.6,
+        "metered_consumption_kl": 513.3,
+        "apparent_loss_kl": 9.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-06T00:00:00Z",
+        "night_flow_kl_h": 14.51,
+        "inflow_kl": 530.4,
+        "metered_consumption_kl": 520.3,
+        "apparent_loss_kl": 10.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-07T00:00:00Z",
+        "night_flow_kl_h": 14.94,
+        "inflow_kl": 491.2,
+        "metered_consumption_kl": 481.8,
+        "apparent_loss_kl": 9.4,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-08T00:00:00Z",
+        "night_flow_kl_h": 14.82,
+        "inflow_kl": 506.4,
+        "metered_consumption_kl": 496.4,
+        "apparent_loss_kl": 10.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-09T00:00:00Z",
+        "night_flow_kl_h": 15.08,
+        "inflow_kl": 512.0,
+        "metered_consumption_kl": 501.2,
+        "apparent_loss_kl": 10.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-10T00:00:00Z",
+        "night_flow_kl_h": 15.12,
+        "inflow_kl": 506.5,
+        "metered_consumption_kl": 496.0,
+        "apparent_loss_kl": 10.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-11T00:00:00Z",
+        "night_flow_kl_h": 14.96,
+        "inflow_kl": 519.8,
+        "metered_consumption_kl": 511.6,
+        "apparent_loss_kl": 8.2,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-12T00:00:00Z",
+        "night_flow_kl_h": 14.81,
+        "inflow_kl": 517.7,
+        "metered_consumption_kl": 507.3,
+        "apparent_loss_kl": 10.4,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-13T00:00:00Z",
+        "night_flow_kl_h": 14.57,
+        "inflow_kl": 513.4,
+        "metered_consumption_kl": 504.7,
+        "apparent_loss_kl": 8.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-14T00:00:00Z",
+        "night_flow_kl_h": 15.07,
+        "inflow_kl": 508.5,
+        "metered_consumption_kl": 498.2,
+        "apparent_loss_kl": 10.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-15T00:00:00Z",
+        "night_flow_kl_h": 14.79,
+        "inflow_kl": 507.4,
+        "metered_consumption_kl": 497.1,
+        "apparent_loss_kl": 10.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-16T00:00:00Z",
+        "night_flow_kl_h": 14.91,
+        "inflow_kl": 516.9,
+        "metered_consumption_kl": 507.9,
+        "apparent_loss_kl": 9.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-17T00:00:00Z",
+        "night_flow_kl_h": 14.63,
+        "inflow_kl": 529.7,
+        "metered_consumption_kl": 520.3,
+        "apparent_loss_kl": 9.4,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-18T00:00:00Z",
+        "night_flow_kl_h": 15.33,
+        "inflow_kl": 517.0,
+        "metered_consumption_kl": 506.7,
+        "apparent_loss_kl": 10.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-19T00:00:00Z",
+        "night_flow_kl_h": 14.96,
+        "inflow_kl": 533.1,
+        "metered_consumption_kl": 523.1,
+        "apparent_loss_kl": 10.0,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-20T00:00:00Z",
+        "night_flow_kl_h": 15.01,
+        "inflow_kl": 532.4,
+        "metered_consumption_kl": 522.6,
+        "apparent_loss_kl": 9.8,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-21T00:00:00Z",
+        "night_flow_kl_h": 14.8,
+        "inflow_kl": 506.5,
+        "metered_consumption_kl": 496.4,
+        "apparent_loss_kl": 10.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-22T00:00:00Z",
+        "night_flow_kl_h": 14.54,
+        "inflow_kl": 515.1,
+        "metered_consumption_kl": 505.4,
+        "apparent_loss_kl": 9.7,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-23T00:00:00Z",
+        "night_flow_kl_h": 15.08,
+        "inflow_kl": 530.9,
+        "metered_consumption_kl": 520.8,
+        "apparent_loss_kl": 10.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-24T00:00:00Z",
+        "night_flow_kl_h": 14.45,
+        "inflow_kl": 523.8,
+        "metered_consumption_kl": 513.3,
+        "apparent_loss_kl": 10.5,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-25T00:00:00Z",
+        "night_flow_kl_h": 15.24,
+        "inflow_kl": 525.9,
+        "metered_consumption_kl": 516.8,
+        "apparent_loss_kl": 9.1,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-26T00:00:00Z",
+        "night_flow_kl_h": 14.39,
+        "inflow_kl": 527.7,
+        "metered_consumption_kl": 516.4,
+        "apparent_loss_kl": 11.3,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-27T00:00:00Z",
+        "night_flow_kl_h": 15.16,
+        "inflow_kl": 530.3,
+        "metered_consumption_kl": 520.4,
+        "apparent_loss_kl": 9.9,
+        "origin": "generated",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-28T00:00:00Z",
+        "night_flow_kl_h": 15.0,
+        "inflow_kl": 520.0,
+        "metered_consumption_kl": 510.0,
+        "apparent_loss_kl": 10.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-29T00:00:00Z",
+        "night_flow_kl_h": 15.2,
+        "inflow_kl": 558.0,
+        "metered_consumption_kl": 548.0,
+        "apparent_loss_kl": 10.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-11-30T00:00:00Z",
+        "night_flow_kl_h": 22.8,
+        "inflow_kl": 708.0,
+        "metered_consumption_kl": 552.5,
+        "apparent_loss_kl": 155.5,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      },
+      {
+        "t": "2025-12-01T00:00:00Z",
+        "night_flow_kl_h": 23.4,
+        "inflow_kl": 715.0,
+        "metered_consumption_kl": 555.0,
+        "apparent_loss_kl": 160.0,
+        "origin": "original",
+        "flags": [
+          "ok"
+        ]
+      }
+    ],
+    "baseline": {
+      "median": 14.925,
+      "low": 14.139,
+      "high": 15.711,
+      "sigma": 0.393,
+      "band": "median ± 2 robust sigma (1.4826 × MAD)",
+      "window_start": "2025-10-31T00:00:00Z",
+      "window_end": "2025-11-28T00:00:00Z",
+      "days": 28,
+      "generated_share": 1.0
+    },
+    "quality_overlays": [
+      {
+        "t": "2025-12-01T18:00:00Z",
+        "flags": [
+          "stale"
+        ],
+        "origin": "scenario_C"
+      }
+    ],
+    "units": {
+      "night_flow": "kL/h (daily minimum night flow)",
+      "daily": "kL/day"
+    }
+  },
+  "reports": {
+    "window_hours": 6,
+    "clusters": [
+      {
+        "cluster_id": "CL-RPT-1010",
+        "size": 1,
+        "sample_text": "Mirpur 10 e shower e pani kom",
+        "lang": "banglish",
+        "languages": {
+          "banglish": 1
+        },
+        "landmarks": [
+          "Mirpur-10"
+        ],
+        "channels": {
+          "call_center": 1
+        },
+        "categories": {
+          "low_pressure": 1
+        },
+        "first_at": "2025-11-30T09:00:00Z",
+        "last_at": "2025-11-30T09:00:00Z",
+        "in_window": false,
+        "report_ids": [
+          "RPT-1010"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "report_id": "RPT-1010",
+        "ts": "2025-11-30T09:00:00Z",
+        "channel": "call_center",
+        "text": "Mirpur 10 e shower e pani kom",
+        "lang_label": "en",
+        "lang_detected": "banglish",
+        "landmark": "Mirpur-10",
+        "cluster_id": "CL-RPT-1010",
+        "category": "low_pressure",
+        "resolution_method": "dma_id_hint",
+        "duplicate_of": null
+      }
+    ]
+  },
+  "critical_sites": [
+    {
+      "type": "school",
+      "name": "Mirpur-10 High School",
+      "distance_m": 129,
+      "in_dma": true,
+      "site_id": "SITE-004"
+    }
+  ],
+  "sensors": [
+    {
+      "sensor": "SNS-MDP-07B",
+      "status": "offline",
+      "last_live_at": "2025-12-01T10:05:00Z",
+      "minutes_since_live": 475,
+      "freshness": 0.0
+    }
+  ],
+  "last_known_pressure": {
+    "kpa": 128.0,
+    "at": "2025-11-30T18:00:00Z"
+  },
+  "work_orders": [
+    {
+      "wo_id": "WO-9012",
+      "dma_id": "DMA-MDP-007",
+      "opened_at": "2025-11-25T10:00:00Z",
+      "type": "pressure_survey",
+      "status": "assigned",
+      "priority_hint": "medium",
+      "sla_hours_remaining": 72.0,
+      "assignee_role": "zone_engineer_mirpur",
+      "closed_at": null,
+      "resolution_code": null,
+      "notes": null,
+      "origin": "original",
+      "history": []
+    }
+  ],
+  "case": null,
+  "past_cases": [],
+  "served_from": "db"
+}

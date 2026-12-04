@@ -1,0 +1,307 @@
+{
+  "_sample": "Sample generated from real API output by `make export-mocks` (scenario C). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
+  "computed_at": "2026-12-04T06:29:40Z",
+  "api_version": "0.7.0",
+  "policy_version": "fusion-1.0.0",
+  "model_version": "roles-1.0.0",
+  "dependencies": {
+    "db": {
+      "ok": true
+    },
+    "redis": {
+      "ok": true
+    },
+    "ranker": {
+      "ok": true,
+      "model_version": "ranker-weighted-1.0.0"
+    }
+  },
+  "problems": [],
+  "data_as_of": "2025-12-01T18:00:00Z",
+  "last_refresh": "2026-12-04T06:29:40Z",
+  "snapshot_id": 3,
+  "queue_served_from": "cache",
+  "ranker_mode": "model",
+  "ranker_version": "ranker-weighted-1.0.0",
+  "ranker_error": null,
+  "degraded_dmas": [
+    "DMA-GUL-014",
+    "DMA-MDP-007"
+  ],
+  "banners": [
+    {
+      "code": "stale_data",
+      "level": "warning",
+      "dmas": [
+        "DMA-GUL-014",
+        "DMA-MDP-007"
+      ],
+      "message": "Delayed data in DMA-GUL-014, DMA-MDP-007: confidence capped, rank frozen at the last ranking with live data, last known values keep their original timestamps."
+    }
+  ],
+  "ranker": {
+    "mode": "model",
+    "service_ok": true,
+    "service_version": "ranker-weighted-1.0.0",
+    "fallback_version": "fallback-weighted-1.0.0",
+    "timeout_ms": 500
+  },
+  "roles": {
+    "temporal": {
+      "status": "degraded",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:40Z",
+      "note": "2 DMA(s) with stale/offline input"
+    },
+    "hydraulic": {
+      "status": "degraded",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:40Z",
+      "note": "2 DMA(s) with stale/offline input"
+    },
+    "reports": {
+      "status": "ok",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:40Z",
+      "note": null
+    },
+    "impact": {
+      "status": "ok",
+      "raw_status": "ok",
+      "last_run_at": "2026-12-04T06:29:40Z",
+      "note": null
+    }
+  },
+  "feeds": [
+    {
+      "dma_id": "DMA-BRD-005",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-DHN-003",
+      "feed": "pressure",
+      "sensor": "SNS-DHN-03",
+      "status": "live",
+      "last_live_at": "2025-12-01T18:00:00Z",
+      "minutes_since_live": null,
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-DHN-003",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-GUL-014",
+      "feed": "pressure",
+      "sensor": "SNS-GUL-14A",
+      "status": "stale",
+      "last_live_at": "2025-12-01T14:32:00Z",
+      "minutes_since_live": 208,
+      "freshness": 0.25
+    },
+    {
+      "dma_id": "DMA-GUL-014",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "stale",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "estimated",
+        "stale"
+      ],
+      "freshness": null
+    },
+    {
+      "dma_id": "DMA-JTR-002",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "feed": "pressure",
+      "sensor": "SNS-MDP-07B",
+      "status": "offline",
+      "last_live_at": "2025-12-01T10:05:00Z",
+      "minutes_since_live": 475,
+      "freshness": 0.0
+    },
+    {
+      "dma_id": "DMA-MDP-007",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "stale",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "stale"
+      ],
+      "freshness": null
+    },
+    {
+      "dma_id": "DMA-MDP-019",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-MOT-012",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    },
+    {
+      "dma_id": "DMA-UTT-011",
+      "feed": "dma_metrics",
+      "sensor": null,
+      "status": "live",
+      "last_data_day": "2025-12-01",
+      "flags": [
+        "ok"
+      ],
+      "freshness": 1.0
+    }
+  ],
+  "sources": [
+    {
+      "source": "citizen_reports",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "citizen_reports.csv",
+      "last_origin": "original",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-12-01T16:14:00Z"
+    },
+    {
+      "source": "crews",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "crews.csv",
+      "last_origin": "original",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "critical_sites",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "critical_sites.csv",
+      "last_origin": "original",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "dma_boundaries",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "dma_boundaries.geojson",
+      "last_origin": "original",
+      "last_accepted": 2,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "dma_master",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "dma_master.csv",
+      "last_origin": "original",
+      "last_accepted": 8,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "dma_metrics",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "dma_metrics.csv",
+      "last_origin": "original",
+      "last_accepted": 17,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-12-01T00:00:00Z"
+    },
+    {
+      "source": "history_generator",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "history-1.1.0",
+      "last_origin": "generated",
+      "last_accepted": 280,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "landmark_gazetteer",
+      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_file": "landmark_gazetteer.csv",
+      "last_origin": "original",
+      "last_accepted": 8,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "pressure_events",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "pressure_events.csv",
+      "last_origin": "original",
+      "last_accepted": 3,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-12-01T14:00:00Z"
+    },
+    {
+      "source": "pressure_feed_status",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "pressure_feed_status.json",
+      "last_origin": "scenario_C",
+      "last_accepted": 5,
+      "last_rejected": 0,
+      "rejected_last_24h": 0
+    },
+    {
+      "source": "work_orders",
+      "last_ingest_at": "2026-12-04T06:29:40Z",
+      "last_file": "work_orders.csv",
+      "last_origin": "original",
+      "last_accepted": 4,
+      "last_rejected": 0,
+      "rejected_last_24h": 0,
+      "newest_data_at": "2025-11-30T06:00:00Z"
+    }
+  ],
+  "global_ingest_status": {
+    "origin": "scenario_C",
+    "status": "degraded"
+  },
+  "cases": {
+    "ACKNOWLEDGED": 1
+  },
+  "open_cases": 1,
+  "status": "degraded"
+}

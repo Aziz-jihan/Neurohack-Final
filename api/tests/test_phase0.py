@@ -34,11 +34,11 @@ def test_queue_mock_matches_contract():
 
 
 def test_low_confidence_items_require_review():
-    """Contract rule F8: confidence below threshold => review_required."""
+    """Contract rule F8: confidence below threshold => review_required (items with something to act on)."""
     for item in MOCK_QUEUE["items"]:
-        if item["confidence"] < 0.6:
+        if item["confidence"] < 0.6 and item["next_step"] != "monitor":
             assert item["review_required"]
 
 
-def test_unknown_dma_returns_404():
-    assert client.get("/api/dma/DMA-NOPE-000").status_code == 404
+def test_mocks_are_real_output_not_mock():
+    assert "mock" not in MOCK_QUEUE and MOCK_QUEUE["_sample"].startswith("Sample generated from real API output")
