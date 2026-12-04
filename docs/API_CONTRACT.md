@@ -1,6 +1,6 @@
 # API Contract (frozen at Phase 0)
 
-Version: **contract-0.3.0** (Phase 8 adds `GET /api/map`; Phase 7: every endpoint is real, no mocks remain in the API). The UI and backend
+Version: **contract-0.4.0** (Phase 9: `/explain` returns EN / Bangla template sentences; Phase 8 adds `GET /api/map`; Phase 7: every endpoint is real, no mocks remain in the API). The UI and backend
 both build against this. Changes need the whole team's agreement and a version bump here.
 
 > `docs/mocks/*.json` are **samples of real API output** (`make export-mocks`, run in a throwaway schema):
@@ -132,10 +132,20 @@ Contains the DMA's **full queue item** (same rank/priority/confidence as the que
 - `case`: the open case with `audit` (or `null`); `past_cases`: `[case_id]`
 - `snapshot_id`, `run_id`, `ranker_weights`
 
-**GET `/api/dma/{dma_id}/explain?lang=en|bn`** (Phase 7 stub; Phase 9 adds EN + Bangla templates)
+**GET `/api/dma/{dma_id}/explain?lang=en|bn`** (Phase 9: templates, `api/app/explain/templates.py`)
 ```json
-{"lang":"en","requested_lang":"bn","text":"…","fields_used":["headline","caveats","review_required"],"generator":"stub","note":"…"}
+{"lang":"bn","requested_lang":"bn","dma_id":"DMA-GUL-014","text":"<all sentences joined>",
+ "sentences":[{"id":"night_flow","text":"…","fields":["roles.temporal.evidence.night_flow_uplift_pct", "…"]}, …],
+ "fields_used":["…"],"generator":"template-1.0.0","time_label":"ঢাকার সময়, UTC+6","data_as_of":"…","note":null}
 ```
+- Built only from the `/api/dma/{id}` payload. Every sentence lists the fields it used, as dotted paths into that
+  payload; a sentence whose fields are missing is left out. No model is involved.
+- Sentence ids, in order (each optional): `night_flow`, `drift`, `loss_band` | `reports_only`, `social_burst` |
+  `metering` | `pressure_stress` | `normal`; then `pressure`, `reports`, `sensor_silent` (one per stale sensor),
+  `impact`, `work_order` (these two only when `next_step` is not `monitor`), `confidence`, `rank_frozen`,
+  `ranker_fallback`, `next_step`, `data_time`. EN and BN give the same ids in the same order.
+- Confidence words: ≥ 0.8 high / উচ্চ, ≥ 0.5 medium / মাঝারি, else low / কম. Times are Dhaka time (UTC+6), labelled.
+  Bangla uses Bangla digits; IDs (WO-8831, SNS-GUL-14A) and units (kPa) stay as they are.
 
 ### Map layer (Phase 8)
 **GET `/api/map`** — everything the map needs in one call:

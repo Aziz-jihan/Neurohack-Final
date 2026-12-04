@@ -27,7 +27,7 @@ def dma_detail(dma_id: str = DMA_ID):
 
 @router.get("/dma/{dma_id}/explain")
 def explain(dma_id: str = DMA_ID, lang: Literal["en", "bn"] = Query("en")):
-    return dma_view.explain_stub(_detail(dma_id), lang)
+    return dma_view.explain(_detail(dma_id), lang)
 
 
 @router.get("/map")

@@ -180,14 +180,10 @@ def _from_db(conn: Connection, q: dict, item: dict, dma_id: str) -> dict:
     return json.loads(json.dumps(body, default=str))
 
 
-def explain_stub(detail: dict, lang: str) -> dict:
-    """Phase 9 replaces this with EN + Bangla templates. For now: the fused text, English only."""
-    parts = [detail["headline"] + "."] + detail["caveats"]
-    if detail["review_required"]:
-        parts.append("Needs human review before any crew is committed.")
-    return {"lang": "en", "requested_lang": lang, "text": " ".join(parts),
-            "fields_used": ["headline", "caveats", "review_required"], "generator": "stub",
-            "note": "Template explanations (English and Bangla) arrive in Phase 9." if lang != "en" else None}
+def explain(detail: dict, lang: str) -> dict:
+    """Phase 9: EN / Bangla template explanation, built only from evidence fields (see app.explain.templates)."""
+    from app.explain import templates
+    return templates.build(detail, lang)
 
 
 _MAP_LAST: dict | None = None

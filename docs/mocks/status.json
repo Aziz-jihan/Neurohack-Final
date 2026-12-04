@@ -1,7 +1,7 @@
 {
   "_sample": "Sample generated from real API output by `make export-mocks` (baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
-  "computed_at": "2026-12-04T06:29:39Z",
-  "api_version": "0.7.0",
+  "computed_at": "2026-12-04T07:30:19Z",
+  "api_version": "0.8.0",
   "policy_version": "fusion-1.0.0",
   "model_version": "roles-1.0.0",
   "dependencies": {
@@ -18,7 +18,7 @@
   },
   "problems": [],
   "data_as_of": "2025-12-01T16:14:00Z",
-  "last_refresh": "2026-12-04T06:29:39Z",
+  "last_refresh": "2026-12-04T07:30:19Z",
   "snapshot_id": 2,
   "queue_served_from": "cache",
   "ranker_mode": "model",
@@ -37,25 +37,25 @@
     "temporal": {
       "status": "ok",
       "raw_status": "ok",
-      "last_run_at": "2026-12-04T06:29:39Z",
+      "last_run_at": "2026-12-04T07:30:19Z",
       "note": null
     },
     "hydraulic": {
       "status": "ok",
       "raw_status": "ok",
-      "last_run_at": "2026-12-04T06:29:39Z",
+      "last_run_at": "2026-12-04T07:30:19Z",
       "note": null
     },
     "reports": {
       "status": "ok",
       "raw_status": "ok",
-      "last_run_at": "2026-12-04T06:29:39Z",
+      "last_run_at": "2026-12-04T07:30:19Z",
       "note": null
     },
     "impact": {
       "status": "ok",
       "raw_status": "ok",
-      "last_run_at": "2026-12-04T06:29:39Z",
+      "last_run_at": "2026-12-04T07:30:19Z",
       "note": null
     }
   },
@@ -179,7 +179,7 @@
   "sources": [
     {
       "source": "citizen_reports",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "citizen_reports.csv",
       "last_origin": "original",
       "last_accepted": 5,
@@ -189,7 +189,7 @@
     },
     {
       "source": "crews",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "crews.csv",
       "last_origin": "original",
       "last_accepted": 5,
@@ -198,7 +198,7 @@
     },
     {
       "source": "critical_sites",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "critical_sites.csv",
       "last_origin": "original",
       "last_accepted": 5,
@@ -207,7 +207,7 @@
     },
     {
       "source": "dma_boundaries",
-      "last_ingest_at": "2026-12-04T06:29:38Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "dma_boundaries.geojson",
       "last_origin": "original",
       "last_accepted": 2,
@@ -216,7 +216,7 @@
     },
     {
       "source": "dma_master",
-      "last_ingest_at": "2026-12-04T06:29:38Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "dma_master.csv",
       "last_origin": "original",
       "last_accepted": 8,
@@ -225,7 +225,7 @@
     },
     {
       "source": "dma_metrics",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "dma_metrics.csv",
       "last_origin": "original",
       "last_accepted": 17,
@@ -235,7 +235,7 @@
     },
     {
       "source": "history_generator",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "history-1.1.0",
       "last_origin": "generated",
       "last_accepted": 280,
@@ -244,7 +244,7 @@
     },
     {
       "source": "landmark_gazetteer",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "landmark_gazetteer.csv",
       "last_origin": "original",
       "last_accepted": 8,
@@ -253,7 +253,7 @@
     },
     {
       "source": "pressure_events",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "pressure_events.csv",
       "last_origin": "original",
       "last_accepted": 3,
@@ -263,7 +263,7 @@
     },
     {
       "source": "work_orders",
-      "last_ingest_at": "2026-12-04T06:29:39Z",
+      "last_ingest_at": "2026-12-04T07:30:19Z",
       "last_file": "work_orders.csv",
       "last_origin": "original",
       "last_accepted": 4,

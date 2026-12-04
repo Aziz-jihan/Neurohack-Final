@@ -1,7 +1,7 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–8 are done and committed. **Next is Phase 9 (explanations EN + বাংলা): ask the user first.**
+> progress log) and the docs it links. Phases 0–9 are done and committed. **Next is Phase 10 (resilience demos): ask the user first.**
 > Last updated: 2026-12-04, end of Phase 8.
 
 ---
@@ -69,7 +69,7 @@ make cases                 # list cases with their audit trail
 make export-mocks          # regenerate docs/mocks/*.json from real API output (demo data untouched)
 make rerank                # rank the newest fusion run again
 make ranker-down / ranker-up   # fallback-ranker demo (stop / start the ranker container + re-rank)
-make test                  # pytest in api (137 tests, ~55 s) and ranker (4 tests) containers
+make test                  # pytest in api (140 tests, ~57 s) and ranker (4 tests) containers
 make validate              # offline validation -> generated/validation/report.json
 make ingest-invalid        # demo: invalid_ingest.csv -> 6/6 rows rejected with reasons
 make rejections            # rejection log
@@ -166,13 +166,15 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 9 (explanations EN + বাংলা) — **ask the user before starting**
+## 7. Next: Phase 10 (resilience demos) — **ask the user before starting**
 
-Phase 8 is done: see `docs/UI.md` (stack, files, visual language, what is left). For Phase 9:
-- `/api/dma/{id}/explain?lang=en|bn` is still a stub. The UI currently turns the API headline into plain EN/BN
-  with regexes in `ui/src/lib/i18n.jsx` (`plainHeadline`) and builds signal sentences in `ui/src/lib/evidence.js`.
-  Phase 9 should move this into server-side templates built from evidence fields, then show them in the evidence view.
-- Audit notes and report categories are English from the API.
+Phase 9 is done: `/api/dma/{id}/explain?lang=en|bn` builds sentences from evidence fields only
+(`api/app/explain/templates.py`, contract in `docs/API_CONTRACT.md`), shown as "In plain words" in the evidence view.
+The UI still has its own `plainHeadline` regex (headline line) and `roleSentence` (signals table); they could move to
+the API later. Audit notes and report categories are still English from the API.
+
+For Phase 10 see `PLAN.md` §5: ranker down / invalid ingest / stale sensor already work; DB and Redis down
+(read-only snapshot, retry with backoff) and `docs/RESILIENCE.md` are the main gaps.
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -181,7 +183,7 @@ Phase 8 is done: see `docs/UI.md` (stack, files, visual language, what is left).
 | 6 | Case workflow & audit | states NEW→ASSIGNED→ACKNOWLEDGED→IN_PROGRESS→RESOLVED / CLOSED_FALSE_POSITIVE, ESCALATED; 409 on bad transitions; `case_audit`; Scenario E merges WO-8831 (owner `crew_lead_night` preserved); CSV audit export |
 | 7 | Real API | replace the 4 mock endpoints with real data in the `docs/API_CONTRACT.md` shapes (queue item fields are listed there); keep `mock` key absent |
 | 8 | Operator UI (done) | `docs/UI.md`; React 19 + Vite + Tailwind v4 + Leaflet; left: map critical sites/clusters, disagreement section, ingest panel |
-| 9 | Explanations EN + বাংলা | templates from evidence fields only; Bangla digits; Asia/Dhaka time labelled |
+| 9 | Explanations EN + বাংলা (done) | `api/app/explain/templates.py`; sentences carry their source fields |
 | 10 | Resilience demos | ranker down, invalid ingest, stale sensor, role down (done), DB/Redis down → read-only snapshot; `docs/RESILIENCE.md` |
 | 11 | Observability | Prometheus + Grafana containers, provisioned dashboard; metrics already emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total` |
 | 12 | Load test | Locust on `/api/queue` etc., 10/25/50 users, p50/p95/p99 + errors → `docs/LOADTEST.md` |
@@ -196,7 +198,6 @@ Phase 8 is done: see `docs/UI.md` (stack, files, visual language, what is left).
 - In Scenario C the frozen priorities equal the live ones (priority factors don't use the stale
   pressure value), so the freeze shows as labels/caveats rather than a changed order.
 - DMA detail Redis entries expire after 1 h; keyed by snapshot id + computed_at (ids restart after reset).
-- `/api/dma/{id}/explain` is a stub (English headline + caveats) until Phase 9.
 - Case audit `at` is wall-clock (2026), `data_as_of` is the data clock (2025-12-01): both are stored on purpose.
 - Every case create/transition calls `rerank_from_db` (a new queue snapshot each time; cheap with 8 DMAs).
 - A degraded, low-confidence item can still take the only free crew in the greedy suggestion

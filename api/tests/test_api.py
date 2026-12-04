@@ -128,9 +128,36 @@ def test_detail_cached_and_served_with_db_down(conn, monkeypatch):
     assert any("database unavailable" in p for p in st.json()["problems"])
 
 
-def test_explain_stub(conn):
+def test_explain_en_traceable(conn):
+    e = api.get("/api/dma/DMA-GUL-014/explain?lang=en").json()
+    assert e["generator"].startswith("template-") and e["lang"] == "en"
+    assert e["text"].startswith("Suspected physical loss")
+    detail = api.get("/api/dma/DMA-GUL-014").json()
+    for s in e["sentences"]:  # every sentence names fields that exist in the detail payload
+        assert s["fields"]
+        for f in s["fields"]:
+            node = detail
+            for k in f.split("."):
+                assert k in node, f
+                node = node[k]
+    assert "Dhaka time, UTC+6" in e["text"] and "22:14, 1 Dec 2025" in e["text"]
+
+
+def test_explain_bangla_digits(conn):
     e = api.get("/api/dma/DMA-GUL-014/explain?lang=bn").json()
-    assert e["generator"] == "stub" and e["requested_lang"] == "bn" and e["text"].startswith("Suspected physical loss")
+    assert e["lang"] == e["requested_lang"] == "bn"
+    assert "ঢাকার সময়" in e["text"] and "২২:১৪" in e["text"]
+    assert "১৯%" in e["text"] and "19%" not in e["text"] and "৪২,০০০" in e["text"] and "উচ্চ" in e["text"]
+    assert [s["id"] for s in e["sentences"]] == [s["id"] for s in api.get(
+        "/api/dma/DMA-GUL-014/explain?lang=en").json()["sentences"]]
+
+
+def test_explain_quiet_dma(conn):
+    q = api.get("/api/queue").json()["items"]
+    calm = next(i for i in q if i["next_step"] == "monitor")
+    e = api.get(f"/api/dma/{calm['dma_id']}/explain").json()
+    ids = [s["id"] for s in e["sentences"]]
+    assert "impact" not in ids and "work_order" not in ids and ids[-1] == "data_time"
 
 
 # ---------- status ----------

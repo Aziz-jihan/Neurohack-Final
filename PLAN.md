@@ -262,11 +262,11 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 - [x] `GET /api/map` (areas + polygons + critical sites, last good copy kept in memory) + test
 
 ### Phase 9: Explanations & Bangla
-- [ ] English template from evidence only; missing fields omitted
-- [ ] Bangla template, Bangla numerals, Bangladesh time (UTC+6) labelled
-- [ ] Confidence words (high / medium মাঝারি / low)
-- [ ] Each sentence traceable to an evidence field
-- [ ] (Optional, after hour 6) local small LLM rephrase with number-check guard + template fallback
+- [x] English template from evidence only; missing fields omitted (`api/app/explain/templates.py`)
+- [x] Bangla template, Bangla numerals, Bangladesh time (UTC+6) labelled
+- [x] Confidence words (high / medium মাঝারি / low)
+- [x] Each sentence traceable to an evidence field (`sentences[].fields`, hover in the evidence view)
+- [ ] (Optional, after hour 6) local small LLM rephrase with number-check guard + template fallback (skipped)
 
 ### Phase 10: Resilience
 - [ ] Ranker down → fallback banner → restart → normal
@@ -465,3 +465,4 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 | 2026-12-04 | 6 | Case workflow (state machine per contract, 409s, one open case per DMA, reason for false positive, reopen), append-only audit with CSV export, human-confirmed crew assignment, WO sync audit for Scenario E (no auto-resolve), demo case seeded on reset, queue shows cases and assigned-crew capacity; real `/api/cases*`. 118 API + 4 ranker tests pass. | Phase 7 (real API for status / DMA detail, error format, regenerate mocks) |
 | 2026-12-04 | 7 | Real `/api/dma/{id}` (queue item + same-run evidence, series with generated labels, R1's own baseline band, report clusters with PII masked, sensors with original timestamps, WOs + history, open case + audit; Redis-cached so it serves with the DB down), real `/api/status` (roles, feeds, sources, rejections, cases, problems), explain stub, one error format for all errors, mocks regenerated from real API output; contract-0.2.0. 137 API + 4 ranker tests pass. | Phase 8 (UI) |
 | 2026-12-04 | 8 | Operator UI "WASA control" after 3 design rounds on the Claude Design canvas: coordinator queue (lead card, queue table, tinted OSM Leaflet map, key with live counts, crews table), evidence view (night-flow chart, four signals, reports, case timeline + role-filtered actions), crew lead phone view, analyst status + demo controls, full EN/বাংলা with Bangla digits and Dhaka time, banners for stale data / fallback. Tailwind v4 tokens in one file. New `GET /api/map`; contract-0.3.0. Checked in the browser: baseline, C, ranker down, Bangla, crew Start work, reset. 138 API + 4 ranker tests pass. | Phase 9 (explanations EN + বাংলা) |
+| 2026-12-04 | 9 | `/explain` now returns template explanations in English and Bangla, built only from the DMA detail evidence: one sentence per evidence group, each listing its source fields, missing fields leave the sentence out; Bangla digits, Dhaka time labelled, confidence words high/medium/low (উচ্চ/মাঝারি/কম). Shown as "In plain words" in the evidence view (hover a sentence to see its fields). Checked A–E text and the Bangla page in the browser. contract-0.4.0, api 0.9.0. 140 API + 4 ranker tests pass. LLM rephrase skipped. | Phase 10 (resilience demos) |

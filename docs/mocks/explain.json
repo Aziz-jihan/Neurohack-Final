@@ -2,12 +2,108 @@
   "_sample": "Sample generated from real API output by `make export-mocks` (baseline (Phase 7 stub)). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
   "lang": "en",
   "requested_lang": "en",
-  "text": "Suspected physical loss: night flow +19% vs baseline, drifting since 2025-11-29; est. 37–81 kL/day; 2 distinct citizen complaints.",
-  "fields_used": [
-    "headline",
-    "caveats",
-    "review_required"
+  "dma_id": "DMA-GUL-014",
+  "text": "Suspected physical loss: the lowest night flow is 19% above its usual level (21.5 kL/h against 18.1 kL/h). It has been rising since 29 Nov. Estimated loss: 37 to 81 kL a day. Pressure is low: the last reading was 142 kPa at 20:00. 3 citizen reports nearby, 2 separate complaints. About 42,000 people live in the area, with a clinic 147 m away and a school 240 m away. Work order WO-8831 is open and due in 36 hours. Confidence is high (0.95). Suggested next step: acoustic survey. A person decides. Data as of 22:14, 1 Dec 2025 (Dhaka time, UTC+6).",
+  "sentences": [
+    {
+      "id": "night_flow",
+      "text": "Suspected physical loss: the lowest night flow is 19% above its usual level (21.5 kL/h against 18.1 kL/h).",
+      "fields": [
+        "roles.temporal.evidence.night_flow_uplift_pct",
+        "roles.temporal.evidence.night_flow_kl_h",
+        "roles.temporal.evidence.baseline_night_flow_kl_h"
+      ]
+    },
+    {
+      "id": "drift",
+      "text": "It has been rising since 29 Nov.",
+      "fields": [
+        "roles.temporal.evidence.drift_since"
+      ]
+    },
+    {
+      "id": "loss_band",
+      "text": "Estimated loss: 37 to 81 kL a day.",
+      "fields": [
+        "roles.temporal.evidence.estimated_nrw_band_kl_day"
+      ]
+    },
+    {
+      "id": "pressure",
+      "text": "Pressure is low: the last reading was 142 kPa at 20:00.",
+      "fields": [
+        "roles.hydraulic.evidence.active_low_pressure_events",
+        "roles.hydraulic.evidence.last_known_pressure_kpa",
+        "roles.hydraulic.evidence.last_known_pressure_at"
+      ]
+    },
+    {
+      "id": "reports",
+      "text": "3 citizen reports nearby, 2 separate complaints.",
+      "fields": [
+        "roles.reports.evidence.raw_reports_window",
+        "roles.reports.evidence.unique_clusters"
+      ]
+    },
+    {
+      "id": "impact",
+      "text": "About 42,000 people live in the area, with a clinic 147 m away and a school 240 m away.",
+      "fields": [
+        "roles.impact.evidence.population_est",
+        "roles.impact.evidence.critical_sites"
+      ]
+    },
+    {
+      "id": "work_order",
+      "text": "Work order WO-8831 is open and due in 36 hours.",
+      "fields": [
+        "roles.impact.evidence.open_work_orders"
+      ]
+    },
+    {
+      "id": "confidence",
+      "text": "Confidence is high (0.95).",
+      "fields": [
+        "confidence",
+        "confidence_parts"
+      ]
+    },
+    {
+      "id": "next_step",
+      "text": "Suggested next step: acoustic survey. A person decides.",
+      "fields": [
+        "next_step"
+      ]
+    },
+    {
+      "id": "data_time",
+      "text": "Data as of 22:14, 1 Dec 2025 (Dhaka time, UTC+6).",
+      "fields": [
+        "data_as_of"
+      ]
+    }
   ],
-  "generator": "stub",
+  "fields_used": [
+    "roles.temporal.evidence.night_flow_uplift_pct",
+    "roles.temporal.evidence.night_flow_kl_h",
+    "roles.temporal.evidence.baseline_night_flow_kl_h",
+    "roles.temporal.evidence.drift_since",
+    "roles.temporal.evidence.estimated_nrw_band_kl_day",
+    "roles.hydraulic.evidence.active_low_pressure_events",
+    "roles.hydraulic.evidence.last_known_pressure_kpa",
+    "roles.hydraulic.evidence.last_known_pressure_at",
+    "roles.reports.evidence.raw_reports_window",
+    "roles.reports.evidence.unique_clusters",
+    "roles.impact.evidence.population_est",
+    "roles.impact.evidence.critical_sites",
+    "roles.impact.evidence.open_work_orders",
+    "confidence",
+    "confidence_parts",
+    "next_step",
+    "data_as_of"
+  ],
+  "generator": "template-1.0.0",
+  "time_label": "Dhaka time, UTC+6",
+  "data_as_of": "2025-12-01T16:14:00Z",
   "note": null
 }

@@ -50,7 +50,8 @@ ui/src/
 - **Coordinator:** the ranked queue. The lead card shows why the item ranks first, its confidence, next step,
   case and crew. Below it is the rest of the queue (quiet areas collapse into one line), and beside it the map,
   the key with live counts, and the crews.
-- **Evidence** (`#/dma/<id>`): night flow against the usual range (rebuilt history is dashed), the four signals
+- **Evidence** (`#/dma/<id>`): "In plain words" (Phase 9 `/explain` sentences in the current language; hover a
+  sentence to see the evidence fields it came from), night flow against the usual range (rebuilt history is dashed), the four signals
   in plain words, citizen reports in their own language, the case timeline, and the actions this role may take.
   "Close as false alarm" asks for a reason.
 - **Crew lead:** a phone-width list of the crew's confirmed jobs with Acknowledge / Start work / Mark resolved /

@@ -32,6 +32,7 @@ export const api = {
   status: () => request("/api/status"),
   map: () => request("/api/map"),
   dma: (id) => request(`/api/dma/${encodeURIComponent(id)}`),
+  explain: (id, lang) => request(`/api/dma/${encodeURIComponent(id)}/explain?lang=${lang === "bn" ? "bn" : "en"}`),
   createCase: (body) => request("/api/cases", { method: "POST", body: JSON.stringify(body) }),
   transition: (caseId, body) =>
     request(`/api/cases/${encodeURIComponent(caseId)}/transition`, { method: "POST", body: JSON.stringify(body) }),

@@ -1,7 +1,7 @@
 {
   "_sample": "Sample generated from real API output by `make export-mocks` (baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
   "data_as_of": "2025-12-01T16:14:00Z",
-  "computed_at": "2026-12-04T06:29:39Z",
+  "computed_at": "2026-12-04T07:30:19Z",
   "run_id": 1,
   "snapshot_id": 2,
   "policy_version": "fusion-1.0.0",
@@ -133,7 +133,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -239,7 +239,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -336,7 +336,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -430,7 +430,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -524,7 +524,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -618,7 +618,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -712,7 +712,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     },
     {
@@ -806,7 +806,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T06:29:39Z",
+      "computed_at": "2026-12-04T07:30:19Z",
       "data_as_of": "2025-12-01T16:14:00Z"
     }
   ],

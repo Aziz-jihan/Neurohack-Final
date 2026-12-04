@@ -26,6 +26,7 @@ export default function EvidenceView({ id, queue, role, onChanged }) {
   const { t, num, digits, hm, dmaName } = i18n;
   // Refresh with the queue so a new snapshot (replay, case change) shows here too.
   const detail = usePoll(() => api.dma(id), 15000, [id, queue.snapshot_id, queue.computed_at]);
+  const explain = usePoll(() => api.explain(id, i18n.lang), 15000, [id, i18n.lang, queue.snapshot_id, queue.computed_at]);
   if (detail.error && !detail.data) return <ErrorPanel error={detail.error} onRetry={detail.reload} />;
   const d = detail.data;
   if (!d) return <p className="p-10 text-xl text-quiet">{t("loading")}</p>;
@@ -47,6 +48,17 @@ export default function EvidenceView({ id, queue, role, onChanged }) {
           </div>
         </div>
         <p className="m-0 max-w-[70ch] text-[22px] leading-snug">{plainHeadline(d.headline, i18n)}</p>
+        {explain.data?.sentences?.length > 0 && (
+          <section aria-labelledby="plain-words" className="max-w-[80ch] border-l-4 border-ink pl-5">
+            <h2 id="plain-words" className="m-0 mb-1.5 text-[22px] font-bold">{t("plainWords")}</h2>
+            <p className="m-0 text-[19px] leading-relaxed">
+              {explain.data.sentences.map((s) => (
+                <span key={s.id} title={s.fields.join("\n")} className="decoration-frost decoration-2 underline-offset-4 hover:underline">{s.text} </span>
+              ))}
+            </p>
+            <p className="m-0 mt-1.5 text-[15px] text-quiet">{t("plainWordsNote")}</p>
+          </section>
+        )}
         <div className="rounded border-2 border-ink bg-sheet px-5 pt-4 pb-2">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="m-0 text-[26px] font-bold">{t("nightFlowTitle")}</h2>
