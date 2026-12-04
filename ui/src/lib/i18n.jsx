@@ -456,13 +456,13 @@ export function plainHeadline(h, i18n) {
   if (!h) return "";
   const { lang, digits, day } = i18n;
   const dayOf = (iso) => day(iso.length === 10 ? `${iso}T00:00:00Z` : iso);
-  let m = h.match(/^Suspected physical loss: night flow \+(\d+)% vs baseline(?:, drifting since (\S+?))?; est\. (\d+)[–-](\d+) kL\/day(?:; (\d+) distinct citizen complaints?)?/);
+  let m = h.match(/^Suspected physical loss: night flow \+(\d+)% vs baseline(?:, drifting since (\S+?))?; est\. (\d+)[–-](\d+) kL\/day(; demand also up)?(?:; (\d+) distinct citizen complaints?)?/);
   if (m) {
-    const [, pct, since, lo, hi, n] = m;
+    const [, pct, since, lo, hi, demand, n] = m;
     if (lang === "bn") {
-      return `সম্ভাব্য পাইপ লিকেজ: রাতের প্রবাহ স্বাভাবিকের চেয়ে ${digits(pct)}% বেশি${since ? `, ${dayOf(since)} থেকে বাড়ছে` : ""}। আনুমানিক দিনে ${digits(lo)} থেকে ${digits(hi)} কিলোলিটার।${n ? ` কাছেই ${digits(n)}টি আলাদা নাগরিক অভিযোগ।` : ""}`;
+      return `সম্ভাব্য পাইপ লিকেজ: রাতের প্রবাহ স্বাভাবিকের চেয়ে ${digits(pct)}% বেশি${since ? `, ${dayOf(since)} থেকে বাড়ছে` : ""}। আনুমানিক দিনে ${digits(lo)} থেকে ${digits(hi)} কিলোলিটার।${demand ? " একই সময়ে চাহিদাও বেড়েছে।" : ""}${n ? ` কাছেই ${digits(n)}টি আলাদা নাগরিক অভিযোগ।` : ""}`;
     }
-    return `Suspected physical loss: night flow ${pct}% above its usual level${since ? ` and drifting since ${dayOf(since)}` : ""}. Estimated ${lo} to ${hi} kL a day.${n ? ` ${n} separate citizen complaints nearby.` : ""}`;
+    return `Suspected physical loss: night flow ${pct}% above its usual level${since ? ` and drifting since ${dayOf(since)}` : ""}. Estimated ${lo} to ${hi} kL a day.${demand ? " Demand is up at the same time." : ""}${n ? ` ${n} separate citizen complaints nearby.` : ""}`;
   }
   if (/^No unusual pattern/.test(h)) return i18n.t("nothingUnusual");
   m = h.match(/^Unverified report cluster: (\d+) reports, (\d+) distinct/);
@@ -470,6 +470,20 @@ export function plainHeadline(h, i18n) {
     return lang === "bn"
       ? `যাচাই না করা অভিযোগের গুচ্ছ: ${digits(m[1])}টি অভিযোগ, ${digits(m[2])}টি আলাদা; মিটার ও চাপ স্বাভাবিক। আগে যাচাই করুন।`
       : `Unverified cluster of citizen reports: ${m[1]} reports, ${m[2]} separate complaints. Meters and pressure look normal, so check on site first.`;
+  }
+  m = h.match(/^Unusual billing pattern: consumption ([+-]?\d+)% with inflow ([+-]?\d+)%/);
+  if (m) {
+    return lang === "bn"
+      ? `বিলের অস্বাভাবিক ধরন: ব্যবহার ${digits(m[1])}%, অথচ সরবরাহ ${digits(m[2])}%। সম্ভবত মিটার বা বিলের সমস্যা; ডেটা যাচাই দরকার।`
+      : `Unusual billing: consumption ${m[1]}% while inflow ${m[2]}%. Probably a meter or billing problem, so review the data first.`;
+  }
+  m = h.match(/^Pressure stress: (\d+) low-pressure event\(s\), last ([\d.]+) kPa at (\S+)/);
+  if (m) {
+    const kpa = Math.round(Number(m[2]));
+    const at = i18n.stamp(m[3].endsWith("Z") ? m[3] : `${m[3]}Z`);
+    return lang === "bn"
+      ? `চাপের সমস্যা: ${digits(m[1])}টি কম চাপের ঘটনা, শেষ রিডিং ${at}-এ ${digits(kpa)} kPa।`
+      : `Pressure stress: ${m[1]} low-pressure event${m[1] === "1" ? "" : "s"}, last reading ${kpa} kPa at ${at}.`;
   }
   return h.replace(ISO_TS, (s) => (s.length > 10 ? i18n.stamp(s.endsWith("Z") ? s : `${s}Z`) : dayOf(s)));
 }

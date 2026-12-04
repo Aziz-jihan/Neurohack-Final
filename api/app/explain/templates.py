@@ -108,6 +108,13 @@ def build(detail: dict, lang: str = "en") -> dict:
             say("loss_band", [T + "estimated_nrw_band_kl_day"],
                 f"Estimated loss: {band[0]:.0f} to {band[1]:.0f} kL a day.",
                 f"আনুমানিক অপচয়: দিনে {f.n(band[0])} থেকে {f.n(band[1])} কিলোলিটার।")
+        if "demand_surge" in pattern and _has(te, "consumption_change_pct", "inflow_change_pct"):
+            c, i = te["consumption_change_pct"], te["inflow_change_pct"]
+            say("demand_surge", [T + "consumption_change_pct", T + "inflow_change_pct"],
+                f"Demand is up at the same time: billed consumption {c:+.0f}%, inflow {i:+.0f}%, as in a heat wave. "
+                "Night flow is the better leak signal, because demand is low at night.",
+                f"একই সময়ে চাহিদাও বেড়েছে: বিল করা ব্যবহার {f.d(f'{c:+.0f}')}%, সরবরাহ {f.d(f'{i:+.0f}')}%, যেমন গরমের সময় হয়। "
+                "লিকেজ বোঝার জন্য রাতের প্রবাহ বেশি নির্ভরযোগ্য, কারণ রাতে চাহিদা কম থাকে।")
     elif pattern == "report_driven":
         if _has(re_, "raw_reports_window", "unique_clusters", "window_hours"):
             say("reports_only", [R + "raw_reports_window", R + "unique_clusters", R + "window_hours"],

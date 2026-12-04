@@ -1,7 +1,7 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–12 are done and committed. **Next is Phase 13 (scenario replay verification): ask the user first.**
+> progress log) and the docs it links. Phases 0–13 are done and committed. **Next is Phase 14 (documentation): ask the user first.**
 > Last updated: 2026-12-04, end of Phase 8.
 
 ---
@@ -69,7 +69,7 @@ make cases                 # list cases with their audit trail
 make export-mocks          # regenerate docs/mocks/*.json from real API output (demo data untouched)
 make rerank                # rank the newest fusion run again
 make ranker-down / ranker-up   # fallback-ranker demo (stop / start the ranker container + re-rank)
-make test                  # pytest in api (149 tests, ~75 s) and ranker (4 tests) containers
+make test                  # pytest in api (158 tests, ~80 s) and ranker (4 tests) containers
 make validate              # offline validation -> generated/validation/report.json
 make ingest-invalid        # demo: invalid_ingest.csv -> 6/6 rows rejected with reasons
 make rejections            # rejection log
@@ -166,13 +166,14 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 13 (scenario replay verification) — **ask the user before starting**
+## 7. Next: Phase 14 (documentation) — **ask the user before starting**
 
-Phase 12 is done: `docs/LOADTEST.md` (0 errors to 200 users; the single uvicorn worker is the limit).
-`make loadtest` runs `loadtest/run.sh` (Locust container on the Compose network); results in `loadtest/results/`.
+Phase 13 is done: `docs/SCENARIOS.md` (what each scenario shows, which test checks it) and
+`api/tests/test_scenarios.py`. All five replay cleanly from `make reset`; B and C together in either order.
 
-For Phase 13 see `PLAN.md` §5: each of Scenarios A–E must replay cleanly from `make reset`, with automated
-assertions for B and C (many already exist in `api/tests/test_fusion.py`, `test_api.py`, `test_cases.py`).
+For Phase 14 see `PLAN.md` §5: README (quick start, demo path, links), ARCHITECTURE (+ diagram),
+RESPONSIBLE_DESIGN. Already written: DATA_NOTE, VALIDATION, FUSION, RANKING, UI, API_CONTRACT, RESILIENCE,
+OBSERVABILITY, LOADTEST, SCENARIOS.
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -185,7 +186,7 @@ assertions for B and C (many already exist in `api/tests/test_fusion.py`, `test_
 | 10 | Resilience demos (done) | `docs/RESILIENCE.md`; breakers + read-only mode |
 | 11 | Observability (done) | `docs/OBSERVABILITY.md`; Prometheus :9090, Grafana :3000 |
 | 12 | Load test (done) | `docs/LOADTEST.md`, `make loadtest` |
-| 13 | Scenario verification | make each of A–E replay cleanly from `make reset`; automated B and C assertions (mostly exist in `test_fusion.py`) |
+| 13 | Scenario verification (done) | `docs/SCENARIOS.md`, `tests/test_scenarios.py` |
 | 14 | Docs | README, ARCHITECTURE (+ diagram), RESPONSIBLE_DESIGN, RESILIENCE, LOADTEST; DATA_NOTE/VALIDATION/FUSION exist |
 | 15 | Demo prep | fresh-clone test, rehearsal script in `PLAN.md` §9 |
 

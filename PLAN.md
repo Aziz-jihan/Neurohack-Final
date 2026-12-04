@@ -294,14 +294,14 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 - [x] LOADTEST.md with method, table, Grafana screenshot, interpretation
 
 ### Phase 13: Scenario replay verification
-- [ ] A: artifact detected, confidence lowered, data review step
-- [ ] **B: raw vs unique clusters, dedup visible, report_driven, verify-first, review_required, no high confidence**
-- [ ] **C: GUL-014 stale / MDP-007 offline / DHN-003 live; original timestamps; capped confidence; frozen rank; banner**
-- [ ] D: multi-cause narrative
-- [ ] E: WO merged, owner preserved, audit, normalize, rank drops
-- [ ] `make reset` restores baseline
-- [ ] B + C replay together on the same baseline
-- [ ] Automated tests for B and C
+- [x] A: artifact detected, confidence lowered, data review step
+- [x] **B: raw vs unique clusters, dedup visible, report_driven, verify-first, review_required, no high confidence**
+- [x] **C: GUL-014 stale / MDP-007 offline / DHN-003 live; original timestamps; capped confidence; frozen rank; banner**
+- [x] D: multi-cause narrative (fixed: demand sentence in `/explain`, clause kept in UI headline)
+- [x] E: WO merged, owner preserved, audit, normalize, rank drops
+- [x] `make reset` restores baseline
+- [x] B + C replay together on the same baseline (either order, same result)
+- [x] Automated tests for B and C (end-to-end for all of A–E: `api/tests/test_scenarios.py`; `docs/SCENARIOS.md`)
 
 ### Phase 14: Documentation
 - [ ] README: prerequisites, `make up`, `make seed`, `make replay`, URLs, health check
@@ -470,3 +470,4 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 | 2026-12-04 | 10 | Resilience. Found that a stopped container made requests hang 7–15 s (Docker DNS lookups ignore connect timeouts): `/api/status` with the DB down, almost everything with Redis down, the queue with the ranker down. Added breakers for Postgres, Redis and the ranker: a background monitor probes every 5 s, calls fail at once while a dependency is down, background retry with backoff 1–10 s. DB down is read-only: queue, detail, map, cases and status serve their last good copy with `read_only: true`, writes get 503 + Retry-After, red banner and "Read-only" in the UI. Redis down: served from Postgres. New `make db-down/db-up/redis-down/redis-up/deps`, `docs/RESILIENCE.md`. contract-0.5.0, api 0.10.0. 147 API + 4 ranker tests pass. | Phase 11 (observability) |
 | 2026-12-04 | 11 | Observability. Prometheus (:9090, 5 s scrapes of API and ranker, 6 alert rules) and Grafana (:3000, anonymous view, provisioned dashboard "NeuraHack: platform health": trust row, per-area priority/confidence/input delay, HTTP rate/latency/status by route, pipeline). New metrics: HTTP per route template, breaker state, read-only, queue and per-DMA gauges read at scrape time, ranker service counters. Checked live: Scenario C delays (3.47 h / 7.92 h), DB down turns the tile red and fires ApiReadOnly + DependencyDown. `docs/OBSERVABILITY.md`. 149 API + 4 ranker tests pass. | Phase 12 (load test) |
 | 2026-12-04 | 12 | Load test with Locust (`make loadtest`): 80 % queue, 20 % detail/explain/cases, 1 s pacing (one user ≈ ten UI screens). 10/25/50 users × 2 min: 0 errors in 10,120 requests, p95 9 ms, p99 ≤ 21 ms, throughput = users. Stress 200 users: 199 req/s, 0 errors, p95 15 ms, p99 290 ms, API at ~70 % of one core (single uvicorn worker is the limit; DB/Redis near idle). No fixes needed. `docs/LOADTEST.md`, Grafana screenshot 19. | Phase 13 (scenario replay verification) |
+| 2026-12-04 | 13 | Scenario verification end to end through the API (`tests/test_scenarios.py`, 9 tests): baseline, A–E, B+C in either order, replay twice, reset restores the exact baseline. Checked every scenario in the UI in EN and বাংলা. Fixed: D's second cause (demand) was dropped from the UI headline and missing from `/explain` (new `demand_surge` sentence); A and E headlines stayed English in Bangla; nginx let browsers keep an old UI (now `no-cache` for index.html, immutable hashed assets). `docs/SCENARIOS.md`. 158 API + 4 ranker tests pass. | Phase 14 (documentation) |
