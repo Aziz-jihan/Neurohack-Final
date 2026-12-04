@@ -7,3 +7,4 @@ ui/dist/
 loadtest/results/
 .venv/
 docker-compose.override.yml
+generated/

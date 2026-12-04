@@ -34,6 +34,7 @@ services:
       NH_REDIS_URL: ${NH_REDIS_URL:-redis://redis:6379/0}
     volumes:
       - ./Data_Pack:/data/Data_Pack:ro
+      - ./generated:/data/generated
     ports:
       - "8000:8000"
     depends_on:

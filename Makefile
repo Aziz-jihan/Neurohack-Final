@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -24,6 +24,7 @@ test:            ## Run API tests inside the container
 	docker compose exec api pytest -q
 
 INGEST = docker compose exec api python -m app.ingest.cli
+HOST_UID := $(shell id -u):$(shell id -g)
 
 seed:            ## Load the Data_Pack baseline (idempotent)
 	$(INGEST) seed
@@ -43,6 +44,13 @@ ingest-invalid:  ## Demo: ingest invalid_ingest.csv and show every rejection
 
 rejections:      ## Show the latest ingest rejections
 	$(INGEST) rejections
+
+history:         ## Generate missing baseline history (seed/reset already do this)
+	$(INGEST) history
+
+export-validation: ## Write the validation-only injected dataset to ./generated/validation
+	$(INGEST) export-validation
+	docker compose exec api chown -R $(HOST_UID) /data/generated
 
 loadtest:        ## Run Locust (Phase 12)
 	@echo "Not implemented yet (Phase 12)"

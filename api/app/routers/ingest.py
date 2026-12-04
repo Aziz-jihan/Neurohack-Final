@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query, UploadFile
 
 from app import db
 from app.config import settings
+from app.history.generator import generate_history
 from app.ingest import pipeline
 
 router = APIRouter(prefix="/api", tags=["ingest"])
@@ -42,8 +43,19 @@ def replay(scenario: str):
 
 @router.post("/reset")
 def reset():
-    """Demo only: clear everything and reload the baseline."""
-    return {"reset": True, **_summary(pipeline.reset())}
+    """Demo only: clear everything and reload the baseline plus generated history."""
+    results = pipeline.reset(with_history=False)
+    return {"reset": True, **_summary(results), "history": generate_history()}
+
+
+@router.get("/history/summary")
+def history_summary():
+    """Real vs generated metric rows per DMA, so the UI can label generated history."""
+    with db.connect() as conn:
+        rows = conn.execute(
+            """SELECT dma_id, origin, count(*) AS rows, min(ts) AS first_ts, max(ts) AS last_ts
+               FROM dma_metrics GROUP BY dma_id, origin ORDER BY dma_id, origin""").fetchall()
+    return {"history_days": settings.history_days, "seed": settings.history_seed, "items": rows}
 
 
 @router.get("/rejections")

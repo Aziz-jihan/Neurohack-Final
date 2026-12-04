@@ -116,7 +116,7 @@ def _count(conn, table, where="TRUE", args=()):
 
 
 def test_seed_loads_every_source_without_rejections(conn):
-    results = pipeline.seed(conn)
+    results = pipeline.seed(conn, with_history=False)
     assert all(r.rejected == 0 for r in results), [(r.source, r.rejections) for r in results]
     assert _count(conn, "dma") == 8
     assert _count(conn, "dma", "geometry IS NOT NULL") == 2
@@ -128,7 +128,7 @@ def test_seed_loads_every_source_without_rejections(conn):
 
 
 def test_apparent_loss_and_labels_split(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     row = conn.execute("SELECT * FROM dma_metrics WHERE dma_id='DMA-DHN-003' AND ts='2025-11-30T00:00:00Z'").fetchone()
     assert row["apparent_loss_kl"] == pytest.approx(391.5 - 520.8)  # billing artifact: negative
     assert row["quality_flags"] == ["billing_batch"]
@@ -137,13 +137,13 @@ def test_apparent_loss_and_labels_split(conn):
 
 
 def test_seed_is_idempotent(conn):
-    pipeline.seed(conn)
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
+    pipeline.seed(conn, with_history=False)
     assert _count(conn, "dma_metrics") == 17 and _count(conn, "citizen_reports") == 5
 
 
 def test_invalid_ingest_every_row_rejected_and_logged(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     res = pipeline.ingest_path("dma_metrics", DATA / "samples" / "invalid_ingest.csv", "invalid_demo", conn)
     assert res.accepted == 0 and res.rejected == 6
     reasons = " | ".join(r["reason"] for r in res.rejections)
@@ -157,7 +157,7 @@ def test_invalid_ingest_every_row_rejected_and_logged(conn):
 
 
 def test_mixed_file_keeps_good_rows(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     data = (DATA / "samples" / "invalid_ingest.csv").read_text().rstrip("\n") + \
         "\nDMA-UTT-011,2025-12-02T00:00:00Z,399.0,11.1,406.0,ok,\n"
     res = pipeline.ingest_bytes("dma_metrics", data.encode(), "mixed.csv", "upload", conn)
@@ -165,13 +165,13 @@ def test_mixed_file_keeps_good_rows(conn):
 
 
 def test_unreadable_file_is_rejected_not_crashed(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     res = pipeline.ingest_bytes("pressure_feed_status", b"{not json", "broken.json", "upload", conn)
     assert res.accepted == 0 and res.rejected == 1 and "invalid JSON" in res.rejections[0]["reason"]
 
 
 def test_scenario_b_reports_and_overlay(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     results = pipeline.replay("B", conn)
     assert all(r.rejected == 0 for r in results)
     assert _count(conn, "citizen_reports", "origin='scenario_B'") == 10
@@ -179,7 +179,7 @@ def test_scenario_b_reports_and_overlay(conn):
 
 
 def test_scenario_c_keeps_last_known_values(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     before = conn.execute("SELECT * FROM dma_metrics WHERE dma_id='DMA-GUL-014' ORDER BY ts").fetchall()
     res = pipeline.replay("C", conn)[0]
     assert res.rejected == 0 and res.accepted == 5  # 3 sensors + 2 overlays
@@ -194,7 +194,7 @@ def test_scenario_c_keeps_last_known_values(conn):
 
 
 def test_scenario_e_merges_work_order_preserving_owner(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     pipeline.replay("E", conn)
     wo = conn.execute("SELECT * FROM work_orders WHERE wo_id='WO-8831'").fetchone()
     assert wo["status"] == "closed" and wo["resolution_code"] == "leak_repaired"
@@ -207,15 +207,15 @@ def test_scenario_e_merges_work_order_preserving_owner(conn):
 
 
 def test_all_scenarios_replay_cleanly(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     for s in "ABCDE":
         assert all(r.rejected == 0 for r in pipeline.replay(s, conn)), s
 
 
 def test_reset_restores_baseline(conn):
-    pipeline.seed(conn)
+    pipeline.seed(conn, with_history=False)
     pipeline.replay("E", conn)
-    pipeline.reset(conn)
+    pipeline.reset(conn, with_history=False)
     assert conn.execute("SELECT status FROM work_orders WHERE wo_id='WO-8831'").fetchone()["status"] == "open"
     assert _count(conn, "dma_metrics", "origin <> 'original'") == 0
 
@@ -223,7 +223,7 @@ def test_reset_restores_baseline(conn):
 def test_production_code_never_reads_ground_truth():
     """ground_truth_tag is validation-only. Only the ingest writer may mention it."""
     app_dir = Path(__file__).resolve().parents[1] / "app"
-    allowed = {"ingest/writers.py"}
+    allowed = {"ingest/writers.py", "history/validation_set.py"}  # validation-only modules
     offenders = [str(p.relative_to(app_dir)) for p in app_dir.rglob("*.py")
                  if "ground_truth" in p.read_text(encoding="utf-8") and str(p.relative_to(app_dir)) not in allowed]
     assert offenders == []

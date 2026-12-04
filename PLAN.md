@@ -147,12 +147,12 @@ neurahack/
 - [x] Tests: bad timestamp, unknown DMA, `"null"`, multi-flag token, billing row, plus seed/idempotency/scenarios A–E/reset (22 tests in `api/tests/test_ingest.py`, isolated DB schema)
 
 ### Phase 2: History extension (P1, 1:00–2:00)
-- [ ] 28–35 days of history per DMA before the earliest real row
-- [ ] Method: per-DMA level from real rows + daily seasonality + weekly pattern + noise
-- [ ] Original rows unchanged; generated rows `origin=generated` (`dma_metrics.origin` column ready)
-- [ ] Validation-only injected patterns (separate copy): leak onset, billing artifact, stale flags, report clusters
-- [ ] Fixed random seed
-- [ ] Assumptions recorded for DATA_NOTE.md
+- [x] 35 days of history per DMA before the earliest real row (280 rows; `settings.history_days`)
+- [x] Method: level from each DMA's earliest `ok` real row + weekly pattern + Gaussian noise; physics invariants kept (daily data, so no intraday seasonality)
+- [x] Original rows unchanged (`ON CONFLICT DO NOTHING`, tested); generated rows `origin=generated`; `GET /api/history/summary`
+- [x] Validation-only injected dataset (12 `DMA-VAL-*` DMAs): leak onset, billing artifact, demand surge, stale, report flood, controls; `make export-validation`
+- [x] Fixed random seed (`history_seed`=2026, per-DMA)
+- [x] `docs/DATA_NOTE.md` written (provided data, quirk handling, generation method, validation set, limitations)
 
 ### Phase 3: Intelligence roles (P2, 0:30–3:00)
 Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evidence{}, model_version}`
@@ -445,3 +445,4 @@ Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evi
 | 2026-12-04 | 0 | Repo + git; FastAPI skeleton (config, /health, /ready with 503 on dependency failure, mock contract endpoints); API_CONTRACT.md + 4 mocks; React/Vite UI shell behind nginx; compose (db, redis, api, ui); Makefile; 4 smoke tests passing; optional CA build secret for proxied build machines. Verified: all containers up, /ready 503 when redis stopped, UI renders mock queue with no console errors. | Upload Data_Pack → finish Phase 0 data items → Phase 1 |
 | 2026-12-04 | 0 | Data_Pack copied into the repo; schemas read; open questions answered; data model updated to real field names | Phase 1 |
 | 2026-12-04 | 1 | Ingest pipeline: schema-driven coercion + jsonschema validation, DMA reference checks, rejection log (DB + JSON log, PII-redacted), idempotent upserts, labels split into validation_labels, Scenario C flag overlays + sensor status, Scenario E WO merge with history. CLI (`make seed/replay/reset/ingest/ingest-invalid/rejections`) and API (`/api/ingest/{source}`, `/api/replay/{s}`, `/api/reset`, `/api/rejections`, `/api/ingest/runs`), `/metrics`. 26 tests pass. Verified: baseline 57 rows / 0 rejected; invalid_ingest 6/6 rejected; scenarios A–E replay with 0 rejections. | Phase 2 (history generator) |
+| 2026-12-04 | 2 | History generator (35 days/DMA, seeded, labelled `generated`, real rows untouched), wired into seed/reset; validation-only injected dataset + export; `/api/history/summary`; DATA_NOTE.md. Fixed a ~4 % consumption step at the generated/real boundary. 39 tests pass. | Phase 3 (intelligence roles) |

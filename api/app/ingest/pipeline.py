@@ -285,8 +285,13 @@ SCENARIOS: dict[str, list[tuple[str, str]]] = {
 }
 
 
-def seed(conn: Connection | None = None) -> list[IngestResult]:
-    return [ingest_path(s, data_pack() / p, "original", conn) for s, p in SEED_ORDER]
+def seed(conn: Connection | None = None, with_history: bool = True) -> list[IngestResult]:
+    """Load the baseline files, then extend the metric history (labelled origin='generated')."""
+    results = [ingest_path(s, data_pack() / p, "original", conn) for s, p in SEED_ORDER]
+    if with_history:
+        from app.history.generator import generate_history  # local import: avoids a cycle
+        generate_history(conn)
+    return results
 
 
 def replay(scenario: str, conn: Connection | None = None) -> list[IngestResult]:
@@ -296,14 +301,14 @@ def replay(scenario: str, conn: Connection | None = None) -> list[IngestResult]:
     return [ingest_path(s, data_pack() / p, f"scenario_{key}", conn) for s, p in SCENARIOS[key]]
 
 
-def reset(conn: Connection | None = None) -> list[IngestResult]:
+def reset(conn: Connection | None = None, with_history: bool = True) -> list[IngestResult]:
     """Clear all ingested data and reload the baseline (demo only)."""
     own = conn is None
     conn = conn or db.connect()
     try:
         db.truncate_all(conn)
         conn.commit()
-        return seed(conn)
+        return seed(conn, with_history)
     finally:
         if own:
             conn.close()

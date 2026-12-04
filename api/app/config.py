@@ -24,6 +24,11 @@ class Settings(BaseSettings):
     db_schema: str = "public"  # tests use an isolated schema
     data_pack_dir: str = "/data/Data_Pack"  # mounted read-only by docker compose
     max_upload_bytes: int = 5_000_000
+    generated_dir: str = "/data/generated"  # writable; validation-set exports
+
+    # --- History extension (Phase 2) ---
+    history_days: int = 35  # generated days before each DMA's earliest real row
+    history_seed: int = 2026
 
     # --- R1 temporal ---
     baseline_days: int = 28

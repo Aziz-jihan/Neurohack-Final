@@ -55,7 +55,9 @@ the whole team's agreement and a version bump here.
 
 **POST `/api/replay/{scenario}`** (`A`–`E`, case-insensitive; unknown → 404):
 `{"scenario":"B","accepted":11,"rejected":0,"runs":[<ingest result>, …]}`
-**POST `/api/reset`** (demo only): clears all data and reloads the baseline. `{"reset":true,"accepted":57,"rejected":0,"runs":[…]}`
+**POST `/api/reset`** (demo only): clears all data, reloads the baseline and regenerates history.
+`{"reset":true,"accepted":57,"rejected":0,"runs":[…],"history":{"inserted":280,"days":35,"seed":2026,…}}`
+**GET `/api/history/summary`**: `{"history_days","seed","items":[{"dma_id","origin","rows","first_ts","last_ts"}]}` (use to shade generated history in charts)
 **GET `/api/rejections?limit=100&source=`**: `{"count","items":[{"id","run_id","source","file_name","row_no","reason","redacted_raw","rejected_at"}]}`
 (phone numbers / e-mails in free-text fields are masked in `redacted_raw`)
 **GET `/api/ingest/runs?limit=50`**: one row per ingested file with accepted/rejected counts and warnings.

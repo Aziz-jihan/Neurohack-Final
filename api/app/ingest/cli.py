@@ -5,6 +5,8 @@
     python -m app.ingest.cli reset
     python -m app.ingest.cli file dma_metrics /data/Data_Pack/samples/invalid_ingest.csv [--origin manual]
     python -m app.ingest.cli rejections [--limit 20]
+    python -m app.ingest.cli history            # (re)generate missing baseline history
+    python -m app.ingest.cli export-validation [--out /data/generated/validation]
 """
 
 import argparse
@@ -12,6 +14,8 @@ import sys
 from pathlib import Path
 
 from app import db
+from app.config import settings
+from app.history import generator, validation_set
 from app.ingest import pipeline
 
 
@@ -28,11 +32,22 @@ def _print(results) -> int:
     return 0
 
 
+def _print_history(h: dict) -> int:
+    print(f"[run {h['run_id']}] history_generator    {h['generator_version']:<34} inserted={h['inserted']} "
+          f"({h['days']} days/DMA, seed {h['seed']}; existing rows untouched)")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ingest")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("seed", help="load the Data_Pack baseline (idempotent)")
-    sub.add_parser("reset", help="clear all data and reload the baseline")
+    for name, hlp in [("seed", "load the Data_Pack baseline + generated history (idempotent)"),
+                      ("reset", "clear all data and reload the baseline + generated history")]:
+        sp = sub.add_parser(name, help=hlp)
+        sp.add_argument("--no-history", action="store_true", help="skip the generated history")
+    sub.add_parser("history", help="generate missing baseline history (never touches real rows)")
+    ev = sub.add_parser("export-validation", help="write the validation-only injected dataset to CSV")
+    ev.add_argument("--out", type=Path, default=Path(settings.generated_dir) / "validation")
     rp = sub.add_parser("replay", help="replay scenario A-E on top of the current data")
     rp.add_argument("scenario")
     fp = sub.add_parser("file", help="ingest one file as a given source")
@@ -44,10 +59,20 @@ def main(argv=None) -> int:
     a = p.parse_args(argv)
 
     db.init_schema()
-    if a.cmd == "seed":
-        return _print(pipeline.seed())
-    if a.cmd == "reset":
-        return _print(pipeline.reset())
+    if a.cmd in ("seed", "reset"):
+        fn = pipeline.seed if a.cmd == "seed" else pipeline.reset
+        _print(fn(with_history=False))
+        if not a.no_history:
+            _print_history(generator.generate_history())
+        return 0
+    if a.cmd == "history":
+        return _print_history(generator.generate_history())
+    if a.cmd == "export-validation":
+        m = validation_set.export(a.out)
+        print(f"validation set {m['version']} (seed {m['seed']}) written to {a.out}")
+        for inj in m["injections"]:
+            print(f"    {inj['dma_id']}  {inj['pattern']:<24} onset={inj['onset']}")
+        return 0
     if a.cmd == "replay":
         return _print(pipeline.replay(a.scenario))
     if a.cmd == "file":
