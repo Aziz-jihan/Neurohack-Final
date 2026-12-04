@@ -102,14 +102,17 @@ neurahack/
 
 | Table | Key fields |
 |---|---|
-| `dma` | dma_id, name, ward, geometry, centroid |
-| `dma_metrics` | dma_id, observed_at, inflow_kl, metered_consumption_kl, night_flow, apparent_loss, quality_flags[], **origin** (original/generated/scenario_X), ingested_at |
-| `sensor_status` | dma_id, sensor, status (live/stale/offline), last_live_at, applied_at |
-| `pressure_events` | event_id, dma_id, observed_at, pressure, severity |
-| `citizen_reports` | report_id, received_at, text, lang_label, lang_detected, lat/lon, dma_hint, dma_resolved, resolution_method, duplicate_of, cluster_id, category |
-| `work_orders` | wo_id, dma_id, opened_at, status, assignee, assignee_role, closed_at, resolution_code, notes |
-| `critical_sites`, `crews`, `landmarks` | as provided |
-| `ingest_rejections` | file, row_no, reason, redacted_raw, rejected_at |
+| `dma` | dma_id, name, zone_code, centroid_lat/lon, population_est, pipe_km_est, parent_dma_id, geometry (GeoJSON, 2 of 8) |
+| `dma_metrics` | dma_id, **ts** (daily, UTC), inflow_kl, metered_consumption_kl, night_flow_kl_h, apparent_loss_kl, quality_flags[], **origin** (original/generated/scenario_X/upload), ingest_run_id |
+| `validation_labels` | dma_id, ts, ground_truth_tag (offline validation only; never read by roles/fusion) |
+| `dma_quality_overlay` | dma_id, ts, flags[] (flag-only overlays, Scenario C; metric values untouched) |
+| `sensor_status` | sensor_id, dma_id, feed_status (live/stale/offline), last_live_at, applied_at |
+| `feed_state` | key → JSON (e.g. global_ingest_status) |
+| `pressure_events` | event_id, dma_id, ts_start, ts_end, severity, pressure_kpa, sensor_id, feed_status |
+| `citizen_reports` | report_id, ts, channel, text, lang_label, landmark, dma_id_hint, lat/lon, duplicate_of; R3 fills lang_detected, dma_resolved, resolution_method, cluster_id, category |
+| `work_orders` (+ `work_order_history`) | wo_id, dma_id, opened_at, type, status, priority_hint, sla_hours_remaining, assignee_role, closed_at, resolution_code, notes; history = field diffs |
+| `critical_sites`, `crews`, `landmarks` | as provided (`aliases` stored as an array) |
+| `ingest_runs`, `ingest_rejections` | one run per file (accepted/rejected/warnings); rejections: run_id, source, file_name, row_no, reason, redacted_raw |
 | `role_outputs` | run_id, role, dma_id, score, confidence, freshness, evidence, model_version |
 | `fusion_results` | run_id, dma_id, priority, confidence, review_required, pattern, next_step, caveats, factors, policy_version, frozen_at |
 | `cases` | case_id, dma_id, status, owner, assigned_to, next_step, linked_wo, priority_at_open |
@@ -120,33 +123,33 @@ neurahack/
 ## 5. Phase checklists
 
 ### Phase 0: Kickoff & setup (0:00–0:30)
-- [!] Read `Data_Pack/README.md` and all schemas (blocked: Data_Pack not uploaded yet)
-- [!] Note every column name, unit and timestamp format; update this plan where it differs (blocked: Data_Pack)
-- [!] Confirm: metric granularity (hourly/daily), crew skill field, SLA definition, which DMAs have polygons (blocked: Data_Pack)
+- [x] Read `Data_Pack/README.md` and all schemas (Data_Pack copied into the repo)
+- [x] Column names, units and timestamp format noted; data model (Section 4) updated to the real names
+- [x] Confirmed (see Section 13): daily metrics, `crew_type` as skill, `sla_hours_remaining`, polygons for GUL-014 and MDP-007 only
 - [x] Freeze the API contract (`docs/API_CONTRACT.md`) and share mock JSON (`docs/mocks/`). Source-data field names provisional until Data_Pack is read
 - [x] Repo created, branch strategy agreed (README), Makefile skeleton
 - [x] `docker compose up` runs Postgres + Redis + FastAPI (health/ready + mock endpoints) + UI shell (nginx proxy to API)
 - [x] Thresholds and weights in config, not hard-coded (`api/app/config.py`, `NH_*` env overrides)
 
 ### Phase 1: Ingest & validation (P1, 0:30–1:45)
-- [ ] Loaders: dma_master, dma_metrics, citizen_reports, work_orders, pressure_events, critical_sites, crews, landmark_gazetteer, dma_boundaries.geojson
-- [ ] Validate each row against its JSON schema
-- [ ] `data_quality_flags`: split string on `|` → array
-- [ ] Literal `"null"` → real NULL
-- [ ] Timestamps parsed as UTC; unparseable rows rejected
-- [ ] DMA IDs checked against dma_master; unknown rejected
-- [ ] `apparent_loss = inflow_kl − metered_consumption_kl` computed
-- [ ] Rejections → `ingest_rejections` + structured log with reason and redacted raw
-- [ ] `invalid_ingest.csv` run separately: every bad row rejected with a reason
-- [ ] Metric `ingest_rows_total{file,result}`
-- [ ] Entry points sharing one code path: CLI `make replay SCENARIO=X`, `POST /api/ingest/{source}`, optional file watcher
-- [ ] Idempotent re-runs (upsert on natural keys)
-- [ ] Tests: bad timestamp, unknown DMA, `"null"`, multi-flag token, billing row
+- [x] Loaders: dma_master, dma_metrics, citizen_reports, work_orders, pressure_events, critical_sites, crews, landmark_gazetteer, dma_boundaries.geojson, plus scenario files pressure_feed_status (C) and work_order_update (E)
+- [x] Validate each row against its JSON schema (jsonschema, Draft 2020-12) plus DMA reference checks
+- [x] `data_quality_flags`: split string on `|` → array (gazetteer `aliases` too)
+- [x] Literal `"null"` (and empty cells) → real NULL
+- [x] Timestamps parsed as UTC (offsets converted; naive taken as UTC); unparseable rows rejected
+- [x] DMA IDs checked against dma_master; unknown rejected (report `dma_id_hint` unknown → cleared + warning, row kept)
+- [x] `apparent_loss_kl = inflow_kl − metered_consumption_kl` computed and stored
+- [x] Rejections → `ingest_rejections` + structured JSON log with reason and redacted raw (phones/e-mails masked in free text)
+- [x] `invalid_ingest.csv` run separately (`make ingest-invalid`): 6/6 rows rejected, one clear reason each
+- [x] Metric `ingest_rows_total{source,result}` on `/metrics` (counts API-process ingests; CLI runs are a separate process and log instead)
+- [~] Entry points sharing one code path: CLI (`make seed/replay/reset/ingest`), `POST /api/ingest/{source}`, `POST /api/replay/{s}`, `POST /api/reset`. File watcher not done (optional)
+- [x] Idempotent re-runs (upsert on natural keys; WO update writes history only when something changed)
+- [x] Tests: bad timestamp, unknown DMA, `"null"`, multi-flag token, billing row, plus seed/idempotency/scenarios A–E/reset (22 tests in `api/tests/test_ingest.py`, isolated DB schema)
 
 ### Phase 2: History extension (P1, 1:00–2:00)
 - [ ] 28–35 days of history per DMA before the earliest real row
 - [ ] Method: per-DMA level from real rows + daily seasonality + weekly pattern + noise
-- [ ] Original rows unchanged; generated rows `origin=generated`
+- [ ] Original rows unchanged; generated rows `origin=generated` (`dma_metrics.origin` column ready)
 - [ ] Validation-only injected patterns (separate copy): leak onset, billing artifact, stale flags, report clusters
 - [ ] Fixed random seed
 - [ ] Assumptions recorded for DATA_NOTE.md
@@ -189,7 +192,7 @@ Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evi
 **Validation**
 - [ ] `ground_truth_tag` used offline only: per-role precision/recall
 - [ ] `holdout_injection.csv`: injected DMA's rank recorded
-- [ ] Test that production code never reads `ground_truth_tag`
+- [x] Test that production code never reads `ground_truth_tag` (labels stored only in `validation_labels`)
 - [ ] VALIDATION.md written
 
 ### Phase 4: Fusion policy layer (P2, 2:00–3:30)
@@ -262,7 +265,7 @@ Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evi
 - [ ] RESILIENCE.md with trigger commands, expected behaviour, screenshots
 
 ### Phase 11: Observability
-- [~] `/health` and `/ready` (DB, Redis done; ranker check in Phase 5)
+- [~] `/health` and `/ready` (DB, Redis done; ranker check in Phase 5). `/metrics` endpoint live
 - [ ] HTTP latency/error metrics per route
 - [ ] `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total`, `ranker_mode`, `case_transitions_total`, `dma_data_freshness_seconds`
 - [ ] JSON logs with event/dma_id/case_id/run_id; PII redaction
@@ -426,11 +429,11 @@ Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evi
 ---
 
 ## 13. Open questions (answer once Data_Pack is available)
-- [ ] Metric time granularity (hourly or daily)?
-- [ ] Does crews.csv have a skill field?
-- [ ] How is SLA defined in work_orders?
-- [ ] Which DMAs have polygons?
-- [ ] Exact field names vs the data model above
+- [x] Metric granularity: **daily** (`ts` = start of UTC day). `night_flow_kl_h` = that day's minimum night flow. Real history: 1–4 days per DMA (17 rows)
+- [x] Crew skill = `crew_type` (acoustic_survey / excavation_repair / pressure_survey / meter_audit); also `status`, `max_jobs_per_shift`. Demo night: only CREW-N1 available
+- [x] SLA = `sla_hours_remaining` (hours) on each work order; plus `priority_hint`
+- [x] Polygons only for DMA-GUL-014 and DMA-MDP-007; the other 6 DMAs use `centroid_lat/lon`
+- [x] Field names: Section 4 updated (`ts`, `night_flow_kl_h`, `pressure_kpa`, `ts_start/ts_end`, `feed_status`, `language`, `dma_id_hint`)
 
 ---
 
@@ -440,3 +443,5 @@ Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evi
 |---|---|---|---|
 | 2026-12-04 | Plan | PLAN.md created | Phase 0 |
 | 2026-12-04 | 0 | Repo + git; FastAPI skeleton (config, /health, /ready with 503 on dependency failure, mock contract endpoints); API_CONTRACT.md + 4 mocks; React/Vite UI shell behind nginx; compose (db, redis, api, ui); Makefile; 4 smoke tests passing; optional CA build secret for proxied build machines. Verified: all containers up, /ready 503 when redis stopped, UI renders mock queue with no console errors. | Upload Data_Pack → finish Phase 0 data items → Phase 1 |
+| 2026-12-04 | 0 | Data_Pack copied into the repo; schemas read; open questions answered; data model updated to real field names | Phase 1 |
+| 2026-12-04 | 1 | Ingest pipeline: schema-driven coercion + jsonschema validation, DMA reference checks, rejection log (DB + JSON log, PII-redacted), idempotent upserts, labels split into validation_labels, Scenario C flag overlays + sensor status, Scenario E WO merge with history. CLI (`make seed/replay/reset/ingest/ingest-invalid/rejections`) and API (`/api/ingest/{source}`, `/api/replay/{s}`, `/api/reset`, `/api/rejections`, `/api/ingest/runs`), `/metrics`. 26 tests pass. Verified: baseline 57 rows / 0 rejected; invalid_ingest 6/6 rejected; scenarios A–E replay with 0 rejections. | Phase 2 (history generator) |

@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -23,14 +23,26 @@ health:          ## Check liveness and readiness
 test:            ## Run API tests inside the container
 	docker compose exec api pytest -q
 
-seed:            ## Load Data_Pack baseline (Phase 1)
-	@echo "Not implemented yet (Phase 1)"
+INGEST = docker compose exec api python -m app.ingest.cli
 
-replay:          ## Replay a scenario: make replay SCENARIO=B (Phase 1/13)
-	@echo "Not implemented yet (Phase 1/13). SCENARIO=$(SCENARIO)"
+seed:            ## Load the Data_Pack baseline (idempotent)
+	$(INGEST) seed
 
-reset:           ## Restore baseline (Phase 13)
-	@echo "Not implemented yet (Phase 13)"
+replay:          ## Replay a scenario on top of current data: make replay SCENARIO=B
+	@test -n "$(SCENARIO)" || (echo "usage: make replay SCENARIO=A|B|C|D|E" && exit 1)
+	$(INGEST) replay $(SCENARIO)
+
+reset:           ## Clear all data and reload the baseline (demo only)
+	$(INGEST) reset
+
+ingest:          ## Ingest one file: make ingest SOURCE=dma_metrics FILE=/data/Data_Pack/samples/x.csv
+	$(INGEST) file $(SOURCE) $(FILE)
+
+ingest-invalid:  ## Demo: ingest invalid_ingest.csv and show every rejection
+	$(INGEST) file dma_metrics /data/Data_Pack/samples/invalid_ingest.csv --origin invalid_demo
+
+rejections:      ## Show the latest ingest rejections
+	$(INGEST) rejections
 
 loadtest:        ## Run Locust (Phase 12)
 	@echo "Not implemented yet (Phase 12)"

@@ -1,6 +1,6 @@
 """FastAPI entry point.
 
-Phase 0: health/readiness plus mock endpoints that follow docs/API_CONTRACT.md,
+Health/readiness, Prometheus /metrics, real ingest endpoints (Phase 1), plus mock endpoints that follow docs/API_CONTRACT.md,
 so the UI can be built against the frozen contract before the real pipeline exists.
 Mock responses carry "mock": true and are replaced phase by phase.
 """
@@ -8,20 +8,36 @@ Mock responses carry "mock": true and are replaced phase by phase.
 import json
 import logging
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import make_asgi_app
 
+from app import db
 from app.config import settings
 from app.health import check_db, check_redis
+from app.routers import ingest as ingest_router
 
 logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}')
 log = logging.getLogger("api")
 
 MOCKS = Path(__file__).parent / "mocks"
 
-app = FastAPI(title="NeuraHack NRW Command Platform API", version=settings.api_version)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    # Create tables if needed. If the DB is down the API still starts; /ready reports it.
+    if not db.init_schema_with_retry():
+        log.error(json.dumps({"event": "db_init_failed"}))
+    yield
+
+
+app = FastAPI(title="NeuraHack NRW Command Platform API", version=settings.api_version, lifespan=lifespan)
+app.include_router(ingest_router.router)
+app.mount("/metrics", make_asgi_app())
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 

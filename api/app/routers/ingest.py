@@ -1,0 +1,67 @@
+"""Ingest endpoints: upload a file, replay a scenario, reset, read the rejection log."""
+
+from fastapi import APIRouter, HTTPException, Query, UploadFile
+
+from app import db
+from app.config import settings
+from app.ingest import pipeline
+
+router = APIRouter(prefix="/api", tags=["ingest"])
+
+
+def _bad(code: str, message: str, status: int = 400):
+    raise HTTPException(status_code=status, detail={"error": code, "message": message})
+
+
+def _summary(results):
+    return {
+        "accepted": sum(r.accepted for r in results),
+        "rejected": sum(r.rejected for r in results),
+        "runs": [r.to_dict() for r in results],
+    }
+
+
+@router.post("/ingest/{source}")
+async def ingest_upload(source: str, file: UploadFile):
+    """Upload one file. Response: {accepted, rejected, rejections[], warnings[], run_id}."""
+    if source not in pipeline.SOURCES:
+        _bad("unknown_source", f"expected one of {sorted(pipeline.SOURCES)}", 404)
+    data = await file.read(settings.max_upload_bytes + 1)
+    if len(data) > settings.max_upload_bytes:
+        _bad("file_too_large", f"limit is {settings.max_upload_bytes} bytes", 413)
+    return pipeline.ingest_bytes(source, data, file.filename or "upload", origin="upload").to_dict()
+
+
+@router.post("/replay/{scenario}")
+def replay(scenario: str):
+    try:
+        return {"scenario": scenario.upper(), **_summary(pipeline.replay(scenario))}
+    except pipeline.UnknownSource as exc:
+        _bad("unknown_scenario", str(exc), 404)
+
+
+@router.post("/reset")
+def reset():
+    """Demo only: clear everything and reload the baseline."""
+    return {"reset": True, **_summary(pipeline.reset())}
+
+
+@router.get("/rejections")
+def rejections(limit: int = Query(100, ge=1, le=1000), source: str | None = None):
+    sql = "SELECT id, run_id, source, file_name, row_no, reason, redacted_raw, rejected_at FROM ingest_rejections"
+    args: list = []
+    if source:
+        sql += " WHERE source=%s"
+        args.append(source)
+    sql += " ORDER BY id DESC LIMIT %s"
+    args.append(limit)
+    with db.connect() as conn:
+        rows = conn.execute(sql, args).fetchall()
+    return {"count": len(rows), "items": rows}
+
+
+@router.get("/ingest/runs")
+def runs(limit: int = Query(50, ge=1, le=500)):
+    with db.connect() as conn:
+        rows = conn.execute("SELECT * FROM ingest_runs ORDER BY run_id DESC LIMIT %s", (limit,)).fetchall()
+    return {"count": len(rows), "items": rows}

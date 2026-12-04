@@ -41,15 +41,24 @@ the whole team's agreement and a version bump here.
 | GET | `/metrics` | Prometheus text format |
 
 ### Ingest & replay
-**POST `/api/ingest/{source}`** (multipart file). `source` ∈ `dma_metrics`, `citizen_reports`, `work_orders`, `pressure_events`, `pressure_feed_status`, `work_order_update`, …
+**POST `/api/ingest/{source}`** (multipart field `file`). `source` ∈ `dma_master`, `dma_boundaries`,
+`dma_metrics`, `citizen_reports`, `work_orders`, `work_order_update`, `pressure_events`,
+`pressure_feed_status`, `critical_sites`, `crews`, `landmark_gazetteer`. Unknown source → 404; > 5 MB → 413.
 ```json
-{"source":"citizen_reports","file":"invalid_ingest.csv","accepted":12,"rejected":3,
- "rejections":[{"row":4,"reason":"unknown_dma_id: DMA-XXX-999"}],
- "rerank_triggered":true}
+{"run_id":14,"source":"dma_metrics","file_name":"invalid_ingest.csv","origin":"upload",
+ "accepted":0,"rejected":6,
+ "rejections":[{"row_no":4,"reason":"dma_id: unknown DMA 'DMA-XXX-999'"}],
+ "warnings":[]}
 ```
-**POST `/api/replay/{scenario}`** (`a`–`e`): same shape, with a list of files applied.
-**POST `/api/reset`**: restores the baseline (demo use). `{"status":"reset","data_as_of":"…"}`
-**GET `/api/rejections?limit=100`**: `{"items":[{"file","row","reason","redacted_raw","rejected_at"}]}`
+`row_no` is the 1-based line in the CSV (header = 1), or the item index for JSON. Bad rows never stop the file.
+`rerank_triggered` is added in Phase 5.
+
+**POST `/api/replay/{scenario}`** (`A`–`E`, case-insensitive; unknown → 404):
+`{"scenario":"B","accepted":11,"rejected":0,"runs":[<ingest result>, …]}`
+**POST `/api/reset`** (demo only): clears all data and reloads the baseline. `{"reset":true,"accepted":57,"rejected":0,"runs":[…]}`
+**GET `/api/rejections?limit=100&source=`**: `{"count","items":[{"id","run_id","source","file_name","row_no","reason","redacted_raw","rejected_at"}]}`
+(phone numbers / e-mails in free-text fields are masked in `redacted_raw`)
+**GET `/api/ingest/runs?limit=50`**: one row per ingested file with accepted/rejected counts and warnings.
 
 ### Queue
 **GET `/api/queue`** — see `mocks/queue.json`.

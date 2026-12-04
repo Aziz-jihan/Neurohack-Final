@@ -27,7 +27,15 @@ make test      # API tests inside the container
 
 ### Loading the Data_Pack
 Put the provided `Data_Pack/` folder in the repo root (it is mounted read-only into the API
-at `/data/Data_Pack`). Loading arrives in Phase 1: `make seed`, then `make replay SCENARIO=B`.
+at `/data/Data_Pack`). Then:
+
+```bash
+make seed                  # load the baseline (safe to re-run)
+make replay SCENARIO=B     # apply a scenario on top
+make reset                 # back to a clean baseline
+make ingest-invalid        # demo: every bad row rejected with a reason
+make rejections            # latest rejection log
+```
 
 ### Building behind a TLS-inspecting proxy
 Only if `pip`/`npm` fail with certificate errors during the build: copy
