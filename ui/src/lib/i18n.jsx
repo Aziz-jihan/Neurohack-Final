@@ -437,7 +437,7 @@ export function makeI18n(lang) {
 export const I18nContext = createContext(makeI18n("en"));
 export const useI18n = () => useContext(I18nContext);
 
-const ISO_DAY = /(\d{4})-(\d{2})-(\d{2})/;
+const ISO_TS = /\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2})?Z?)?/g;
 
 // The API headline is English and technical; make it plain (EN) or translate the known shapes (BN).
 export function plainHeadline(h, i18n) {
@@ -459,5 +459,5 @@ export function plainHeadline(h, i18n) {
       ? `যাচাই না করা অভিযোগের গুচ্ছ: ${digits(m[1])}টি অভিযোগ, ${digits(m[2])}টি আলাদা; মিটার ও চাপ স্বাভাবিক। আগে যাচাই করুন।`
       : `Unverified cluster of citizen reports: ${m[1]} reports, ${m[2]} separate complaints. Meters and pressure look normal, so check on site first.`;
   }
-  return h.replace(ISO_DAY, (s) => dayOf(s));
+  return h.replace(ISO_TS, (s) => (s.length > 10 ? i18n.stamp(s.endsWith("Z") ? s : `${s}Z`) : dayOf(s)));
 }

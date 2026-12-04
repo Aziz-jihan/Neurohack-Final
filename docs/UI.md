@@ -70,3 +70,10 @@ cd ui && npm run dev    # dev server at http://localhost:5173, proxied to the AP
 - Audit notes and report categories come from the API in English. Phase 9 adds Bangla explanation templates.
 - The optional ingest upload panel is not built.
 - The DMA names in Bangla are hand-written in `lib/i18n.jsx` and should be checked by a native reader.
+
+## Scenes deck and screenshots
+
+`docs/WASA-control-scenes.pptx` walks through every interface scene (16 slides with speaker notes): the baseline,
+Bangla, the crew phone view, the analyst view, Scenarios B, C and E, and the ranking service down. The raw
+1920×1080 (and 390×844 phone) screenshots are in `docs/screenshots/`. They were taken with headless Chromium
+against the running app. `?role=coordinator|crew|analyst&lang=en|bn` in the URL picks the view.

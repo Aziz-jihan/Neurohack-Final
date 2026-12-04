@@ -8,7 +8,10 @@ import EvidenceView from "./views/EvidenceView.jsx";
 import CrewView from "./views/CrewView.jsx";
 import AnalystView from "./views/AnalystView.jsx";
 
+// ?role=crew&lang=bn in the URL wins (handy for demos and screenshots), then the saved choice.
 const stored = (k, d) => {
+  const q = new URLSearchParams(window.location.search).get(k.replace("nh.", ""));
+  if (q) return q;
   try { return localStorage.getItem(k) || d; } catch { return d; }
 };
 
