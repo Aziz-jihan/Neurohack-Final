@@ -1,0 +1,22 @@
+{
+  // GitHub Codespaces: runs the whole docker-compose stack inside the codespace.
+  // Guide: docs/CODESPACES.md
+  "name": "NeuraHack NRW platform",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  // 7 containers need about 4 GB; the 2-core machine has 8 GB.
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Every start (first create included): build if needed, start, load the baseline. Safe to repeat.
+  "postStartCommand": "bash .devcontainer/start.sh",
+  "forwardPorts": [8080, 3000, 9090, 8000],
+  "portsAttributes": {
+    "8080": { "label": "Operator UI", "onAutoForward": "openBrowser" },
+    "3000": { "label": "Grafana", "onAutoForward": "silent" },
+    "9090": { "label": "Prometheus", "onAutoForward": "silent" },
+    "8000": { "label": "API (docs at /docs)", "onAutoForward": "silent" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

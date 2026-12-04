@@ -61,7 +61,7 @@ top of whatever is loaded.
 | The ranker fails to come back | `make ranker-up`; the queue shows backup ranking until it does, which is itself the point |
 | The database stops for real | Keep going: the UI turns read-only and keeps showing the last picture. Say so; it is the resilience demo |
 | Grafana is empty | Its first panels need a minute of scrapes after `make up`; show http://localhost:9090/alerts instead |
-| The machine fails | Backup screenshots in [screenshots/](screenshots/), in demo order below; the scenes deck [WASA-control-scenes.pptx](WASA-control-scenes.pptx) |
+| The machine fails | Open the codespace ([CODESPACES](CODESPACES.md)) from any laptop, or use the backup screenshots in [screenshots/](screenshots/), in demo order below; the scenes deck [WASA-control-scenes.pptx](WASA-control-scenes.pptx) |
 
 Backup screenshots of the current UI, in demo order, in [screenshots/demo/](screenshots/demo/)
 (retaken in Phase 15 against this version):

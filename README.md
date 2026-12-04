@@ -30,6 +30,9 @@ make health    # liveness and readiness
 | http://localhost:9090 | Prometheus: targets, queries, alerts |
 | http://localhost:8000/metrics/, http://localhost:8001/metrics/ | Raw metrics (API, ranker) |
 
+No Docker on your machine? Open the repo in **GitHub Codespaces**: the stack starts by itself
+([docs/CODESPACES.md](docs/CODESPACES.md)).
+
 `make help` lists every command. `make down` stops the stack; `make clean` also deletes the database volume.
 
 ## Data and scenarios
@@ -92,6 +95,7 @@ make loadtest    # Locust at 10/25/50 users (docs/LOADTEST.md)
 | [RESILIENCE](docs/RESILIENCE.md) | Failures, read-only mode, demo script |
 | [OBSERVABILITY](docs/OBSERVABILITY.md) | Metrics, dashboard, alerts, logs |
 | [LOADTEST](docs/LOADTEST.md) | Load test method and results |
+| [CODESPACES](docs/CODESPACES.md) | Run it in GitHub Codespaces; share the UI with judges |
 | [TESTING](docs/TESTING.md) | How to test it: automated tests, validation, manual UI pass, failures, load, fresh clone |
 | [DEMO](docs/DEMO.md) | Demo runbook: setup, script, fallbacks, likely questions |
 | [Scenes deck](docs/WASA-control-scenes.pptx) | The UI scene by scene |
