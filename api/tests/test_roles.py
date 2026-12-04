@@ -200,7 +200,7 @@ def test_persist_and_report_annotations(conn):
     assert r["dma_resolved"] == "DMA-DHN-003" and r["resolution_method"] == "gazetteer_exact"
     assert r["cluster_id"] and r["category"] == "no_water"
     out = engine.latest(conn, "DMA-DHN-003")
-    assert set(out["dmas"]["DMA-DHN-003"]) == {"temporal", "hydraulic", "reports", "impact"}
+    assert set(out["dmas"]["DMA-DHN-003"]) == {"temporal", "hydraulic", "reports", "impact", "fusion"}
 
 
 def test_validation_meets_floor(conn):

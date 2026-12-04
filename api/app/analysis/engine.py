@@ -20,12 +20,14 @@ from app import db
 from app.analysis import features as feat
 from app.analysis import snapshot as snap
 from app.config import settings
+from app.fusion.policy import FusionResult, fuse
 from app.roles import hydraulic, impact, reports, temporal
 from app.roles.base import ROLE_NAMES, RoleOutput
 
 log = logging.getLogger("roles")
 ROLE_SECONDS = Histogram("role_run_seconds", "Role run time", ["role"])
 ROLE_FAILURES = Counter("role_failures_total", "Role failures", ["role"])
+FUSION_DECISIONS = Counter("fusion_decisions_total", "Fused decisions", ["pattern", "review_required"])
 
 
 @dataclass
@@ -34,6 +36,7 @@ class RoleRun:
     outputs: dict[str, dict[str, RoleOutput]] = field(default_factory=dict)   # role -> dma -> output
     status: dict[str, str] = field(default_factory=dict)                     # role -> ok | disabled | failed: ...
     report_annotations: list[dict] = field(default_factory=list)
+    fusion: dict[str, FusionResult] = field(default_factory=dict)            # dma -> fused decision
     run_id: int | None = None
 
     def for_dma(self, dma_id: str) -> dict[str, RoleOutput]:
@@ -77,6 +80,8 @@ def run_roles(s: snap.Snapshot) -> RoleRun:
             log.exception(json.dumps({"event": "role_failed", "role": role}))
         finally:
             ROLE_SECONDS.labels(role).observe(time.perf_counter() - t0)
+    for d, meta in s.dmas.items():
+        run.fusion[d] = fuse(d, run.for_dma(d), run.status, meta.get("name") or "", s.as_of)
     return run
 
 
@@ -97,6 +102,18 @@ def persist(conn: Connection, run: RoleRun) -> int:
                           cluster_id=%s, category=%s WHERE report_id=%s""",
                 [(a["lang_detected"], a["dma_resolved"], a["resolution_method"], a["cluster_id"], a["category"],
                   a["report_id"]) for a in run.report_annotations])
+        cur.executemany(
+            """INSERT INTO fusion_results (run_id, dma_id, pattern, next_step, confidence, review_required, priority,
+                                           degraded, frozen_at, rules_fired, result, policy_version)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            [(run_id, f.dma_id, f.pattern, f.next_step, f.confidence, f.review_required, f.priority, f.degraded,
+              f.frozen_at, f.rules_fired, Jsonb(f.to_dict()), f.policy_version) for f in run.fusion.values()])
+    for f in run.fusion.values():
+        FUSION_DECISIONS.labels(f.pattern, str(f.review_required).lower()).inc()
+        log.info(json.dumps({"event": "fusion_decision", "run_id": run_id, "dma_id": f.dma_id, "pattern": f.pattern,
+                             "rules_fired": f.rules_fired, "confidence": f.confidence,
+                             "review_required": f.review_required, "degraded": f.degraded,
+                             "policy_version": f.policy_version}))
     conn.execute("UPDATE role_runs SET finished_at=now() WHERE run_id=%s", (run_id,))
     conn.commit()
     run.run_id = run_id
@@ -130,5 +147,13 @@ def latest(conn: Connection, dma_id: str | None = None) -> dict | None:
     by_dma: dict[str, dict] = {}
     for o in rows:
         by_dma.setdefault(o["dma_id"], {})[o["role"]] = {k: v for k, v in o.items() if k not in ("dma_id",)}
+    fsql = "SELECT dma_id, result FROM fusion_results WHERE run_id=%s"
+    fargs: list = [r["run_id"]]
+    if dma_id:
+        fsql += " AND dma_id=%s"
+        fargs.append(dma_id)
+    fused = {x["dma_id"]: x["result"] for x in conn.execute(fsql, fargs).fetchall()}
+    for d, f in fused.items():
+        by_dma.setdefault(d, {})["fusion"] = f
     return {"run_id": r["run_id"], "as_of": r["as_of"], "role_status": r["role_status"],
-            "summary": r["summary"], "dmas": by_dma}
+            "summary": r["summary"], "policy_version": settings.policy_version, "dmas": by_dma}

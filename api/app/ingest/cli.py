@@ -51,6 +51,13 @@ def _print_analysis(run) -> int:
             cells.append(f"{o.score:.2f}/{o.confidence:.2f}/{o.freshness:.2f} {','.join(o.pattern_tags)[:9]:<9}")
         print(f"{d:<12} " + " ".join(f"{c:>24}" for c in cells))
     print("(score/confidence/freshness tags)")
+    print()
+    print(f"{'DMA':<12} {'prio':>5} {'conf':>5} {'review':<6} {'rules':<12} {'pattern':<38} next_step")
+    for f in sorted(run.fusion.values(), key=lambda f: f.priority, reverse=True):
+        print(f"{f.dma_id:<12} {f.priority:>5.2f} {f.confidence:>5.2f} {str(f.review_required):<6} "
+              f"{','.join(f.rules_fired):<12} {f.pattern:<38} {f.next_step}"
+              + (f"  [frozen_at {f.frozen_at}]" if f.frozen_at else ""))
+        print(f"{'':<12} {f.headline}")
     for u in run.unresolved_reports:
         print(f"    unresolved report {u['report_id']}: {u['method']} - {u['note']}")
     return 0

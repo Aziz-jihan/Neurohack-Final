@@ -198,3 +198,20 @@ CREATE TABLE IF NOT EXISTS role_outputs (
     model_version TEXT NOT NULL,
     PRIMARY KEY (run_id, role, dma_id)
 );
+
+-- Phase 4: fused decision per DMA per run (the queue is built from these)
+CREATE TABLE IF NOT EXISTS fusion_results (
+    run_id          BIGINT NOT NULL REFERENCES role_runs(run_id) ON DELETE CASCADE,
+    dma_id          TEXT NOT NULL,
+    pattern         TEXT NOT NULL,
+    next_step       TEXT NOT NULL,
+    confidence      DOUBLE PRECISION NOT NULL,
+    review_required BOOLEAN NOT NULL,
+    priority        DOUBLE PRECISION NOT NULL,
+    degraded        BOOLEAN NOT NULL,
+    frozen_at       TEXT,
+    rules_fired     TEXT[] NOT NULL,
+    result          JSONB NOT NULL,
+    policy_version  TEXT NOT NULL,
+    PRIMARY KEY (run_id, dma_id)
+);

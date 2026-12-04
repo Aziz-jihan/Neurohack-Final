@@ -199,20 +199,21 @@ Engine (`analysis/engine.py`) runs each role in isolation (failed/disabled roles
 - [x] VALIDATION.md written (with limitations) + regression-floor test
 
 ### Phase 4: Fusion policy layer (P2, 2:00–3:30)
-- [ ] `fusion/policy.py` with `POLICY_VERSION`
-- [ ] Accepts missing roles
-- [ ] Outputs: pattern, next_step, confidence, review_required, caveats, conflicts, alternatives, factors
-- [ ] F1 artifact + R2/R3 quiet → `metering_artifact_suspected`, data review, priority ↓
-- [ ] F2 reports high + R1/R2 flat → `report_driven`, verify on site, hydraulic conf ↓, review_required
-- [ ] F3 night-flow uplift + report cluster (+ stress) → agreement, conf ↑, acoustic survey
-- [ ] F4 any input stale/offline → conf cap ≤ 0.5, rank frozen, delay caveat
-- [ ] F5 role missing → fuse the rest, coverage ↓, "Role X unavailable", review_required
-- [ ] F6 conflict → recorded with alternatives, conf medium
-- [ ] F7 demand surge + leak → multi-cause narrative
-- [ ] F8 conf < threshold → review_required, never auto-dispatch
-- [ ] Confidence = agreement × min(freshness) × coverage, then caps
-- [ ] Fusion decision event logged
-- [ ] Unit test for each rule
+Full write-up: `docs/FUSION.md`.
+- [x] `fusion/policy.py` with `POLICY_VERSION` (`fusion-1.0.0`); results stored in `fusion_results`, served in `/api/analysis/latest`, printed by `make analyze`
+- [x] Accepts missing roles
+- [x] Outputs: pattern, next_step, headline, confidence (+ parts), review_required, caveats, conflicts, alternatives, factors, preliminary priority, frozen_at, human_decides, auto_dispatch=false
+- [x] F1 artifact + R2/R3 quiet → `metering_artifact_suspected`, data review, loss risk × 0.3
+- [x] F2 reports high + R1/R2 flat → `report_driven`, verify on site, conf ≤ 0.5, review_required
+- [x] F3 night-flow uplift + report cluster (+ stress) → agreement, conf ↑, acoustic survey
+- [x] F4 any input stale/offline → conf cap ≤ 0.5, `frozen_at` = last good time, delay caveat with original timestamps (rank freeze itself: Phase 5)
+- [x] F5 role missing → fuse the rest, coverage ↓, "Role X unavailable", review_required
+- [x] F6 conflict → recorded with alternatives, conf ≤ 0.65 (pressure-normal alone is not a conflict)
+- [x] F7 demand surge + leak → multi-cause narrative
+- [x] F8 conf < threshold → review_required, `auto_dispatch` always false
+- [x] Confidence = agreement × freshness × coverage × lead confidence, then caps
+- [x] Fusion decision event logged + `fusion_decisions_total{pattern,review_required}`
+- [x] Unit test for each rule + scenario A–E + role-down + safe-wording tests (`tests/test_fusion.py`)
 
 ### Phase 5: Ranking & crew suggestion (P2, 3:00–4:00)
 - [ ] Ranker service: weighted priority with factor breakdown
@@ -264,7 +265,7 @@ Engine (`analysis/engine.py`) runs each role in isolation (failed/disabled roles
 - [ ] Stale sensor (C) → degraded DMA, frozen rank, capped confidence
 - [ ] Low confidence → no auto-dispatch
 - [ ] DB down → read-only Redis snapshot, retry with backoff
-- [ ] One role down → fusion shows the gap
+- [x] One role down: `NH_DISABLED_ROLES=hydraulic` → fusion F5 "Hydraulic role unavailable", review_required (tested)
 - [ ] RESILIENCE.md with trigger commands, expected behaviour, screenshots
 
 ### Phase 11: Observability
@@ -450,3 +451,4 @@ Engine (`analysis/engine.py`) runs each role in isolation (failed/disabled roles
 | 2026-12-04 | 1 | Ingest pipeline: schema-driven coercion + jsonschema validation, DMA reference checks, rejection log (DB + JSON log, PII-redacted), idempotent upserts, labels split into validation_labels, Scenario C flag overlays + sensor status, Scenario E WO merge with history. CLI (`make seed/replay/reset/ingest/ingest-invalid/rejections`) and API (`/api/ingest/{source}`, `/api/replay/{s}`, `/api/reset`, `/api/rejections`, `/api/ingest/runs`), `/metrics`. 26 tests pass. Verified: baseline 57 rows / 0 rejected; invalid_ingest 6/6 rejected; scenarios A–E replay with 0 rejections. | Phase 2 (history generator) |
 | 2026-12-04 | 2 | History generator (35 days/DMA, seeded, labelled `generated`, real rows untouched), wired into seed/reset; validation-only injected dataset + export; `/api/history/summary`; DATA_NOTE.md. Fixed a ~4 % consumption step at the generated/real boundary. 39 tests pass. | Phase 3 (intelligence roles) |
 | 2026-12-04 | 3 | Four roles (temporal, hydraulic, reports, impact) as pure functions of a data-clock snapshot; isolated role engine with persistence, report annotations, `/api/analysis/*`, `make analyze`; validation harness (`make validate`) + VALIDATION.md. Scenarios A–E verified. Fixed: demand-surge mislabel on MDP-007 baseline. 64 tests pass. | Phase 4 (fusion policy) |
+| 2026-12-04 | 4 | Fusion policy F1–F8 with explicit confidence formula, stored per run, logged + counted; scenarios A–E and role-down verified; docs/FUSION.md. Narrowed F6 after it flagged MDP-007 on a stale pressure event. 84 tests pass. | Phase 5 (ranker service, fallback, rank freeze, crews) |

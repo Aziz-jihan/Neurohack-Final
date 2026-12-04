@@ -12,9 +12,9 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NH_", env_file=".env", extra="ignore")
 
     # --- Versions (exposed in every API response) ---
-    api_version: str = "0.1.0"
-    policy_version: str = "fusion-0.1.0"
-    model_version: str = "roles-0.1.0"
+    api_version: str = "0.4.0"
+    policy_version: str = "fusion-1.0.0"
+    model_version: str = "roles-1.0.0"
 
     # --- Connections (no secrets hard-coded; real values come from env) ---
     database_url: str = "postgresql://neurahack:neurahack@db:5432/neurahack"
