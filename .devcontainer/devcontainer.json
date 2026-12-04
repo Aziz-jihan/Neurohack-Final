@@ -5,7 +5,9 @@
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-    "ghcr.io/devcontainers/features/github-cli:1": {}
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // SSH server, so `gh codespace ssh` works (remote checks and fixes from a laptop terminal)
+    "ghcr.io/devcontainers/features/sshd:1": { "version": "latest" }
   },
   // 7 containers need about 4 GB; the 2-core machine has 8 GB.
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
