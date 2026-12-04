@@ -64,6 +64,7 @@ options**) only if the 2-core one feels slow.
 | Problem | Do |
 |---|---|
 | The start script stopped with an error | In the terminal: `bash .devcontainer/start.sh` |
+| `pip install` times out (`Read timed out` from pypi.org) during the build | Docker's inner network inside the codespace stalls large downloads. The builds use the codespace's own network (`.devcontainer/compose.codespaces.yml`); if you still see it, check `echo $COMPOSE_FILE` lists that file, then rerun the start script |
 | "Docker did not start" | Command palette → **Codespaces: Rebuild Container** |
 | UI loads but shows no data | `make reset` |
 | A judge's link shows a GitHub sign-in page | Port 8080 is still private: make it public (above) |

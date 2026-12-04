@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 FROM python:3.12-slim
 WORKDIR /srv
-ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PIP_DEFAULT_TIMEOUT=60 PIP_RETRIES=10
 COPY api/requirements.txt .
 # Optional extra CA (only for build machines behind a TLS-inspecting proxy; see docker-compose.override.example.yml)
 RUN --mount=type=secret,id=extra_ca,required=false \

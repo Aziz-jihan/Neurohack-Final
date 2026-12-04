@@ -9,6 +9,8 @@
   },
   // 7 containers need about 4 GB; the 2-core machine has 8 GB.
   "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  // Every docker compose / make command in the codespace also reads the Codespaces build settings.
+  "containerEnv": { "COMPOSE_FILE": "docker-compose.yml:.devcontainer/compose.codespaces.yml" },
   // Every start (first create included): build if needed, start, load the baseline. Safe to repeat.
   "postStartCommand": "bash .devcontainer/start.sh",
   "forwardPorts": [8080, 3000, 9090, 8000],
