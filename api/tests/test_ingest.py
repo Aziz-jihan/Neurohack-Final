@@ -223,7 +223,7 @@ def test_reset_restores_baseline(conn):
 def test_production_code_never_reads_ground_truth():
     """ground_truth_tag is validation-only. Only the ingest writer may mention it."""
     app_dir = Path(__file__).resolve().parents[1] / "app"
-    allowed = {"ingest/writers.py", "history/validation_set.py"}  # validation-only modules
+    allowed = {"ingest/writers.py", "history/validation_set.py", "validation/evaluate.py"}  # validation-only
     offenders = [str(p.relative_to(app_dir)) for p in app_dir.rglob("*.py")
                  if "ground_truth" in p.read_text(encoding="utf-8") and str(p.relative_to(app_dir)) not in allowed]
     assert offenders == []

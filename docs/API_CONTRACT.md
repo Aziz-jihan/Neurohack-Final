@@ -62,6 +62,10 @@ the whole team's agreement and a version bump here.
 (phone numbers / e-mails in free-text fields are masked in `redacted_raw`)
 **GET `/api/ingest/runs?limit=50`**: one row per ingested file with accepted/rejected counts and warnings.
 
+### Analysis (Phase 3; internal, the queue in Phase 4–7 is built on it)
+**POST `/api/analysis/run`**: runs all roles at the data clock. `{"run_id","as_of","role_status":{"temporal":"ok",…},"unresolved_reports":[…]}` (409 if no data loaded)
+**GET `/api/analysis/latest?dma_id=`**: `{"run_id","as_of","role_status","summary","dmas":{dma_id:{role:{score,confidence,freshness,pattern_tags,evidence,model_version}}}}`
+
 ### Queue
 **GET `/api/queue`** — see `mocks/queue.json`.
 ```

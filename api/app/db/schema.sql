@@ -174,3 +174,27 @@ CREATE TABLE IF NOT EXISTS landmarks (
     lat         DOUBLE PRECISION NOT NULL,
     lon         DOUBLE PRECISION NOT NULL
 );
+
+-- Phase 3: intelligence role outputs (one run = all roles over all DMAs at one as_of time)
+CREATE TABLE IF NOT EXISTS role_runs (
+    run_id        BIGSERIAL PRIMARY KEY,
+    as_of         TIMESTAMPTZ NOT NULL,
+    model_version TEXT NOT NULL,
+    role_status   JSONB NOT NULL,            -- {role: "ok" | "failed: ..." | "disabled"}
+    summary       JSONB NOT NULL DEFAULT '{}',
+    started_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    finished_at   TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS role_outputs (
+    run_id        BIGINT NOT NULL REFERENCES role_runs(run_id) ON DELETE CASCADE,
+    role          TEXT NOT NULL,
+    dma_id        TEXT NOT NULL,
+    score         DOUBLE PRECISION NOT NULL,
+    confidence    DOUBLE PRECISION NOT NULL,
+    freshness     DOUBLE PRECISION NOT NULL,
+    pattern_tags  TEXT[] NOT NULL,
+    evidence      JSONB NOT NULL,
+    model_version TEXT NOT NULL,
+    PRIMARY KEY (run_id, role, dma_id)
+);

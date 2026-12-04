@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation analyze validate loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -44,6 +44,13 @@ ingest-invalid:  ## Demo: ingest invalid_ingest.csv and show every rejection
 
 rejections:      ## Show the latest ingest rejections
 	$(INGEST) rejections
+
+analyze:         ## Run the four intelligence roles and print a summary table
+	$(INGEST) analyze
+
+validate:        ## Offline role validation (needs the baseline loaded): writes generated/validation/report.json
+	$(INGEST) validate
+	docker compose exec api chown -R $(HOST_UID) /data/generated
 
 history:         ## Generate missing baseline history (seed/reset already do this)
 	$(INGEST) history

@@ -18,6 +18,7 @@ from prometheus_client import make_asgi_app
 from app import db
 from app.config import settings
 from app.health import check_db, check_redis
+from app.routers import analysis as analysis_router
 from app.routers import ingest as ingest_router
 
 logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}')
@@ -37,6 +38,7 @@ async def lifespan(_app: FastAPI):
 
 app = FastAPI(title="NeuraHack NRW Command Platform API", version=settings.api_version, lifespan=lifespan)
 app.include_router(ingest_router.router)
+app.include_router(analysis_router.router)
 app.mount("/metrics", make_asgi_app())
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 

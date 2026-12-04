@@ -15,6 +15,7 @@ from pathlib import Path
 
 from app import db
 from app.config import settings
+from app.analysis import engine
 from app.history import generator, validation_set
 from app.ingest import pipeline
 
@@ -38,6 +39,23 @@ def _print_history(h: dict) -> int:
     return 0
 
 
+def _print_analysis(run) -> int:
+    print(f"[roles run {run.run_id}] as_of {run.as_of:%Y-%m-%d %H:%M}Z  status: "
+          + ", ".join(f"{r}={s}" for r, s in run.status.items()))
+    dmas = sorted({d for o in run.outputs.values() for d in o})
+    print(f"{'DMA':<12} " + " ".join(f"{r:>24}" for r in run.outputs))
+    for d in dmas:
+        cells = []
+        for r, outs in run.outputs.items():
+            o = outs[d]
+            cells.append(f"{o.score:.2f}/{o.confidence:.2f}/{o.freshness:.2f} {','.join(o.pattern_tags)[:9]:<9}")
+        print(f"{d:<12} " + " ".join(f"{c:>24}" for c in cells))
+    print("(score/confidence/freshness tags)")
+    for u in run.unresolved_reports:
+        print(f"    unresolved report {u['report_id']}: {u['method']} - {u['note']}")
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="ingest")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -54,6 +72,8 @@ def main(argv=None) -> int:
     fp.add_argument("source", choices=sorted(pipeline.SOURCES))
     fp.add_argument("path", type=Path)
     fp.add_argument("--origin", default="manual")
+    sub.add_parser("analyze", help="run the four intelligence roles at the data clock")
+    sub.add_parser("validate", help="offline validation of the roles (writes generated/validation/report.json)")
     rj = sub.add_parser("rejections", help="show the latest rejections")
     rj.add_argument("--limit", type=int, default=20)
     a = p.parse_args(argv)
@@ -73,6 +93,18 @@ def main(argv=None) -> int:
         for inj in m["injections"]:
             print(f"    {inj['dma_id']}  {inj['pattern']:<24} onset={inj['onset']}")
         return 0
+    if a.cmd == "validate":
+        import json
+        from app.validation.evaluate import evaluate_all
+        with db.connect() as conn:
+            rep = evaluate_all(conn)
+        out = Path(settings.generated_dir) / "validation"
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "report.json").write_text(json.dumps(rep, indent=2, default=str, ensure_ascii=False), encoding="utf-8")
+        print(json.dumps(rep, indent=2, default=str, ensure_ascii=False))
+        return 0
+    if a.cmd == "analyze":
+        return _print_analysis(engine.analyze())
     if a.cmd == "replay":
         return _print(pipeline.replay(a.scenario))
     if a.cmd == "file":

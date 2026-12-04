@@ -30,10 +30,20 @@ class Settings(BaseSettings):
     history_days: int = 35  # generated days before each DMA's earliest real row
     history_seed: int = 2026
 
-    # --- R1 temporal ---
+    # --- Analysis clock ---
+    # Data time, not wall-clock time: defaults to the newest timestamp in the data.
+    as_of: str | None = None
+    disabled_roles: str = ""  # comma-separated role names, e.g. "hydraulic" (resilience demo)
+
+    # --- R1 temporal (daily data) ---
     baseline_days: int = 28
-    night_hours_utc: tuple[int, ...] = (20, 21, 22, 23)  # 02:00-05:59 BD time (UTC+6)
+    recent_days: int = 3  # days just before "today" kept out of the baseline (drift lives there)
     uplift_alert_pct: float = 10.0
+    uplift_full_score_pct: float = 30.0
+    metric_fresh_hours: float = 36.0  # a daily row is fresh for this long
+    metric_stale_hours: float = 96.0
+    demand_surge_pct: float = 5.0             # consumption rise that means demand, when night flow is flat
+    demand_surge_with_leak_pct: float = 12.0  # ... and when night flow is also up (leak explains smaller rises)
     cusum_k: float = 0.5  # slack, in baseline-MAD units
     cusum_h: float = 5.0  # decision threshold, in baseline-MAD units
     isolation_forest_contamination: float = 0.05
@@ -45,6 +55,7 @@ class Settings(BaseSettings):
 
     # --- R3 reports ---
     report_window_hours: int = 6
+    viral_min_reports: int = 5
     dedup_cosine_threshold: float = 0.80
     dedup_time_window_hours: int = 6
     gazetteer_fuzzy_threshold: int = 85

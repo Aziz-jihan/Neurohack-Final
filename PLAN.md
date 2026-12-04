@@ -155,45 +155,48 @@ neurahack/
 - [x] `docs/DATA_NOTE.md` written (provided data, quirk handling, generation method, validation set, limitations)
 
 ### Phase 3: Intelligence roles (P2, 0:30–3:00)
-Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evidence{}, model_version}`
+Common output (`roles/base.py`): `{role, dma_id, score, confidence, freshness, pattern_tags[], evidence{}, model_version}`.
+Roles are pure functions of a `Snapshot` taken at the **data clock** (newest data timestamp, not wall-clock; `NH_AS_OF` overrides).
+Engine (`analysis/engine.py`) runs each role in isolation (failed/disabled roles recorded); `make analyze`, `POST /api/analysis/run`, `GET /api/analysis/latest`.
 
-**R1 Temporal / NRW anomaly**
-- [ ] 28-day night-flow baseline per DMA (median + MAD)
-- [ ] Night-flow uplift % vs baseline
-- [ ] CUSUM drift detection (alarm start date)
-- [ ] Isolation Forest on normalized deltas
-- [ ] Artifact detector: billing_batch OR (consumption ↑, inflow flat, apparent loss < 0) → `probable_metering_artifact`
-- [ ] Estimated NRW band (kL/day)
-- [ ] Evidence fields populated
+**R1 Temporal / NRW anomaly** (`roles/temporal.py`)
+- [x] 28-day night-flow baseline per DMA (median + MAD), excluding the 3 most recent days and non-clean rows
+- [x] Night-flow uplift % and robust z vs baseline
+- [x] CUSUM drift detection with "drifting since" date (GUL-014: 2025-11-29); `returned_to_baseline` after recovery (Scenario E)
+- [x] Isolation Forest (pooled over all DMAs' baseline days) on normalised deltas, as a supporting vote
+- [x] Artifact detector: billing_batch OR (consumption ↑, inflow flat, apparent loss < 0) → `probable_metering_artifact`, score capped at 0.15
+- [x] Demand-surge tag (alone, or on top of a leak above 12 % for Scenario D)
+- [x] Estimated NRW band (kL/day) from excess apparent loss and night-flow excess
+- [x] Evidence fields populated
 
-**R2 Hydraulic / stress**
-- [ ] Low-pressure event count/severity (6h, 24h)
-- [ ] Pressure vs demand residual
-- [ ] Work-order age vs SLA
-- [ ] Freshness from sensor_status (live 1.0 / stale decays / offline 0.0)
-- [ ] Stale/offline: last-known readings with original timestamps, confidence ↓
-- [ ] Evidence fields populated
+**R2 Hydraulic / stress** (`roles/hydraulic.py`)
+- [x] Low-pressure events: severity, active (< 6 h) vs recent (< 24 h)
+- [x] Pressure vs demand: `pressure_drop_without_demand_rise` vs `demand_driven_pressure_drop`
+- [x] Open suspected-leak / pressure-survey work orders and their age
+- [x] Freshness from sensor status (live 1.0 / stale decays to 0.25 floor / offline 0.0); uninstrumented DMAs tagged `no_pressure_feed`, low confidence
+- [x] Stale/offline: last-known reading with its ORIGINAL timestamp, confidence ↓
+- [x] Evidence fields populated
 
-**R3 Citizen reports NLP**
-- [ ] Language detection (Bangla Unicode range / Banglish keywords / English)
-- [ ] Banglish → canonical keyword dictionary (~40 terms)
-- [ ] DMA resolution chain: hint → lat/lon polygon → gazetteer exact → gazetteer fuzzy → unresolved
-- [ ] Dedup: `duplicate_of` + TF-IDF char cosine ≥ 0.8 + same DMA + 6h window
-- [ ] Category classifier (TF-IDF char 2–5 + LogisticRegression, weak-label bootstrap)
-- [ ] Signal based on unique clusters; viral floods down-weighted
-- [ ] Evidence: raw count, unique clusters, dup ratio, landmarks, categories
+**R3 Citizen reports NLP** (`roles/reports.py`, `roles/text.py`)
+- [x] Language detection (Bangla Unicode / Banglish markers / English / mixed); label mismatches counted
+- [x] Bangla + Banglish + English → canonical concept lexicon (~60 terms)
+- [x] DMA resolution chain: hint → polygon → gazetteer exact (longest alias, Bangla digits normalised) → gazetteer fuzzy (whole-name) → nearest centroid ≤ 1 km → unresolved; ambiguous ("Mirpur") flagged, never guessed
+- [x] Dedup: `duplicate_of` + TF-IDF char cosine ≥ 0.8 + same DMA + 6 h window (union-find)
+- [x] Category classifier (TF-IDF char 2–5 + LogisticRegression, seed corpus + weak labels)
+- [x] Signal on unique clusters; viral floods down-weighted (×0.6) and confidence capped at 0.45
+- [x] Evidence: raw count, unique clusters, dup ratio, channels, locations, categories, languages; per-report results written back to `citizen_reports`
 
-**R4 Impact & constraints**
-- [ ] Critical sites within 400m, weighted by type
-- [ ] Population/connections if available
-- [ ] SLA urgency
-- [ ] Crew availability from crews.csv
+**R4 Impact & constraints** (`roles/impact.py`)
+- [x] Critical sites in DMA or within 400 m, weighted by type
+- [x] Population relative to the largest DMA
+- [x] SLA urgency from `sla_hours_remaining` + priority hint
+- [x] Crew availability at the data clock (status + shift window + skill + home zone)
 
-**Validation**
-- [ ] `ground_truth_tag` used offline only: per-role precision/recall
-- [ ] `holdout_injection.csv`: injected DMA's rank recorded
-- [x] Test that production code never reads `ground_truth_tag` (labels stored only in `validation_labels`)
-- [ ] VALIDATION.md written
+**Validation** (`validation/evaluate.py`, `make validate`)
+- [x] `ground_truth_tag` used offline only: leak precision 1.00 / recall 0.93, artifact 2/2, surge 4/5, 0 leak↔artifact confusion
+- [x] `holdout_injection.csv`: BRD-005 ranked 3/8 (behind two genuine leaks); UTT-011 control no alarm
+- [x] Test that production code never reads `ground_truth_tag`
+- [x] VALIDATION.md written (with limitations) + regression-floor test
 
 ### Phase 4: Fusion policy layer (P2, 2:00–3:30)
 - [ ] `fusion/policy.py` with `POLICY_VERSION`
@@ -446,3 +449,4 @@ Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evi
 | 2026-12-04 | 0 | Data_Pack copied into the repo; schemas read; open questions answered; data model updated to real field names | Phase 1 |
 | 2026-12-04 | 1 | Ingest pipeline: schema-driven coercion + jsonschema validation, DMA reference checks, rejection log (DB + JSON log, PII-redacted), idempotent upserts, labels split into validation_labels, Scenario C flag overlays + sensor status, Scenario E WO merge with history. CLI (`make seed/replay/reset/ingest/ingest-invalid/rejections`) and API (`/api/ingest/{source}`, `/api/replay/{s}`, `/api/reset`, `/api/rejections`, `/api/ingest/runs`), `/metrics`. 26 tests pass. Verified: baseline 57 rows / 0 rejected; invalid_ingest 6/6 rejected; scenarios A–E replay with 0 rejections. | Phase 2 (history generator) |
 | 2026-12-04 | 2 | History generator (35 days/DMA, seeded, labelled `generated`, real rows untouched), wired into seed/reset; validation-only injected dataset + export; `/api/history/summary`; DATA_NOTE.md. Fixed a ~4 % consumption step at the generated/real boundary. 39 tests pass. | Phase 3 (intelligence roles) |
+| 2026-12-04 | 3 | Four roles (temporal, hydraulic, reports, impact) as pure functions of a data-clock snapshot; isolated role engine with persistence, report annotations, `/api/analysis/*`, `make analyze`; validation harness (`make validate`) + VALIDATION.md. Scenarios A–E verified. Fixed: demand-surge mislabel on MDP-007 baseline. 64 tests pass. | Phase 4 (fusion policy) |

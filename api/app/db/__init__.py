@@ -14,7 +14,7 @@ SCHEMA_SQL = Path(__file__).with_name("schema.sql")
 
 # Tables cleared by `reset` (order respects foreign keys).
 DATA_TABLES = [
-    "ingest_rejections", "ingest_runs", "work_order_history", "work_orders", "citizen_reports",
+    "role_outputs", "role_runs", "ingest_rejections", "ingest_runs", "work_order_history", "work_orders", "citizen_reports",
     "pressure_events", "sensor_status", "feed_state", "dma_quality_overlay", "validation_labels",
     "dma_metrics", "critical_sites", "landmarks", "crews", "dma",
 ]
