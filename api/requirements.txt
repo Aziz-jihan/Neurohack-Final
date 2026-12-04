@@ -1,0 +1,8 @@
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+pydantic-settings==2.16.4
+psycopg[binary]==3.3.9
+redis==8.2.0
+prometheus-client==0.26.0
+pytest==8.4.2
+httpx==0.28.1

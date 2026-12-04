@@ -1,0 +1,25 @@
+{
+  "mock": true,
+  "computed_at": "2026-12-03T14:40:00Z",
+  "data_as_of": "2026-12-03T14:32:00Z",
+  "api_version": "0.1.0",
+  "policy_version": "fusion-0.1.0",
+  "model_version": "roles-0.1.0",
+  "ranker_mode": "model",
+  "roles": {
+    "temporal": {"status": "ok", "last_run_at": "2026-12-03T14:40:00Z"},
+    "hydraulic": {"status": "degraded", "last_run_at": "2026-12-03T14:40:00Z", "note": "2 DMAs with stale/offline pressure"},
+    "reports": {"status": "ok", "last_run_at": "2026-12-03T14:40:00Z"},
+    "impact": {"status": "ok", "last_run_at": "2026-12-03T14:40:00Z"}
+  },
+  "feeds": [
+    {"dma_id": "DMA-GUL-014", "sensor": "pressure", "status": "stale", "last_live_at": "2026-12-03T13:47:00Z"},
+    {"dma_id": "DMA-MDP-007", "sensor": "pressure", "status": "offline", "last_live_at": "2026-12-03T12:05:00Z"},
+    {"dma_id": "DMA-DHN-003", "sensor": "pressure", "status": "live", "last_live_at": "2026-12-03T14:31:00Z"}
+  ],
+  "sources": [
+    {"source": "dma_metrics", "last_ingest_at": "2026-12-03T14:30:00Z", "rejected_last_24h": 0},
+    {"source": "citizen_reports", "last_ingest_at": "2026-12-03T14:35:00Z", "rejected_last_24h": 3},
+    {"source": "work_orders", "last_ingest_at": "2026-12-03T10:00:00Z", "rejected_last_24h": 0}
+  ]
+}

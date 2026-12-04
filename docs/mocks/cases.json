@@ -1,0 +1,24 @@
+{
+  "mock": true,
+  "items": [
+    {
+      "case_id": "CASE-0001",
+      "dma_id": "DMA-DHN-003",
+      "status": "ACKNOWLEDGED",
+      "owner": "coordinator.night (synthetic)",
+      "assigned_to": "CREW-ACOUSTIC-1",
+      "assigned_role": "leak_detection_lead",
+      "next_step": "acoustic_survey",
+      "linked_wo": "WO-9002",
+      "priority_at_open": 0.81,
+      "confidence_at_open": 0.78,
+      "created_at": "2026-12-03T14:41:00Z",
+      "updated_at": "2026-12-03T14:52:00Z",
+      "audit": [
+        {"at": "2026-12-03T14:41:00Z", "actor": "coordinator.night", "action": "create", "from_status": null, "to_status": "NEW", "note": "Opened from queue rank #1"},
+        {"at": "2026-12-03T14:43:00Z", "actor": "coordinator.night", "action": "assign", "from_status": "NEW", "to_status": "ASSIGNED", "note": "Acoustic verification before excavation"},
+        {"at": "2026-12-03T14:52:00Z", "actor": "crew.lead.1", "action": "acknowledge", "from_status": "ASSIGNED", "to_status": "ACKNOWLEDGED", "note": "ETA 40 min"}
+      ]
+    }
+  ]
+}

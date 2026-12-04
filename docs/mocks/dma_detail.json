@@ -1,0 +1,95 @@
+{
+  "mock": true,
+  "dma_id": "DMA-GUL-014",
+  "dma_name": "Gulshan 14",
+  "rank": 2,
+  "priority": 0.74,
+  "confidence": 0.48,
+  "review_required": true,
+  "pattern": "night_flow_uplift+report_cluster",
+  "next_step": "acoustic_survey",
+  "headline": "Suspected loss, needs verification: night flow +18%, 7 reports in 6h",
+  "policy_version": "fusion-0.1.0",
+  "model_version": "roles-0.1.0",
+  "data_as_of": "2026-12-03T14:32:00Z",
+  "frozen_at": "2026-12-03T14:32:00Z",
+  "factors": {"loss_risk": 0.26, "impact": 0.22, "sla_urgency": 0.12, "report_signal": 0.14},
+  "rules_fired": ["F3_signals_agree", "F4_stale_input_cap"],
+  "roles": {
+    "temporal": {
+      "score": 0.78, "confidence": 0.75, "freshness": 1.0, "status": "ok",
+      "evidence": {
+        "uplift_pct": 18.0,
+        "baseline_window": "28d (generated history, labelled)",
+        "cusum_alarm_since": "2026-11-27T21:00:00Z",
+        "isolation_forest_outlier": true,
+        "nrw_band_kl_day": [42, 55],
+        "artifact_flag": false
+      }
+    },
+    "hydraulic": {
+      "score": 0.40, "confidence": 0.30, "freshness": 0.62, "status": "degraded",
+      "evidence": {
+        "low_pressure_events_6h": 2,
+        "last_pressure_at": "2026-12-03T13:47:00Z",
+        "sensor_status": "stale",
+        "delay_minutes": 45,
+        "wo_id": "WO-8831",
+        "wo_open_days": 13
+      }
+    },
+    "reports": {
+      "score": 0.65, "confidence": 0.70, "freshness": 1.0, "status": "ok",
+      "evidence": {
+        "raw_reports_6h": 7,
+        "unique_clusters": 3,
+        "dup_ratio": 0.43,
+        "top_landmarks": ["Beribadh"],
+        "categories": {"low_pressure": 5, "visible_leak": 2}
+      }
+    },
+    "impact": {
+      "score": 0.85, "confidence": 0.90, "freshness": 1.0, "status": "ok",
+      "evidence": {
+        "critical_sites": [{"type": "clinic", "name": "SITE-CLINIC-03 (synthetic)", "distance_m": 380}],
+        "sla_breach": true,
+        "crews_available": 1
+      }
+    }
+  },
+  "caveats": ["Pressure feed delayed 45 min (rank frozen 14:32 UTC)"],
+  "conflicts": [],
+  "alternatives": [
+    "Demand increase (no heat or event signal found)",
+    "Meter drift at DMA inlet (inflow meter not flagged)"
+  ],
+  "human_decides": [
+    "Whether to dispatch the acoustic crew now or after pressure feed recovers",
+    "Whether excavation is justified after acoustic verification"
+  ],
+  "series": {
+    "night_flow": [
+      {"t": "2026-11-26T21:00:00Z", "value": 100.2, "origin": "generated"},
+      {"t": "2026-11-27T21:00:00Z", "value": 104.8, "origin": "generated"},
+      {"t": "2026-11-28T21:00:00Z", "value": 108.1, "origin": "generated"},
+      {"t": "2026-11-29T21:00:00Z", "value": 110.0, "origin": "generated"},
+      {"t": "2026-11-30T21:00:00Z", "value": 113.4, "origin": "original"},
+      {"t": "2026-12-01T21:00:00Z", "value": 115.9, "origin": "original"},
+      {"t": "2026-12-02T21:00:00Z", "value": 117.6, "origin": "original"},
+      {"t": "2026-12-03T21:00:00Z", "value": 118.0, "origin": "original"}
+    ],
+    "baseline": {"median": 100.0, "low": 95.5, "high": 104.5}
+  },
+  "reports": {
+    "clusters": [
+      {"cluster_id": "CL-1", "size": 4, "sample_text": "Beribadh er dike pani er chap khub kom", "lang": "banglish", "landmarks": ["Beribadh"], "first_at": "2026-12-03T09:10:00Z", "last_at": "2026-12-03T13:55:00Z"},
+      {"cluster_id": "CL-2", "size": 2, "sample_text": "Water leaking from road near the embankment", "lang": "en", "landmarks": ["Beribadh"], "first_at": "2026-12-03T11:02:00Z", "last_at": "2026-12-03T12:40:00Z"},
+      {"cluster_id": "CL-3", "size": 1, "sample_text": "বেড়িবাঁধ এলাকায় পানির চাপ কম", "lang": "bn", "landmarks": ["Beribadh"], "first_at": "2026-12-03T13:20:00Z", "last_at": "2026-12-03T13:20:00Z"}
+    ]
+  },
+  "critical_sites": [{"type": "clinic", "name": "SITE-CLINIC-03 (synthetic)", "distance_m": 380}],
+  "sensors": [{"sensor": "pressure", "status": "stale", "last_live_at": "2026-12-03T13:47:00Z"}],
+  "geometry": null,
+  "case_id": null,
+  "suggested_crew": "CREW-ACOUSTIC-1"
+}

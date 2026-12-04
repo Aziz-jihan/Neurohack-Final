@@ -1,0 +1,12 @@
+# Only needed when building behind a TLS-inspecting proxy.
+# Copy to docker-compose.override.yml (gitignored) and point `file` at your CA bundle.
+services:
+  api:
+    build:
+      secrets: [extra_ca]
+  ui:
+    build:
+      secrets: [extra_ca]
+secrets:
+  extra_ca:
+    file: /path/to/ca-bundle.crt

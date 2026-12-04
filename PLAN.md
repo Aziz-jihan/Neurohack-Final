@@ -1,0 +1,442 @@
+# NeuraHack 2026: Build Plan & Master Checklist
+
+> Water Loss & Leak Prioritization Command Platform (Hybrid approach)
+>
+> This is the living plan. Tick items as they are done (`- [x]`), and add a line to the
+> **Progress log** at the bottom at the end of every work session.
+
+**Status legend:** `- [ ]` to do · `- [x]` done · `- [~]` partial / in progress · `- [!]` blocked (say why)
+
+---
+
+## 0. Guiding principles
+
+1. **Fusion is the centerpiece.** Worth 25 points; everything else feeds it.
+2. **Safe and honest beats smart.** Low confidence, stale data and conflicts must be visible, never hidden.
+3. **Templates before an LLM.** Explanations come only from stored evidence. An LLM is a bonus after hour 6.
+4. **Demo-driven.** Scenarios B and C must replay perfectly. Everything else comes second.
+5. **Cut early.** If something isn't working by its deadline, use the cut list (Section 12).
+
+### Hard "must not" rules (from the problem statement)
+- No proof or claim of illegal use / theft
+- No automatic change to billing or service
+- No control of physical valves
+- No high confidence on stale or missing data
+- No auto-dispatch: a human always confirms an assignment
+- Wording: "suspected loss", "needs verification", "unusual pattern"
+
+---
+
+## 1. Team roles
+
+| Person | Owns | Rubric points |
+|---|---|---|
+| P1 Data & Ingest | Loaders, validation, rejection log, history generator, replay CLI | Ingest & scenarios (15) |
+| P2 Intelligence | Roles R1–R4, fusion policy, ranker, crew matching, validation | Intelligence & fusion (25) |
+| P3 Frontend | Queue, map, case drawer, evidence panel, Bangla alert, banners | Operator app (20) |
+| P4 Platform & Docs | Compose, Prometheus/Grafana, logs, Locust, resilience, docs | Deploy/observe (15), Resilience (15), Docs (10) |
+
+With 3 people, merge P4 into P1.
+
+---
+
+## 2. Architecture
+
+```
+ Data_Pack/ (samples + scenarios)        Generated history (labelled)
+            │                                     │
+            ▼                                     ▼
+   ┌──────────────────────────────────────────────────────┐
+   │ INGEST: schema validation → normalize → reject+log   │
+   │ (CLI: replay --scenario B | file watcher | POST API) │
+   └───────────────────────┬──────────────────────────────┘
+                           ▼
+                 PostgreSQL (+ Redis snapshot cache)
+                           │
+       ┌───────────────┬───┴───────────┬────────────────┐
+       ▼               ▼               ▼                ▼
+  R1 Temporal     R2 Hydraulic    R3 Citizen       R4 Impact
+  NRW anomaly     stress          reports NLP      & constraints
+       └───────────────┴───────┬───────┴────────────────┘
+                               ▼
+              FUSION POLICY LAYER (versioned rules)
+         agreement · freshness · coverage → confidence,
+         pattern, next_step, review_required, caveats
+                               ▼
+     RANKER SERVICE (separate container) ──fails──► FALLBACK RANKER
+                               ▼
+          Ranked queue + crew suggestions (human confirms)
+                               ▼
+     FastAPI ──► React UI (queue · map · case · evidence · Bangla alert)
+                               │
+   Prometheus metrics · JSON logs (PII-redacted) · Grafana · Locust
+```
+
+**Containers:** `db` (Postgres), `redis`, `api`, `ranker`, `ui`, `prometheus`, `grafana`
+
+---
+
+## 3. Repository layout
+
+```
+neurahack/
+├── PLAN.md                  # this file
+├── docker-compose.yml
+├── Makefile                 # up, seed, replay, test, loadtest, down, reset
+├── .env.example
+├── api/app/{main,config}.py, db/, ingest/, roles/, fusion/, ranking/,
+│        cases/, explain/, routers/      + api/tests/
+├── ranker/                  # separate service
+├── ui/                      # React + Vite + Leaflet + Tailwind
+├── tools/generate_history.py, tools/replay.py
+├── loadtest/locustfile.py
+├── ops/prometheus.yml, ops/grafana/
+├── Data_Pack/               # provided, kept unchanged
+└── docs/ README, ARCHITECTURE, DATA_NOTE, RESPONSIBLE_DESIGN,
+          VALIDATION, LOADTEST, RESILIENCE, API_CONTRACT, mocks/
+```
+
+---
+
+## 4. Data model
+
+| Table | Key fields |
+|---|---|
+| `dma` | dma_id, name, ward, geometry, centroid |
+| `dma_metrics` | dma_id, observed_at, inflow_kl, metered_consumption_kl, night_flow, apparent_loss, quality_flags[], **origin** (original/generated/scenario_X), ingested_at |
+| `sensor_status` | dma_id, sensor, status (live/stale/offline), last_live_at, applied_at |
+| `pressure_events` | event_id, dma_id, observed_at, pressure, severity |
+| `citizen_reports` | report_id, received_at, text, lang_label, lang_detected, lat/lon, dma_hint, dma_resolved, resolution_method, duplicate_of, cluster_id, category |
+| `work_orders` | wo_id, dma_id, opened_at, status, assignee, assignee_role, closed_at, resolution_code, notes |
+| `critical_sites`, `crews`, `landmarks` | as provided |
+| `ingest_rejections` | file, row_no, reason, redacted_raw, rejected_at |
+| `role_outputs` | run_id, role, dma_id, score, confidence, freshness, evidence, model_version |
+| `fusion_results` | run_id, dma_id, priority, confidence, review_required, pattern, next_step, caveats, factors, policy_version, frozen_at |
+| `cases` | case_id, dma_id, status, owner, assigned_to, next_step, linked_wo, priority_at_open |
+| `case_audit` | case_id, at, actor, action, from_status, to_status, note |
+
+---
+
+## 5. Phase checklists
+
+### Phase 0: Kickoff & setup (0:00–0:30)
+- [!] Read `Data_Pack/README.md` and all schemas (blocked: Data_Pack not uploaded yet)
+- [!] Note every column name, unit and timestamp format; update this plan where it differs (blocked: Data_Pack)
+- [!] Confirm: metric granularity (hourly/daily), crew skill field, SLA definition, which DMAs have polygons (blocked: Data_Pack)
+- [x] Freeze the API contract (`docs/API_CONTRACT.md`) and share mock JSON (`docs/mocks/`). Source-data field names provisional until Data_Pack is read
+- [x] Repo created, branch strategy agreed (README), Makefile skeleton
+- [x] `docker compose up` runs Postgres + Redis + FastAPI (health/ready + mock endpoints) + UI shell (nginx proxy to API)
+- [x] Thresholds and weights in config, not hard-coded (`api/app/config.py`, `NH_*` env overrides)
+
+### Phase 1: Ingest & validation (P1, 0:30–1:45)
+- [ ] Loaders: dma_master, dma_metrics, citizen_reports, work_orders, pressure_events, critical_sites, crews, landmark_gazetteer, dma_boundaries.geojson
+- [ ] Validate each row against its JSON schema
+- [ ] `data_quality_flags`: split string on `|` → array
+- [ ] Literal `"null"` → real NULL
+- [ ] Timestamps parsed as UTC; unparseable rows rejected
+- [ ] DMA IDs checked against dma_master; unknown rejected
+- [ ] `apparent_loss = inflow_kl − metered_consumption_kl` computed
+- [ ] Rejections → `ingest_rejections` + structured log with reason and redacted raw
+- [ ] `invalid_ingest.csv` run separately: every bad row rejected with a reason
+- [ ] Metric `ingest_rows_total{file,result}`
+- [ ] Entry points sharing one code path: CLI `make replay SCENARIO=X`, `POST /api/ingest/{source}`, optional file watcher
+- [ ] Idempotent re-runs (upsert on natural keys)
+- [ ] Tests: bad timestamp, unknown DMA, `"null"`, multi-flag token, billing row
+
+### Phase 2: History extension (P1, 1:00–2:00)
+- [ ] 28–35 days of history per DMA before the earliest real row
+- [ ] Method: per-DMA level from real rows + daily seasonality + weekly pattern + noise
+- [ ] Original rows unchanged; generated rows `origin=generated`
+- [ ] Validation-only injected patterns (separate copy): leak onset, billing artifact, stale flags, report clusters
+- [ ] Fixed random seed
+- [ ] Assumptions recorded for DATA_NOTE.md
+
+### Phase 3: Intelligence roles (P2, 0:30–3:00)
+Common output: `{role, dma_id, score, confidence, freshness, pattern_tags[], evidence{}, model_version}`
+
+**R1 Temporal / NRW anomaly**
+- [ ] 28-day night-flow baseline per DMA (median + MAD)
+- [ ] Night-flow uplift % vs baseline
+- [ ] CUSUM drift detection (alarm start date)
+- [ ] Isolation Forest on normalized deltas
+- [ ] Artifact detector: billing_batch OR (consumption ↑, inflow flat, apparent loss < 0) → `probable_metering_artifact`
+- [ ] Estimated NRW band (kL/day)
+- [ ] Evidence fields populated
+
+**R2 Hydraulic / stress**
+- [ ] Low-pressure event count/severity (6h, 24h)
+- [ ] Pressure vs demand residual
+- [ ] Work-order age vs SLA
+- [ ] Freshness from sensor_status (live 1.0 / stale decays / offline 0.0)
+- [ ] Stale/offline: last-known readings with original timestamps, confidence ↓
+- [ ] Evidence fields populated
+
+**R3 Citizen reports NLP**
+- [ ] Language detection (Bangla Unicode range / Banglish keywords / English)
+- [ ] Banglish → canonical keyword dictionary (~40 terms)
+- [ ] DMA resolution chain: hint → lat/lon polygon → gazetteer exact → gazetteer fuzzy → unresolved
+- [ ] Dedup: `duplicate_of` + TF-IDF char cosine ≥ 0.8 + same DMA + 6h window
+- [ ] Category classifier (TF-IDF char 2–5 + LogisticRegression, weak-label bootstrap)
+- [ ] Signal based on unique clusters; viral floods down-weighted
+- [ ] Evidence: raw count, unique clusters, dup ratio, landmarks, categories
+
+**R4 Impact & constraints**
+- [ ] Critical sites within 400m, weighted by type
+- [ ] Population/connections if available
+- [ ] SLA urgency
+- [ ] Crew availability from crews.csv
+
+**Validation**
+- [ ] `ground_truth_tag` used offline only: per-role precision/recall
+- [ ] `holdout_injection.csv`: injected DMA's rank recorded
+- [ ] Test that production code never reads `ground_truth_tag`
+- [ ] VALIDATION.md written
+
+### Phase 4: Fusion policy layer (P2, 2:00–3:30)
+- [ ] `fusion/policy.py` with `POLICY_VERSION`
+- [ ] Accepts missing roles
+- [ ] Outputs: pattern, next_step, confidence, review_required, caveats, conflicts, alternatives, factors
+- [ ] F1 artifact + R2/R3 quiet → `metering_artifact_suspected`, data review, priority ↓
+- [ ] F2 reports high + R1/R2 flat → `report_driven`, verify on site, hydraulic conf ↓, review_required
+- [ ] F3 night-flow uplift + report cluster (+ stress) → agreement, conf ↑, acoustic survey
+- [ ] F4 any input stale/offline → conf cap ≤ 0.5, rank frozen, delay caveat
+- [ ] F5 role missing → fuse the rest, coverage ↓, "Role X unavailable", review_required
+- [ ] F6 conflict → recorded with alternatives, conf medium
+- [ ] F7 demand surge + leak → multi-cause narrative
+- [ ] F8 conf < threshold → review_required, never auto-dispatch
+- [ ] Confidence = agreement × min(freshness) × coverage, then caps
+- [ ] Fusion decision event logged
+- [ ] Unit test for each rule
+
+### Phase 5: Ranking & crew suggestion (P2, 3:00–4:00)
+- [ ] Ranker service: weighted priority with factor breakdown
+- [ ] (Optional) LightGBM-tuned weights, documented as synthetic
+- [ ] Fallback ranker in API on timeout/down → `ranker_mode=fallback` + review_required + banner
+- [ ] Rank freezing for stale DMAs with `frozen_at`
+- [ ] Greedy crew suggestion by skill; human confirms
+- [ ] Re-rank after every ingest/replay; cached in Redis
+- [ ] Versions on every item (model, policy, ranker_mode, computed_at)
+
+### Phase 6: Case workflow & audit (3:30–4:30)
+- [ ] States: NEW → ASSIGNED → ACKNOWLEDGED → IN_PROGRESS → RESOLVED / CLOSED_FALSE_POSITIVE; ESCALATED from any open state
+- [ ] Invalid transitions → 409
+- [ ] Every transition writes case_audit
+- [ ] Owner, assigned_to, next_step, linked WO
+- [ ] Scenario E: WO update merged by wo_id, owner preserved, audit entry, metrics normalize, rank refresh
+- [ ] False-positive closure requires a reason
+- [ ] Audit CSV export
+- [ ] Seeded high-priority demo case with full owner chain
+
+### Phase 7: API
+- [ ] All endpoints from `docs/API_CONTRACT.md`
+- [ ] Pydantic validation on inputs
+- [ ] Consistent error format
+- [ ] Queue response includes data_as_of, policy_version, ranker_mode, degraded_dmas
+
+### Phase 8: Operator UI (P3, 0:30–5:30)
+- [ ] Status bar: feed status per source, ranker mode, policy version, last refresh
+- [ ] Ranked queue: rank, DMA, pattern, priority, confidence bar, review badge, frozen icon, top factors
+- [ ] Leaflet map: polygons by priority, stale hatched/grey, critical sites, report clusters; "no geometry" handled
+- [ ] Evidence drawer: priority card, role-by-role panel, disagreement section, "humans still decide", night-flow chart (generated shaded), report clusters, EN/বাংলা toggle
+- [ ] Case actions: assign, acknowledge, escalate, resolve, close false positive (reason), audit timeline
+- [ ] Degraded mode banners and frozen-rank labels
+- [ ] (Optional) ingest upload panel with rejection list
+- [ ] Safe-wording sweep
+- [ ] Role switcher (Coordinator / Crew lead / Analyst)
+- [ ] Noto Sans Bengali font bundled
+
+### Phase 9: Explanations & Bangla
+- [ ] English template from evidence only; missing fields omitted
+- [ ] Bangla template, Bangla numerals, Bangladesh time (UTC+6) labelled
+- [ ] Confidence words (high / medium মাঝারি / low)
+- [ ] Each sentence traceable to an evidence field
+- [ ] (Optional, after hour 6) local small LLM rephrase with number-check guard + template fallback
+
+### Phase 10: Resilience
+- [ ] Ranker down → fallback banner → restart → normal
+- [ ] Invalid ingest → rejected + logged
+- [ ] Stale sensor (C) → degraded DMA, frozen rank, capped confidence
+- [ ] Low confidence → no auto-dispatch
+- [ ] DB down → read-only Redis snapshot, retry with backoff
+- [ ] One role down → fusion shows the gap
+- [ ] RESILIENCE.md with trigger commands, expected behaviour, screenshots
+
+### Phase 11: Observability
+- [~] `/health` and `/ready` (DB, Redis done; ranker check in Phase 5)
+- [ ] HTTP latency/error metrics per route
+- [ ] `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total`, `ranker_mode`, `case_transitions_total`, `dma_data_freshness_seconds`
+- [ ] JSON logs with event/dma_id/case_id/run_id; PII redaction
+- [ ] Grafana dashboard provisioned from JSON
+- [ ] Screenshots in docs/
+
+### Phase 12: Load test
+- [ ] Locust: 80% `/api/queue`, 20% dma detail + cases
+- [ ] 10 / 25 / 50 users, 2 min each
+- [ ] RPS, p50/p95/p99, error % recorded; CSV + HTML exported
+- [ ] Machine specs noted
+- [ ] LOADTEST.md with method, table, Grafana screenshot, interpretation
+
+### Phase 13: Scenario replay verification
+- [ ] A: artifact detected, confidence lowered, data review step
+- [ ] **B: raw vs unique clusters, dedup visible, report_driven, verify-first, review_required, no high confidence**
+- [ ] **C: GUL-014 stale / MDP-007 offline / DHN-003 live; original timestamps; capped confidence; frozen rank; banner**
+- [ ] D: multi-cause narrative
+- [ ] E: WO merged, owner preserved, audit, normalize, rank drops
+- [ ] `make reset` restores baseline
+- [ ] B + C replay together on the same baseline
+- [ ] Automated tests for B and C
+
+### Phase 14: Documentation
+- [ ] README: prerequisites, `make up`, `make seed`, `make replay`, URLs, health check
+- [ ] ARCHITECTURE.md + diagram PNG
+- [ ] DATA_NOTE.md
+- [ ] RESPONSIBLE_DESIGN.md
+- [ ] VALIDATION.md
+- [ ] LOADTEST.md
+- [ ] RESILIENCE.md
+- [ ] Fusion rule table + confidence formula documented
+
+### Phase 15: Demo preparation
+- [ ] Fresh-machine test (clone → make up → make seed)
+- [ ] Demo script rehearsed: B ×2, C ×2
+- [ ] Backup screenshots + screen recording
+- [ ] Presenter / driver / Q&A roles assigned
+
+---
+
+## 6. API contract (summary; full version in `docs/API_CONTRACT.md`)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/health`, `/ready`, `/metrics` | Ops |
+| POST | `/api/ingest/{source}` | Upload → accepted/rejected/rejections |
+| POST | `/api/replay/{scenario}` | Replay A–E |
+| POST | `/api/reset` | Restore baseline (demo) |
+| GET | `/api/queue` | Ranked items |
+| GET | `/api/dma/{id}` | Role outputs, evidence, series, reports |
+| GET | `/api/dma/{id}/explain?lang=en\|bn` | Explanation |
+| GET | `/api/status` | Feed freshness, ranker mode, role health |
+| GET/POST | `/api/cases`, `/api/cases/{id}` | Cases |
+| POST | `/api/cases/{id}/transition` | State change |
+| GET | `/api/cases/{id}/audit(.csv)` | Audit |
+| GET | `/api/crews` | Availability + suggestions |
+| GET | `/api/rejections` | Rejection log |
+
+---
+
+## 7. Hour-by-hour timeline
+
+| Time | P1 Data | P2 Intelligence | P3 Frontend | P4 Platform/Docs |
+|---|---|---|---|---|
+| 0:00–0:30 | Everyone: read data, freeze contract, skeleton | | | |
+| 0:30–1:45 | Loaders, validation, rejections | R1 temporal | Layout, queue (mocks) | Compose: db, redis, api, ui |
+| 1:45–2:30 | History generator | R1 IF + artifact; R2 | Map | Health, JSON logs |
+| 2:30–3:30 | Replay CLI A–E | R3; fusion v1 | Evidence drawer | Prometheus, Grafana |
+| **3:30** | **Integration checkpoint** | | | |
+| 3:30–4:30 | Cases + audit + E | R4, ranker, fallback | Case actions | Ranker container, fallback switch |
+| 4:30–5:30 | B/C tests | F4–F8, validation | Banners, Bangla | Resilience, Locust |
+| **5:30** | **Feature freeze** | | | |
+| 5:30–6:15 | Fresh-machine test | VALIDATION.md | Polish, wording | Docs, diagrams |
+| 6:15–7:00 | Everyone: rehearse B & C, backup video, final checklist | | | |
+
+---
+
+## 8. Optional (after freeze, only if ahead)
+- [ ] Multilingual embedding dedup (MiniLM / ONNX)
+- [ ] LightGBM-tuned weights
+- [ ] Local small-LLM rephrasing with guard
+- [ ] Rainfall/heat context for D
+- [ ] GitHub Actions running pytest
+- [ ] More DMA polygons
+
+---
+
+## 9. Demo script (~7 min)
+1. Context (30s)
+2. Architecture: 4 roles + fusion (45s)
+3. Baseline queue, factors, confidence, map (45s)
+4. Judge's scenario B or C (2.5 min)
+5. Case flow: assign → ack → escalate/resolve → audit (1 min)
+6. Resilience: stop ranker → fallback → restart (45s)
+7. Ops: Grafana, load-test table, rejection log (45s)
+8. Close: what humans still decide, limitations (15s)
+
+---
+
+## 10. Final pre-demo checklist (rubric)
+
+**Intelligence & fusion (25)**
+- [ ] 4 roles visible in code, architecture and UI
+- [ ] All roles affect rank (factor breakdown)
+- [ ] Fusion handles conflict (B) and staleness (C)
+- [ ] confidence + review_required on every item
+
+**Operator app (20)**
+- [ ] Ranked queue with visible factors
+- [ ] Evidence + explanation per item
+- [ ] Case with owner, status, ≥1 transition, audit
+
+**Ingest & scenarios (15)**
+- [ ] ≥2 source types
+- [ ] Schema validation; invalid_ingest rejected + logged
+- [ ] B and C replay correctly; extended history labelled
+
+**Resilience & safe behaviour (15)**
+- [ ] Per-DMA degraded mode
+- [ ] Fallback ranker demo
+- [ ] No auto-dispatch; human review
+- [ ] Safe wording; no theft claims
+
+**Deploy / observe / load (15)**
+- [ ] One-command launch on a clean machine
+- [ ] Health, logs, metrics, Grafana
+- [ ] Load-test latency and errors
+
+**Documentation (10)**
+- [ ] README, architecture, data note, responsible design, validation, load test, resilience
+
+**Recommended extras**
+- [ ] Automated ingest tests
+- [ ] Model/policy version in API
+- [ ] Case audit export
+
+---
+
+## 11. Risk register
+
+| Risk | Mitigation |
+|---|---|
+| Schema differs from expectations | Phase 0 read-through; schema-driven loaders |
+| Late integration | Frozen contract + mocks; checkpoint at 3:30 |
+| Ranker service trouble | Tiny service; fallback already exists |
+| Missing map geometry | List view works alone; "no geometry" label |
+| Docker issues on demo machine | Clean build test at 5:30; backup video |
+| ML over-engineering | Stats + rules first; ML optional |
+| Bangla rendering | Bundle Noto Sans Bengali |
+
+## 12. Cut list (in this order)
+1. LLM rephrasing → templates only
+2. LightGBM → weighted formula
+3. Embedding dedup → TF-IDF + rapidfuzz
+4. Grafana → Prometheus UI + logs
+5. Redis → in-memory snapshot
+6. React → Streamlit (decide before hour 2 only)
+7. A/D/E polish. **Never cut: B, C, fusion, case workflow, fallback ranker.**
+
+---
+
+## 13. Open questions (answer once Data_Pack is available)
+- [ ] Metric time granularity (hourly or daily)?
+- [ ] Does crews.csv have a skill field?
+- [ ] How is SLA defined in work_orders?
+- [ ] Which DMAs have polygons?
+- [ ] Exact field names vs the data model above
+
+---
+
+## Progress log
+
+| Date | Phase | What was done | Next |
+|---|---|---|---|
+| 2026-12-04 | Plan | PLAN.md created | Phase 0 |
+| 2026-12-04 | 0 | Repo + git; FastAPI skeleton (config, /health, /ready with 503 on dependency failure, mock contract endpoints); API_CONTRACT.md + 4 mocks; React/Vite UI shell behind nginx; compose (db, redis, api, ui); Makefile; 4 smoke tests passing; optional CA build secret for proxied build machines. Verified: all containers up, /ready 503 when redis stopped, UI renders mock queue with no console errors. | Upload Data_Pack → finish Phase 0 data items → Phase 1 |

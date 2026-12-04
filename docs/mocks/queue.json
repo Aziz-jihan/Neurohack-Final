@@ -1,0 +1,103 @@
+{
+  "mock": true,
+  "data_as_of": "2026-12-03T14:32:00Z",
+  "computed_at": "2026-12-03T14:40:00Z",
+  "policy_version": "fusion-0.1.0",
+  "model_version": "roles-0.1.0",
+  "ranker_mode": "model",
+  "degraded_dmas": ["DMA-GUL-014", "DMA-MDP-007"],
+  "items": [
+    {
+      "rank": 1,
+      "dma_id": "DMA-DHN-003",
+      "dma_name": "Dhanmondi 3",
+      "priority": 0.81,
+      "confidence": 0.78,
+      "review_required": false,
+      "pattern": "night_flow_uplift+pressure_stress",
+      "next_step": "acoustic_survey",
+      "headline": "Suspected physical loss: night flow +22% vs 28d baseline, low-pressure events rising",
+      "factors": {"loss_risk": 0.31, "impact": 0.20, "sla_urgency": 0.10, "report_signal": 0.20},
+      "roles": {
+        "temporal": {"score": 0.88, "confidence": 0.85, "freshness": 1.0, "status": "ok"},
+        "hydraulic": {"score": 0.70, "confidence": 0.80, "freshness": 1.0, "status": "ok"},
+        "reports": {"score": 0.55, "confidence": 0.70, "freshness": 1.0, "status": "ok"},
+        "impact": {"score": 0.80, "confidence": 0.90, "freshness": 1.0, "status": "ok"}
+      },
+      "caveats": [],
+      "conflicts": [],
+      "frozen_at": null,
+      "case_id": "CASE-0001",
+      "suggested_crew": "CREW-ACOUSTIC-1"
+    },
+    {
+      "rank": 2,
+      "dma_id": "DMA-GUL-014",
+      "dma_name": "Gulshan 14",
+      "priority": 0.74,
+      "confidence": 0.48,
+      "review_required": true,
+      "pattern": "night_flow_uplift+report_cluster",
+      "next_step": "acoustic_survey",
+      "headline": "Suspected loss, needs verification: night flow +18%, 7 reports in 6h",
+      "factors": {"loss_risk": 0.26, "impact": 0.22, "sla_urgency": 0.12, "report_signal": 0.14},
+      "roles": {
+        "temporal": {"score": 0.78, "confidence": 0.75, "freshness": 1.0, "status": "ok"},
+        "hydraulic": {"score": 0.40, "confidence": 0.30, "freshness": 0.62, "status": "degraded"},
+        "reports": {"score": 0.65, "confidence": 0.70, "freshness": 1.0, "status": "ok"},
+        "impact": {"score": 0.85, "confidence": 0.90, "freshness": 1.0, "status": "ok"}
+      },
+      "caveats": ["Pressure feed delayed 45 min (rank frozen 14:32 UTC)"],
+      "conflicts": [],
+      "frozen_at": "2026-12-03T14:32:00Z",
+      "case_id": null,
+      "suggested_crew": "CREW-ACOUSTIC-1"
+    },
+    {
+      "rank": 3,
+      "dma_id": "DMA-MDP-007",
+      "dma_name": "Mohammadpur 7",
+      "priority": 0.52,
+      "confidence": 0.32,
+      "review_required": true,
+      "pattern": "report_driven",
+      "next_step": "verify_on_site",
+      "headline": "Unusual pattern: 31 reports (5 unique clusters), DMA metrics flat, pressure feed offline",
+      "factors": {"loss_risk": 0.05, "impact": 0.15, "sla_urgency": 0.08, "report_signal": 0.24},
+      "roles": {
+        "temporal": {"score": 0.10, "confidence": 0.80, "freshness": 1.0, "status": "ok"},
+        "hydraulic": {"score": 0.0, "confidence": 0.0, "freshness": 0.0, "status": "unavailable"},
+        "reports": {"score": 0.70, "confidence": 0.55, "freshness": 1.0, "status": "ok"},
+        "impact": {"score": 0.60, "confidence": 0.90, "freshness": 1.0, "status": "ok"}
+      },
+      "caveats": ["Pressure sensor offline since 2026-12-03T12:05:00Z", "Report volume driven by near-duplicate texts (dup ratio 0.84)"],
+      "conflicts": ["Reports spike while metered flow is flat"],
+      "frozen_at": "2026-12-03T12:05:00Z",
+      "case_id": null,
+      "suggested_crew": null
+    },
+    {
+      "rank": 4,
+      "dma_id": "DMA-BAN-002",
+      "dma_name": "Banani 2",
+      "priority": 0.21,
+      "confidence": 0.70,
+      "review_required": false,
+      "pattern": "metering_artifact_suspected",
+      "next_step": "dma_data_review",
+      "headline": "Probable metering artifact: billing batch raised consumption, inflow flat",
+      "factors": {"loss_risk": 0.04, "impact": 0.10, "sla_urgency": 0.02, "report_signal": 0.05},
+      "roles": {
+        "temporal": {"score": 0.15, "confidence": 0.70, "freshness": 1.0, "status": "ok"},
+        "hydraulic": {"score": 0.10, "confidence": 0.85, "freshness": 1.0, "status": "ok"},
+        "reports": {"score": 0.05, "confidence": 0.80, "freshness": 1.0, "status": "ok"},
+        "impact": {"score": 0.40, "confidence": 0.90, "freshness": 1.0, "status": "ok"}
+      },
+      "caveats": ["Apparent loss negative on billing_batch rows (artifact signature)"],
+      "conflicts": [],
+      "frozen_at": null,
+      "case_id": null,
+      "suggested_crew": null
+    }
+  ]
+}
