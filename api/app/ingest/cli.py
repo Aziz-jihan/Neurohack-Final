@@ -76,7 +76,9 @@ def _print_queue(q: dict) -> int:
     for i in q["items"]:
         frz = f"  [rank frozen, data frozen_at {i['frozen_at']}]" if i["rank_frozen"] else \
               (f"  [frozen_at {i['frozen_at']}]" if i["frozen_at"] else "")
-        crew = i["suggested_crew"] or ("-" if i["crew_suggestion"]["status"] == "not_needed" else "none free")
+        cs = i["crew_suggestion"]
+        crew = i["suggested_crew"] or {"not_needed": "-", "assigned": f"{cs['crew_id']} (assigned, {i['case_id']})"}.get(
+            cs["status"], "none free")
         print(f"{i['rank']:>2} {i['dma_id']:<12} {i['priority']:>5.2f} {i['priority_live']:>5.2f} "
               f"{i['confidence']:>5.2f} {str(i['review_required']):<6} {i['next_step']:<16} {crew}{frz}")
     for i in q["items"]:
@@ -111,6 +113,8 @@ def main(argv=None) -> int:
     fp.add_argument("path", type=Path)
     fp.add_argument("--origin", default="manual")
     sub.add_parser("analyze", help="run roles, fusion and ranking at the data clock")
+    cp = sub.add_parser("cases", help="list cases with their audit trail")
+    cp.add_argument("--status", default=None)
     qp = sub.add_parser("queue", help="print the ranked queue")
     qp.add_argument("--rerank", action="store_true", help="rank the newest fusion run again first")
     sub.add_parser("validate", help="offline validation of the roles (writes generated/validation/report.json)")
@@ -124,6 +128,13 @@ def main(argv=None) -> int:
         _print(fn(with_history=False))
         if not a.no_history:
             _print_history(generator.generate_history())
+        if a.cmd == "reset":
+            r = rq.rerank_safe()
+            c = rq.seed_demo_case_safe() if r["rerank_triggered"] else None
+            if c:
+                print(f"demo case {c['case_id']} on {c['dma_id']}: {c['status']}, owner {c['owner']}, "
+                      f"assigned {c['assigned_to']} ({c['assigned_role']}), linked {c['linked_wo']}")
+            return _print_queue(rq.get_queue()) if r["rerank_triggered"] else 0
         return _rerank_and_print()
     if a.cmd == "history":
         return _print_history(generator.generate_history())
@@ -148,6 +159,19 @@ def main(argv=None) -> int:
         _print_analysis(run)
         print()
         return _print_queue(q)
+    if a.cmd == "cases":
+        from app.cases import workflow as wf
+        with db.connect() as conn:
+            items = wf.list_cases(conn, a.status)
+            for c in items:
+                print(f"{c['case_id']} {c['dma_id']:<12} {c['status']:<22} owner={c['owner']} "
+                      f"assigned={c['assigned_to']} ({c['assigned_role']}) wo={c['linked_wo']}:{c['linked_wo_status']}")
+                for e in wf.audit(conn, c["case_id"]):
+                    print(f"    {e['at']} {e['actor']:<24} {e['action']:<20} {e['from_status']} -> {e['to_status']}"
+                          f"  {e['note'] or ''}")
+            if not items:
+                print("no cases")
+        return 0
     if a.cmd == "queue":
         if a.rerank:
             with db.connect() as conn:

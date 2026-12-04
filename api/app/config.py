@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NH_", env_file=".env", extra="ignore")
 
     # --- Versions (exposed in every API response) ---
-    api_version: str = "0.5.0"
+    api_version: str = "0.6.0"
     policy_version: str = "fusion-1.0.0"
     model_version: str = "roles-1.0.0"
 
@@ -84,6 +84,9 @@ class Settings(BaseSettings):
         "pressure_check": ["pressure_survey", "acoustic_survey"],
         "dma_data_review": ["meter_audit"],
     }
+
+    # --- Cases (Phase 6) ---
+    seed_demo_case: bool = True   # `reset` (API/CLI) opens a demo case on queue rank #1 with a full owner chain
 
     # --- Display ---
     local_tz: str = "Asia/Dhaka"

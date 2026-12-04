@@ -227,14 +227,16 @@ Full write-up: `docs/RANKING.md`.
 - [x] Real `GET /api/queue`, `GET /api/crews`, `POST /api/queue/rerank`; ranker in `/ready` (non-critical)
 
 ### Phase 6: Case workflow & audit (3:30–4:30)
-- [ ] States: NEW → ASSIGNED → ACKNOWLEDGED → IN_PROGRESS → RESOLVED / CLOSED_FALSE_POSITIVE; ESCALATED from any open state
-- [ ] Invalid transitions → 409
-- [ ] Every transition writes case_audit
-- [ ] Owner, assigned_to, next_step, linked WO
-- [ ] Scenario E: WO update merged by wo_id, owner preserved, audit entry, metrics normalize, rank refresh
-- [ ] False-positive closure requires a reason
-- [ ] Audit CSV export
-- [ ] Seeded high-priority demo case with full owner chain
+Code: `api/app/cases/workflow.py`, `api/app/routers/cases.py`; contract in `docs/API_CONTRACT.md` §Cases.
+- [x] States: NEW → ASSIGNED → ACKNOWLEDGED → IN_PROGRESS → RESOLVED / CLOSED_FALSE_POSITIVE; ESCALATED from any open state; reopen
+- [x] Invalid transitions → 409 (`invalid_transition`, with the allowed actions); one open case per DMA (409 `case_exists`)
+- [x] Every transition writes case_audit (actor, role, from/to, note, details, wall-clock + data-clock time); `case_transitions_total`
+- [x] Owner, assigned_to, assigned_role, next_step, linked WO (auto-picked by type/priority); `assign` = human confirms the suggested crew (or overrides, with a warning)
+- [x] Scenario E: WO merged by wo_id, WO owner `crew_lead_night` preserved, `wo_update` audit entry by `system:work_order_sync`, metrics normalize, rank drops; case NOT auto-resolved (shown "ready for a person to resolve")
+- [x] False-positive closure requires a reason
+- [x] Audit CSV export (per case + all), spreadsheet-formula guard
+- [x] Seeded demo case on reset: CASE-0001 GUL-014, coordinator_night → CREW-N1 (crew_lead_night) → ACKNOWLEDGED, linked WO-8831
+- [x] Queue shows case_id/status; human-assigned crews count against capacity
 
 ### Phase 7: API
 - [ ] All endpoints from `docs/API_CONTRACT.md`
@@ -455,3 +457,4 @@ Full write-up: `docs/RANKING.md`.
 | 2026-12-04 | 3 | Four roles (temporal, hydraulic, reports, impact) as pure functions of a data-clock snapshot; isolated role engine with persistence, report annotations, `/api/analysis/*`, `make analyze`; validation harness (`make validate`) + VALIDATION.md. Scenarios A–E verified. Fixed: demand-surge mislabel on MDP-007 baseline. 64 tests pass. | Phase 4 (fusion policy) |
 | 2026-12-04 | 4 | Fusion policy F1–F8 with explicit confidence formula, stored per run, logged + counted; scenarios A–E and role-down verified; docs/FUSION.md. Narrowed F6 after it flagged MDP-007 on a stale pressure event. 84 tests pass. | Phase 5 (ranker service, fallback, rank freeze, crews) |
 | 2026-12-04 | 5 | Ranker service container (weighted, versioned weights, factor breakdown) + API fallback (timeout/down/bad answer → fallback mode, review on every item, banner, auto-recovery); rank freezing from the last non-degraded snapshot; greedy crew suggestion (skill, shift, capacity, zone, reasons); re-rank after every ingest/replay/reset with Postgres snapshots + Redis cache; real `/api/queue`, `/api/crews`, `/api/queue/rerank`; ranker in `/ready`; RANKING.md. Verified live: baseline, B, C, ranker stop → fallback → restart → model. 100 API + 4 ranker tests pass. | Phase 6 (case workflow & audit) |
+| 2026-12-04 | 6 | Case workflow (state machine per contract, 409s, one open case per DMA, reason for false positive, reopen), append-only audit with CSV export, human-confirmed crew assignment, WO sync audit for Scenario E (no auto-resolve), demo case seeded on reset, queue shows cases and assigned-crew capacity; real `/api/cases*`. 118 API + 4 ranker tests pass. | Phase 7 (real API for status / DMA detail, error format, regenerate mocks) |

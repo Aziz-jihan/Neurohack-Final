@@ -15,12 +15,29 @@ def _cap(c: dict) -> int:
     return c["max_jobs_per_shift"] or 1
 
 
-def suggest(items: list[dict], crews: list[dict], zones: dict[str, str | None], as_of: str) -> list[dict]:
+ACTIVE = ("ASSIGNED", "ACKNOWLEDGED", "IN_PROGRESS")
+
+
+def suggest(items: list[dict], crews: list[dict], zones: dict[str, str | None], as_of: str,
+            cases: dict[str, dict] | None = None) -> list[dict]:
     """Sets item["suggested_crew"] and item["crew_suggestion"] in place (items in rank order).
+    Crews already assigned by a human in an open case count against their capacity first.
     Returns the per-crew load summary."""
+    cases = cases or {}
     avail = [c for c in crews if c["available"]]
     load = {c["crew_id"]: [] for c in avail}
+    assigned = {d: c for d, c in cases.items() if c["status"] in ACTIVE and c["assigned_to"]}
+    for d, c in assigned.items():
+        if c["assigned_to"] in load:
+            load[c["assigned_to"]].append(d)
     for it in items:
+        if it["dma_id"] in assigned:
+            c = assigned[it["dma_id"]]
+            it["suggested_crew"] = None
+            it["crew_suggestion"] = {"crew_id": c["assigned_to"], "status": "assigned", "case_id": c["case_id"],
+                                     "needs_human_confirmation": False,
+                                     "reason": f"Assigned by a person in {c['case_id']} ({c['status']})."}
+            continue
         skills = settings.crew_skills_for_step.get(it["next_step"])
         if not skills:
             it["suggested_crew"] = None

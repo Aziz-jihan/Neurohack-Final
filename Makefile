@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation analyze queue rerank ranker-down ranker-up validate loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation analyze queue rerank cases ranker-down ranker-up validate loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -51,6 +51,9 @@ analyze:         ## Run roles + fusion + ranking; print roles, fused results and
 
 queue:           ## Print the current ranked queue with crew suggestions
 	$(INGEST) queue
+
+cases:           ## List cases with their audit trail
+	$(INGEST) cases
 
 rerank:          ## Rank the newest fusion run again (e.g. after restarting the ranker)
 	$(INGEST) queue --rerank

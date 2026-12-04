@@ -1,8 +1,8 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–5 are done and committed. **Start at Phase 6.**
-> Last updated: 2026-12-04, end of Phase 5.
+> progress log) and the docs it links. Phases 0–6 are done and committed. **Start at Phase 7.**
+> Last updated: 2026-12-04, end of Phase 6.
 
 ---
 
@@ -34,7 +34,7 @@ optional polish at the very end, if ever).
 |---|---|
 | Repo (work here) | `/home/jihan/Desktop/NeroHack Finals/Neurohack-Final` |
 | GitHub | `https://github.com/Aziz-jihan/Neurohack-Final` (branch `main`) |
-| Push state | **local `main` is ahead of origin (Phases 1–5 + handoff not pushed). Ask the user before pushing.** |
+| Push state | **local `main` is ahead of origin (Phases 1–6 + handoff not pushed). Ask the user before pushing.** |
 | Original Data_Pack (zip extract) | `/home/jihan/Desktop/NeroHack Finals/Data_Pack/Data_Pack/` (also has `__MACOSX` junk). A copy lives in the repo at `Data_Pack/` and is committed |
 | Master plan + checklist + progress log | `PLAN.md` (tick items, add a progress-log row at the end of each phase) |
 | Docs written so far | `docs/API_CONTRACT.md`, `docs/DATA_NOTE.md`, `docs/VALIDATION.md`, `docs/FUSION.md`, `docs/RANKING.md`, `docs/mocks/*.json` |
@@ -59,13 +59,14 @@ but **everything runs in the `api` container (Python 3.12)**. The `.venv` in the
 
 ```bash
 make up                    # build + start db, redis, ranker (:8001), api (:8000), ui (:8080)
-make reset                 # clear data, load baseline (57 rows) + 280 generated history rows, re-rank
+make reset                 # clear data, load baseline + 280 generated history rows, re-rank, open demo CASE-0001
 make replay SCENARIO=B     # apply scenario A-E on top (reset first for a clean demo), re-rank
 make analyze               # roles + fusion + ranking; prints role table, fused results, queue
 make queue                 # print the ranked queue with crew suggestions
+make cases                 # list cases with their audit trail
 make rerank                # rank the newest fusion run again
 make ranker-down / ranker-up   # fallback-ranker demo (stop / start the ranker container + re-rank)
-make test                  # pytest in api (100 tests, ~30 s) and ranker (4 tests) containers
+make test                  # pytest in api (118 tests, ~45 s) and ranker (4 tests) containers
 make validate              # offline validation -> generated/validation/report.json
 make ingest-invalid        # demo: invalid_ingest.csv -> 6/6 rows rejected with reasons
 make rejections            # rejection log
@@ -74,13 +75,12 @@ make export-validation     # write the validation-only injected dataset to gener
 API: `POST /api/ingest/{source}`, `POST /api/replay/{A-E}`, `POST /api/reset`, `GET /api/rejections`,
 `GET /api/ingest/runs`, `GET /api/history/summary`, `POST /api/analysis/run`,
 `GET /api/analysis/latest?dma_id=`, `GET /api/queue`, `POST /api/queue/rerank`, `GET /api/crews`,
-`/health`, `/ready`, `/metrics/`.
-**Still mock (`"mock": true`, from `docs/mocks/`):** `/api/status`, `/api/dma/{id}`, `/api/cases`.
-Phases 6–7 replace them.
+`/api/cases` (+ `/{id}`, `/transition`, `/audit`, `/audit.csv`, `/api/cases/audit.csv`), `/health`, `/ready`, `/metrics/`.
+**Still mock (`"mock": true`, from `docs/mocks/`):** `/api/status`, `/api/dma/{id}`. Phase 7 replaces them.
 
 Role-down demo: `docker compose exec -e NH_DISABLED_ROLES=hydraulic api python -m app.ingest.cli analyze`.
 
-## 5. What is built (Phases 0–5)
+## 5. What is built (Phases 0–6)
 
 ```
 Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Postgres
@@ -100,7 +100,7 @@ Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Pos
 
 | Area | Files | Notes |
 |---|---|---|
-| Config | `api/app/config.py` | every threshold/weight/version, `NH_*` env overrides. Versions: api 0.5.0, `fusion-1.0.0`, `roles-1.0.0`; crew skill map `crew_skills_for_step` |
+| Config | `api/app/config.py` | every threshold/weight/version, `NH_*` env overrides. Versions: api 0.6.0, `fusion-1.0.0`, `roles-1.0.0`; crew skill map `crew_skills_for_step` |
 | DB | `api/app/db/schema.sql`, `db/__init__.py` | plain psycopg, schema applied idempotently at startup; `DATA_TABLES` list drives `reset` |
 | Ingest | `api/app/ingest/{normalize,pipeline,writers,cli}.py`, `routers/ingest.py` | schema-driven coercion + jsonschema; bad rows → `ingest_rejections` (PII redacted); idempotent upserts; Scenario C = flag overlays + sensor status; Scenario E = WO merge with `work_order_history` |
 | History | `api/app/history/{generator,validation_set}.py` | 35 days/DMA anchored on earliest `ok` real row, seed 2026; validation set = 12 synthetic `DMA-VAL-*` DMAs with injected patterns |
@@ -109,6 +109,7 @@ Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Pos
 | Fusion | `api/app/fusion/policy.py` | `fuse()` → `FusionResult` (pattern, next_step, headline, confidence + parts, review_required, factors, preliminary priority, caveats, conflicts, alternatives, rules_fired, degraded, frozen_at, human_decides, auto_dispatch=false) |
 | Ranker service | `ranker/{ranker.py,weights.json,tests/}` | FastAPI :8001, `POST /rank`, `/health`; `ranker-weighted-1.0.0` |
 | Ranking | `api/app/ranking/{client,queue,crews}.py`, `routers/queue.py` | client + fallback (500 ms), freeze, greedy crews, snapshots + Redis, auto re-check every 15 s on `GET /api/queue`. Details: `docs/RANKING.md` |
+| Cases | `api/app/cases/workflow.py`, `routers/cases.py` | state machine, audit, CSV, WO sync (`sync_work_orders`, run before every re-rank), `seed_demo_case` |
 | Validation | `api/app/validation/evaluate.py` | leak precision 1.00 / recall 0.93, holdout BRD-005 rank 3/8 |
 | Tests | `api/tests/test_{phase0,ingest,history,roles,fusion,ranking}.py`, `ranker/tests/` | DB tests use an **isolated Postgres schema** per test module (fixture sets `settings.db_schema`), never the demo data |
 
@@ -129,7 +130,9 @@ Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Pos
   (`fusion.policy.weighted_priority`) — the ranker service and the fallback use the same weights, so
   the order is identical; fallback only changes mode/version/review flags and adds a banner.
 - **Rank freeze** = priority from the newest snapshot where the DMA was not degraded (`queue_items`).
-- **Crew suggestion** is greedy in rank order and never assigns; Phase 6 cases do the human assignment.
+- **Crew suggestion** is greedy in rank order and never assigns; a case `assign` (named actor) is the human
+  confirmation. Crews assigned in active cases count against capacity in later suggestions.
+- **Cases are never changed by the system**: the only system audit entry is `wo_update` (status unchanged).
 - Ranker is **non-critical** in `/ready` (API keeps serving with the fallback).
 
 ## 6. Current scenario behaviour (fused, verified by tests)
@@ -147,7 +150,9 @@ Data_Pack files ──► ingest (validate, normalise, reject+log) ──► Pos
 | E | GUL-014 | drops 0.72 → 0.32 (pressure_stress only; PE-4401 has no end time in the data) | 0.57 | yes | F8 |
 | Role down | GUL-014 | fused from 3 roles, "Hydraulic role unavailable" | 0.60 | yes | F3, F5 |
 
-Queue (Phase 5, verified live): baseline ranks GUL-014 0.72 → MDP-007 0.53, both suggested CREW-N1 (1/2, 2/2);
+Queue (Phase 5–6, verified live): after `make reset`, GUL-014 #1 carries demo CASE-0001 (ACKNOWLEDGED, CREW-N1
+assigned), MDP-007 #2 is suggested CREW-N1 (2/2). Scenario E: CASE-0001 gets a `wo_update` audit entry (WO-8831
+closed, leak_repaired), stays ACKNOWLEDGED, GUL drops to #2 (0.32). Without cases, both are suggested CREW-N1 (1/2, 2/2);
 B puts DHN-003 at #3 (0.33, verify_on_site, "no crew free: CREW-N1 already has 2/2"); C keeps GUL/MDP at
 0.72/0.53 with `rank_frozen` and a `stale_data` banner; ranker stopped → `fallback`, review on all items.
 
@@ -155,22 +160,23 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 6 (case workflow & audit)
+## 7. Next: Phase 7 (real API)
 
-Checklist in `PLAN.md` §Phase 6 and the transition table in `docs/API_CONTRACT.md` §Cases. Fitting the code:
+Checklist in `PLAN.md` §Phase 7. Remaining mocks in `main.py`: `/api/status`, `/api/dma/{id}`.
 
-1. Tables `cases` and `case_audit` in `schema.sql` (+ add to `db.DATA_TABLES`, before `queue_*` is fine).
-2. `api/app/cases/` state machine: NEW→ASSIGNED→ACKNOWLEDGED→IN_PROGRESS→RESOLVED, ESCALATED from any open
-   state, CLOSED_FALSE_POSITIVE (reason required), reopen; invalid → 409 `invalid_transition`.
-   Every transition writes `case_audit`; metric `case_transitions_total`.
-3. `assign` is the **human confirmation** of a crew suggestion: it may take `assignee` from the item's
-   `suggested_crew`, but only when an actor confirms. Never auto-create assignments.
-4. Fill `case_id` on queue items (build_queue currently sets `None`): look up open cases per DMA in
-   `ranking/queue.py:build_queue`, and re-rank / refresh the cache after a transition if case state is shown.
-5. Scenario E: `work_order_update` already merges WO-8831 into `work_orders` + `work_order_history`;
-   link it to the case (`linked_wo`), keep the owner `crew_lead_night`, write an audit entry, rank drops (already true).
-6. Audit CSV export, seeded high-priority demo case with full owner chain (e.g. GUL-014 on reset).
-7. Replace the mock `/api/cases` in `main.py` with a router; tests for every transition + 409s.
+1. **`GET /api/dma/{id}`**: newest queue item for the DMA + role evidence (`engine.latest(conn, dma_id)`), alternatives,
+   human_decides, `series.night_flow` from `dma_metrics` (with `origin`, so generated history can be shaded) and
+   baseline band (R1 evidence), `reports.clusters` from `citizen_reports` (cluster_id, size, sample text, lang,
+   landmarks, first/last), critical sites (R4 evidence), sensors (`sensor_status`), geometry (`dma.geometry` or null),
+   open case. 404 for unknown DMA.
+2. **`GET /api/status`**: feed status per source/DMA/sensor (`sensor_status`, `feed_state`, newest ts per table vs data
+   clock), ranker mode/version (`ranking.client.health()` + latest snapshot), role health (`role_runs.role_status`),
+   versions, last refresh, open-case counts.
+3. **`GET /api/dma/{id}/explain?lang=en|bn`** is Phase 9; a stub that returns the fused headline + caveats is fine now.
+4. Consistent error format: add exception handlers so 422 validation errors and unexpected 500s also come back as
+   `{"detail": {"error", "message"}}` (keep details for 422 under `detail.fields`).
+5. Regenerate `docs/mocks/*.json` from real output (reset baseline; B and C variants are useful for the UI work).
+6. Then **STOP before Phase 8 (UI)** and check with the user.
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -193,6 +199,8 @@ Checklist in `PLAN.md` §Phase 6 and the transition table in `docs/API_CONTRACT.
   (`make replay` etc.) run in a separate process.
 - In Scenario C the frozen priorities equal the live ones (priority factors don't use the stale
   pressure value), so the freeze shows as labels/caveats rather than a changed order.
+- Case audit `at` is wall-clock (2026), `data_as_of` is the data clock (2025-12-01): both are stored on purpose.
+- Every case create/transition calls `rerank_from_db` (a new queue snapshot each time; cheap with 8 DMAs).
 - A degraded, low-confidence item can still take the only free crew in the greedy suggestion
   (e.g. C: GUL-014 conf 0.34 gets CREW-N1); the reason says it needs review first. Revisit if judges object.
 - Optional folder watcher for ingest not built.

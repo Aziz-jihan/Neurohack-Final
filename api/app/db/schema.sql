@@ -239,3 +239,43 @@ CREATE TABLE IF NOT EXISTS queue_items (
     suggested_crew TEXT,
     PRIMARY KEY (snapshot_id, dma_id)
 );
+
+-- Phase 6: cases (a human-owned investigation of one DMA) and their append-only audit trail.
+CREATE TABLE IF NOT EXISTS cases (
+    case_no            BIGSERIAL PRIMARY KEY,
+    case_id            TEXT GENERATED ALWAYS AS ('CASE-' || lpad(case_no::text, 4, '0')) STORED UNIQUE,
+    dma_id             TEXT NOT NULL REFERENCES dma(dma_id),
+    status             TEXT NOT NULL,
+    owner              TEXT NOT NULL,          -- who is accountable (e.g. night coordinator)
+    assigned_to        TEXT,                   -- crew id or person, set only by a human 'assign'
+    assigned_role      TEXT,                   -- e.g. crew_lead_night (from the crew / work order)
+    next_step          TEXT,
+    pattern_at_open    TEXT,
+    linked_wo          TEXT,
+    linked_wo_status   TEXT,                   -- last WO status seen; changes are audited
+    priority_at_open   DOUBLE PRECISION,
+    confidence_at_open DOUBLE PRECISION,
+    snapshot_at_open   BIGINT,
+    data_as_of_at_open TIMESTAMPTZ,
+    resolution_code    TEXT,
+    close_reason       TEXT,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at         TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+-- At most one open case per DMA.
+CREATE UNIQUE INDEX IF NOT EXISTS cases_one_open_per_dma ON cases (dma_id)
+    WHERE status NOT IN ('RESOLVED', 'CLOSED_FALSE_POSITIVE');
+
+CREATE TABLE IF NOT EXISTS case_audit (
+    id          BIGSERIAL PRIMARY KEY,
+    case_id     TEXT NOT NULL REFERENCES cases(case_id) ON DELETE CASCADE,
+    at          TIMESTAMPTZ NOT NULL DEFAULT now(),   -- wall-clock time of the action
+    data_as_of  TIMESTAMPTZ,                          -- data clock when it happened
+    actor       TEXT NOT NULL,
+    actor_role  TEXT,
+    action      TEXT NOT NULL,
+    from_status TEXT,
+    to_status   TEXT,
+    note        TEXT,
+    details     JSONB NOT NULL DEFAULT '{}'
+);

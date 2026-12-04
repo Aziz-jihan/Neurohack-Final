@@ -94,9 +94,10 @@ API re-checks the ranker; if it has come back or gone away, the stored fusion ru
     roles: {temporal|hydraulic|reports|impact: {score, confidence, freshness, status, tags}},
     degraded, frozen_at: ts|null,   // last good data time when inputs are stale/offline
     rank_frozen, frozen_from: {snapshot_id, rank, data_as_of, priority}|null,
-    case_id: null,                  // Phase 6
+    case_id, case_status, case_owner, case_assigned_to, case_wo_closed,   // open case on this DMA (Phase 6), else null
     suggested_crew: crew_id|null,   // suggestion only; a human confirms
-    crew_suggestion: {crew_id, crew_name?, crew_type?, slot?: "1/2", status: "suggested"|"no_crew_available"|"not_needed",
+    crew_suggestion: {crew_id, crew_name?, crew_type?, slot?: "1/2", case_id?,
+                      status: "suggested"|"assigned"|"no_crew_available"|"not_needed",
                       needs_human_confirmation, reason},
     human_decides: [string], auto_dispatch: false,
     model_version, policy_version, ranker_mode, ranker_version, computed_at, data_as_of
@@ -126,22 +127,37 @@ Returns the snapshot summary plus `ranker_mode`, `ranker_error`.
 ### Status
 **GET `/api/status`** — see `mocks/status.json`: feeds (status per DMA and sensor), `ranker_mode`, role health, versions, last refresh.
 
-### Cases
+### Cases (real since Phase 6)
 | Method | Path | Body / Response |
 |---|---|---|
-| GET | `/api/cases?status=&dma_id=` | `{"items":[case]}` |
-| POST | `/api/cases` | `{dma_id, owner, note}` → case |
+| GET | `/api/cases?status=NEW,ASSIGNED&dma_id=` | `{"items":[case]}` (newest first) |
+| POST | `/api/cases` | `{dma_id, owner, actor?, actor_role?, note?, linked_wo?}` → 201 case (+ `queue` summary). 409 `case_exists` if the DMA already has an open case; 404 unknown DMA; 400 `bad_work_order` |
 | GET | `/api/cases/{id}` | case + `audit` |
-| POST | `/api/cases/{id}/transition` | `{action, actor, note, assignee?, reason?}` → updated case. 409 on invalid transition. `close_false_positive` requires `reason`. |
+| POST | `/api/cases/{id}/transition` | `{action, actor, actor_role?, note?, assignee?, reason?, resolution_code?}` → updated case (+ `queue`). 409 `invalid_transition`; 400 `reason_required` (`close_false_positive`), `assignee_required`; 422 missing actor / unknown action |
 | GET | `/api/cases/{id}/audit` | `{"items":[audit]}` |
-| GET | `/api/cases/{id}/audit.csv` | CSV export |
+| GET | `/api/cases/{id}/audit.csv` | CSV export of one case |
+| GET | `/api/cases/audit.csv` | CSV export of all cases |
 
 **case:**
 ```
-{case_id, dma_id, status, owner, assigned_to, assigned_role, next_step,
- linked_wo, priority_at_open, confidence_at_open, created_at, updated_at, audit?: [audit]}
+{case_id, dma_id, status, owner, assigned_to, assigned_role, next_step, pattern_at_open,
+ linked_wo, linked_wo_status, wo_closed, priority_at_open, confidence_at_open, snapshot_at_open, data_as_of_at_open,
+ resolution_code, close_reason, created_at, updated_at, allowed_actions: [action], human_decides: true, audit?: [audit]}
 ```
-**audit:** `{at, actor, action, from_status, to_status, note}`
+**audit:** `{id, case_id, at, data_as_of, actor, actor_role, action, from_status, to_status, note, details}`
+(`at` = wall-clock time of the action, `data_as_of` = data clock at that moment; `action` also includes
+`create` and the system-written `wo_update`, which never changes the status.)
+
+* `linked_wo` is picked automatically at creation (open WO in the DMA whose type fits `next_step`, then by
+  priority hint) unless given.
+* `assign` without `assignee` confirms the queue's `suggested_crew` (`details.confirmed_suggestion: true`);
+  naming a busy / off-shift crew is allowed (human override) and recorded as `details.warning`.
+* `reopen` clears `assigned_to`/`close_reason`/`resolution_code` (old values kept in `details.previous`).
+* A linked work-order change (Scenario E) adds a `wo_update` entry by `system:work_order_sync`; the case is
+  **not** resolved automatically: `wo_closed: true` and the queue item says it is ready for a person to resolve.
+* Queue items carry `case_id`, `case_status`, `case_owner`, `case_assigned_to`, `case_wo_closed`; a crew assigned
+  in an active case shows as `crew_suggestion.status: "assigned"` and counts against that crew's capacity.
+* `POST /api/reset` also opens the demo case (`demo_case` in the response; config `NH_SEED_DEMO_CASE=false` turns it off).
 
 **Allowed transitions:**
 ```
@@ -149,12 +165,12 @@ NEW          --assign-->              ASSIGNED
 ASSIGNED     --acknowledge-->         ACKNOWLEDGED
 ACKNOWLEDGED --start-->               IN_PROGRESS
 IN_PROGRESS  --resolve-->             RESOLVED
-any open     --escalate-->            ESCALATED
+any open     --escalate-->            ESCALATED        (not from ESCALATED)
 ESCALATED    --assign-->              ASSIGNED
 any open     --close_false_positive-> CLOSED_FALSE_POSITIVE   (reason required)
 RESOLVED / CLOSED_FALSE_POSITIVE --reopen--> NEW
 ```
-"Open" = NEW, ASSIGNED, ACKNOWLEDGED, IN_PROGRESS, ESCALATED.
+"Open" = NEW, ASSIGNED, ACKNOWLEDGED, IN_PROGRESS, ESCALATED. At most one open case per DMA.
 
 ### Crews
 **GET `/api/crews`** (real since Phase 5): crews at the data clock plus the queue's suggestions.

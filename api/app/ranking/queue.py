@@ -24,6 +24,7 @@ from psycopg.types.json import Jsonb
 from app import db
 from app.analysis import engine
 from app.analysis import snapshot as snap
+from app.cases import workflow as cases_wf
 from app.config import settings
 from app.ranking import client, crews as crew_mod
 from app.roles.impact import crew_availability
@@ -58,11 +59,13 @@ def build_queue(conn: Connection, fusion: dict[str, dict], crews: list[dict], dm
         log.warning(json.dumps({"event": "ranker_fallback", "error": error}))
     client.RANKER_MODE.set(1 if mode == "model" else 0)
     by = {x["dma_id"]: x for x in ranked["items"]}
+    open_cases = cases_wf.open_cases_by_dma(conn)
     computed_at = _iso(datetime.now(UTC))
 
     items = []
     for d, f in fusion.items():
         live = by[d]["priority"]
+        oc = open_cases.get(d)
         it = {
             "rank": None, "dma_id": d, "dma_name": f.get("dma_name") or dmas.get(d, {}).get("name"),
             "priority": live, "priority_live": live, "contributions": by[d].get("contributions", {}),
@@ -71,13 +74,19 @@ def build_queue(conn: Connection, fusion: dict[str, dict], crews: list[dict], dm
             "factors": f["factors"], "roles": f["roles"], "caveats": list(f["caveats"]),
             "conflicts": f["conflicts"], "alternatives": f["alternatives"], "rules_fired": f["rules_fired"],
             "confidence_parts": f["confidence_parts"], "degraded": f["degraded"], "frozen_at": f["frozen_at"],
-            "rank_frozen": False, "frozen_from": None, "case_id": None,
+            "rank_frozen": False, "frozen_from": None,
+            "case_id": oc and oc["case_id"],
+            "case_status": oc and oc["status"], "case_owner": oc and oc["owner"],
+            "case_assigned_to": oc and oc["assigned_to"], "case_wo_closed": bool(oc and oc["wo_closed"]),
             "suggested_crew": None, "crew_suggestion": None,
             "human_decides": f["human_decides"], "auto_dispatch": False,
             "model_version": settings.model_version, "policy_version": f["policy_version"],
             "ranker_mode": mode, "ranker_version": ranked["model_version"],
             "computed_at": computed_at, "data_as_of": as_of,
         }
+        if oc and oc["wo_closed"]:
+            it["caveats"].append(f"Linked work order {oc['linked_wo']} is closed: {oc['case_id']} is ready for a "
+                                 "person to resolve.")
         if f["review_required"]:
             it["review_reasons"].append("fusion: " + (", ".join(f["rules_fired"]) or "low confidence"))
         if f["degraded"]:
@@ -100,7 +109,7 @@ def build_queue(conn: Connection, fusion: dict[str, dict], crews: list[dict], dm
     items.sort(key=lambda x: (-x["priority"], -x["confidence"], x["dma_id"]))
     for i, it in enumerate(items, 1):
         it["rank"] = i
-    crew_load = crew_mod.suggest(items, crews, {d: m.get("zone_code") for d, m in dmas.items()}, as_of)
+    crew_load = crew_mod.suggest(items, crews, {d: m.get("zone_code") for d, m in dmas.items()}, as_of, open_cases)
 
     degraded = [it["dma_id"] for it in items if it["degraded"]]
     banners = []
@@ -122,6 +131,7 @@ def build_queue(conn: Connection, fusion: dict[str, dict], crews: list[dict], dm
         "ranker_mode": mode, "ranker_version": ranked["model_version"], "ranker_error": error,
         "ranker_weights": ranked.get("weights"), "role_status": role_status,
         "degraded_dmas": degraded, "banners": banners, "auto_dispatch": False,
+        "open_cases": len(open_cases),
         "items": items,
         "crews": [{**{k: c[k] for k in ("crew_id", "crew_name", "crew_type", "shift", "status", "on_shift",
                                          "available", "base_zone_code", "max_jobs_per_shift")},
@@ -199,6 +209,7 @@ def rerank(conn: Connection | None = None) -> tuple[engine.RoleRun, dict]:
     own = conn is None
     conn = conn or db.connect()
     try:
+        cases_wf.sync_work_orders(conn)
         s = snap.load(conn)
         run = engine.run_roles(s)
         engine.persist(conn, run)
@@ -215,6 +226,7 @@ def rerank_from_db(conn: Connection) -> dict:
     r = conn.execute("SELECT run_id, as_of, role_status FROM role_runs ORDER BY run_id DESC LIMIT 1").fetchone()
     if not r:
         raise LookupError("no analysis run yet")
+    cases_wf.sync_work_orders(conn)
     fusion = {x["dma_id"]: x["result"] for x in
               conn.execute("SELECT dma_id, result FROM fusion_results WHERE run_id=%s", (r["run_id"],)).fetchall()}
     crews = crew_availability(conn.execute("SELECT * FROM crews ORDER BY crew_id").fetchall(), r["as_of"])
@@ -235,11 +247,38 @@ def rerank_safe() -> dict:
         return {"rerank_triggered": False, "rerank_error": f"{type(exc).__name__}"}
 
 
+def refresh_safe() -> dict | None:
+    """After a case change: rank the stored fusion run again so case_id / crew load show at once."""
+    try:
+        with db.connect() as conn:
+            return summary(rerank_from_db(conn))
+    except Exception:  # noqa: BLE001 - the case change itself already succeeded
+        log.exception(json.dumps({"event": "queue_refresh_failed"}))
+        return None
+
+
+def seed_demo_case_safe() -> dict | None:
+    """After reset: open the demo case on rank #1 (config `seed_demo_case`) and refresh the queue."""
+    if not settings.seed_demo_case:
+        return None
+    try:
+        with db.connect() as conn:
+            c = cases_wf.seed_demo_case(conn)
+            if c:
+                rerank_from_db(conn)
+        return c and {"case_id": c["case_id"], "dma_id": c["dma_id"], "status": c["status"],
+                      "owner": c["owner"], "assigned_to": c["assigned_to"], "assigned_role": c["assigned_role"],
+                      "linked_wo": c["linked_wo"]}
+    except Exception:  # noqa: BLE001
+        log.exception(json.dumps({"event": "demo_case_failed"}))
+        return None
+
+
 def summary(q: dict) -> dict:
     return {"snapshot_id": q["snapshot_id"], "data_as_of": q["data_as_of"], "ranker_mode": q["ranker_mode"],
             "degraded_dmas": q["degraded_dmas"],
             "top": [{"rank": i["rank"], "dma_id": i["dma_id"], "priority": i["priority"], "pattern": i["pattern"],
-                     "suggested_crew": i["suggested_crew"]} for i in q["items"][:3]]}
+                     "suggested_crew": i["suggested_crew"], "case_id": i["case_id"]} for i in q["items"][:3]]}
 
 
 _check_lock = threading.Lock()

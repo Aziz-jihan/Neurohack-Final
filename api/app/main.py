@@ -1,6 +1,6 @@
 """FastAPI entry point.
 
-Health/readiness, Prometheus /metrics, real ingest endpoints (Phase 1), plus the ranked queue (Phase 5), plus mock endpoints that follow docs/API_CONTRACT.md,
+Health/readiness, Prometheus /metrics, real ingest endpoints (Phase 1), plus the ranked queue (Phase 5), cases (Phase 6), plus mock endpoints that follow docs/API_CONTRACT.md,
 so the UI can be built against the frozen contract before the real pipeline exists.
 Mock responses carry "mock": true and are replaced phase by phase.
 """
@@ -21,6 +21,7 @@ from app.health import check_db, check_redis
 from app.routers import analysis as analysis_router
 from app.routers import ingest as ingest_router
 from app.routers import queue as queue_router
+from app.routers import cases as cases_router
 from app.ranking import client as ranker_client
 
 logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}')
@@ -42,6 +43,7 @@ app = FastAPI(title="NeuraHack NRW Command Platform API", version=settings.api_v
 app.include_router(ingest_router.router)
 app.include_router(analysis_router.router)
 app.include_router(queue_router.router)
+app.include_router(cases_router.router)
 app.mount("/metrics", make_asgi_app())
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -93,7 +95,3 @@ def dma_detail(dma_id: str):
         raise HTTPException(status_code=404, detail={"error": "not_found", "message": f"No mock for {dma_id}"})
     return data
 
-
-@app.get("/api/cases")
-def cases():
-    return _mock("cases")

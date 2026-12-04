@@ -50,8 +50,9 @@ def replay(scenario: str):
 def reset():
     """Demo only: clear everything and reload the baseline plus generated history."""
     results = pipeline.reset(with_history=False)
-    out = {"reset": True, **_summary(results), "history": generate_history()}
-    return {**out, **rq.rerank_safe()}
+    out = {"reset": True, **_summary(results), "history": generate_history(), **rq.rerank_safe()}
+    out["demo_case"] = rq.seed_demo_case_safe()
+    return out
 
 
 @router.get("/history/summary")
