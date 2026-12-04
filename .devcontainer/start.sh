@@ -10,7 +10,7 @@ docker info >/dev/null 2>&1 || { echo "Docker did not start. Rebuild the codespa
 
 command -v make >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq make; }
 
-make up   # in a codespace this builds with .devcontainer/build-images.sh (see Makefile)
+make up
 
 echo "Waiting for the API..."
 for _ in $(seq 90); do

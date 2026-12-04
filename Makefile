@@ -5,12 +5,7 @@ help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 
 up:              ## Build and start the stack
-ifeq ($(CODESPACES),true)
-	bash .devcontainer/build-images.sh   # Codespaces: build on the codespace's network (docs/CODESPACES.md)
-	docker compose up -d --no-build
-else
 	docker compose up -d --build
-endif
 
 down:            ## Stop the stack
 	docker compose down

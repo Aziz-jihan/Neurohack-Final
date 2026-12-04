@@ -195,6 +195,7 @@ value label overlap after a replay moves the data clock to 2 Dec (`ui/src/compon
 
 ## 9. Known gaps and gotchas
 
+- GitHub Codespaces (`docs/CODESPACES.md`): pip in the python:3.12-slim image (OpenSSL 3.5) failed every download there, because its post-quantum TLS handshake is too large for one packet and that network drops it. The Dockerfiles' pip step uses classic groups (`OPENSSL_CONF=/tmp/pip-tls.cnf`). Don't remove it. `gh codespace ssh` works (sshd feature).
 - Fresh-clone test: use `COMPOSE_PROJECT_NAME=<other>` so it does not share the `neurahack` volume, and stop the main stack first (same ports).
 - Breaker state is per process: CLI commands (`make queue`, `make replay`) can pay one slow first failure (~8 s DNS).
 - Ranker metrics (`ranker_mode`, `ranker_requests_total`) count only the API process; CLI re-ranks

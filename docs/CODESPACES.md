@@ -64,7 +64,7 @@ options**) only if the 2-core one feels slow.
 | Problem | Do |
 |---|---|
 | The start script stopped with an error | In the terminal: `bash .devcontainer/start.sh` |
-| `pip install` times out (`Read timed out` from pypi.org) during the build | Docker's inner network inside a codespace stalls large downloads, and Compose there refuses host-network builds. So in a codespace `make up` builds the images with `.devcontainer/build-images.sh` (plain `docker build --network host`) and starts them with `docker compose up -d --no-build`. Always use `make up` or the start script there, not `docker compose up --build` |
+| `pip install` times out or fails with `SSL: UNEXPECTED_EOF` during the build | Fixed in the Dockerfiles: pip uses the classic TLS key exchange, because the image's OpenSSL 3.5 sends a post-quantum handshake too large for one packet, which the codespace's network drops. If it comes back, check the `OPENSSL_CONF=/tmp/pip-tls.cnf` line is still in `api/Dockerfile` and `ranker/Dockerfile` |
 | "Docker did not start" | Command palette → **Codespaces: Rebuild Container** |
 | UI loads but shows no data | `make reset` |
 | A judge's link shows a GitHub sign-in page | Port 8080 is still private: make it public (above) |
