@@ -314,10 +314,10 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 - [x] Fusion rule table + confidence formula documented
 
 ### Phase 15: Demo preparation
-- [ ] Fresh-machine test (clone → make up → make seed)
-- [ ] Demo script rehearsed: B ×2, C ×2
-- [ ] Backup screenshots + screen recording
-- [ ] Presenter / driver / Q&A roles assigned
+- [x] Fresh-machine test (clone → make up → make seed)
+- [x] Demo script rehearsed: B ×2, C ×2 (automated: `make demo-check`; a spoken rehearsal with a timer is still the team's)
+- [ ] Backup screenshots + screen recording (screenshots done in `docs/screenshots/demo/`; recording still to do)
+- [ ] Presenter / driver / Q&A roles assigned (placeholders in `docs/DEMO.md`)
 
 ---
 
@@ -383,39 +383,39 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 ## 10. Final pre-demo checklist (rubric)
 
 **Intelligence & fusion (25)**
-- [ ] 4 roles visible in code, architecture and UI
-- [ ] All roles affect rank (factor breakdown)
-- [ ] Fusion handles conflict (B) and staleness (C)
-- [ ] confidence + review_required on every item
+- [x] 4 roles visible in code, architecture and UI
+- [x] All roles affect rank (factor breakdown)
+- [x] Fusion handles conflict (B) and staleness (C)
+- [x] confidence + review_required on every item
 
 **Operator app (20)**
-- [ ] Ranked queue with visible factors
-- [ ] Evidence + explanation per item
-- [ ] Case with owner, status, ≥1 transition, audit
+- [x] Ranked queue with visible factors
+- [x] Evidence + explanation per item
+- [x] Case with owner, status, ≥1 transition, audit
 
 **Ingest & scenarios (15)**
-- [ ] ≥2 source types
-- [ ] Schema validation; invalid_ingest rejected + logged
-- [ ] B and C replay correctly; extended history labelled
+- [x] ≥2 source types
+- [x] Schema validation; invalid_ingest rejected + logged
+- [x] B and C replay correctly; extended history labelled
 
 **Resilience & safe behaviour (15)**
-- [ ] Per-DMA degraded mode
-- [ ] Fallback ranker demo
-- [ ] No auto-dispatch; human review
-- [ ] Safe wording; no theft claims
+- [x] Per-DMA degraded mode
+- [x] Fallback ranker demo
+- [x] No auto-dispatch; human review
+- [x] Safe wording; no theft claims
 
 **Deploy / observe / load (15)**
-- [ ] One-command launch on a clean machine
-- [ ] Health, logs, metrics, Grafana
-- [ ] Load-test latency and errors
+- [x] One-command launch on a clean machine
+- [x] Health, logs, metrics, Grafana
+- [x] Load-test latency and errors
 
 **Documentation (10)**
-- [ ] README, architecture, data note, responsible design, validation, load test, resilience
+- [x] README, architecture, data note, responsible design, validation, load test, resilience
 
 **Recommended extras**
-- [ ] Automated ingest tests
-- [ ] Model/policy version in API
-- [ ] Case audit export
+- [x] Automated ingest tests
+- [x] Model/policy version in API
+- [x] Case audit export
 
 ---
 
@@ -472,3 +472,4 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 | 2026-12-04 | 12 | Load test with Locust (`make loadtest`): 80 % queue, 20 % detail/explain/cases, 1 s pacing (one user ≈ ten UI screens). 10/25/50 users × 2 min: 0 errors in 10,120 requests, p95 9 ms, p99 ≤ 21 ms, throughput = users. Stress 200 users: 199 req/s, 0 errors, p95 15 ms, p99 290 ms, API at ~70 % of one core (single uvicorn worker is the limit; DB/Redis near idle). No fixes needed. `docs/LOADTEST.md`, Grafana screenshot 19. | Phase 13 (scenario replay verification) |
 | 2026-12-04 | 13 | Scenario verification end to end through the API (`tests/test_scenarios.py`, 9 tests): baseline, A–E, B+C in either order, replay twice, reset restores the exact baseline. Checked every scenario in the UI in EN and বাংলা. Fixed: D's second cause (demand) was dropped from the UI headline and missing from `/explain` (new `demand_surge` sentence); A and E headlines stayed English in Bangla; nginx let browsers keep an old UI (now `no-cache` for index.html, immutable hashed assets). `docs/SCENARIOS.md`. 158 API + 4 ranker tests pass. | Phase 14 (documentation) |
 | 2026-12-04 | 14 | Documentation. Architecture diagram (`docs/diagrams/architecture.svg` + PNG), `docs/ARCHITECTURE.md` (containers, data flow, roles, cases, repo layout), `docs/RESPONSIBLE_DESIGN.md` (must-not rules each tied to its enforcing code and test, audit, personal data, ground truth, access, limitations), README rewritten (run, URLs incl. Grafana/Prometheus, scenarios, five-minute demo, tests, doc index). Checked every relative link, URL and command; PLAN §3 layout corrected. 158 API + 4 ranker tests pass. | Phase 15 (demo preparation) |
+| 2026-12-04 | 15 | Demo preparation. Fresh clone in a separate Compose project with a new database and a no-cache build: build 66 s, start 11 s, seed 2 s, 159 API + 4 ranker tests pass. Found and fixed: the first `make seed` on a new machine opened no demo case (only `reset` did); now it does, and re-seeding adds none (new test). New `make demo-check` (`app/demo_check.py`): walks the demo path against the live stack, B and C twice each, case flow, ends on the baseline: 42/42 in 5 s. `docs/DEMO.md` runbook (setup, timed script, fallbacks, likely questions); demo-path screenshots retaken in `docs/screenshots/demo/`. README demo steps corrected (Start work is the crew lead's). Pushed to GitHub through Phase 14. Left for the team: spoken rehearsal, roles, backup video. | Optional §8 items, or stop here |

@@ -186,6 +186,15 @@ def test_demo_case_seed(conn):
     assert wf.seed_demo_case(conn) is None                          # idempotent: already has an open case
 
 
+def test_first_seed_opens_demo_case_only_on_an_empty_database(conn):
+    # `make seed` on a new machine: the demo case appears without needing a reset (Phase 15 fresh-clone finding)
+    c = rq.seed_demo_case_safe(only_if_no_cases=True)
+    assert c and c["case_id"] == "CASE-0001" and c["status"] == "ACKNOWLEDGED"
+    _act("CASE-0001", "close_false_positive", reason="checked on site, nothing found")
+    assert rq.seed_demo_case_safe(only_if_no_cases=True) is None   # re-seed: a case exists, nothing added
+    assert rq.seed_demo_case_safe()["case_id"] == "CASE-0002"       # reset path still opens one
+
+
 def test_scenario_e_wo_closure_is_audited_not_auto_resolved(conn):
     wf.seed_demo_case(conn)
     before = rq.rerank(conn)[1]

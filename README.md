@@ -17,7 +17,7 @@ every step**: the system suggests where to look and which crew could go, never d
 
 ```bash
 make up        # build and start the 7 containers
-make seed      # load the baseline (first run; safe to re-run)
+make seed      # load the baseline and open the demo case (first run; safe to re-run)
 make health    # liveness and readiness
 ```
 
@@ -48,6 +48,9 @@ The analyst view in the UI has the same replay and reset buttons. What each scen
 
 ## A five-minute demo
 
+Before presenting, `make demo-check` walks this path against the running stack (about 5 s). The full
+runbook, with timings, fallbacks and likely questions, is [docs/DEMO.md](docs/DEMO.md).
+
 1. Open http://localhost:8080 as **coordinator**. Mohammadpur Beribadh (GUL-014) and Mirpur-10 (MDP-007) are at
    the top: suspected physical loss, night flow drifting up since 29 Nov. Open one to see the evidence, the
    plain explanation and the suggested crew.
@@ -56,8 +59,8 @@ The analyst view in the UI has the same replay and reset buttons. What each scen
    "verify on site first" and stays below the real leaks.
 4. Replay **C**: two pressure feeds go silent. "Feeds delayed in 2 areas"; those areas keep their rank and
    their confidence is capped.
-5. On the coordinator view, open CASE-0001 (GUL-014, crew assigned and acknowledged), start it, and read its
-   audit trail: every step with who, when and why.
+5. Reset (analyst view). As **crew lead**, press **Start work** on Mohammadpur Beribadh. Back as coordinator,
+   open it: the case timeline shows every step of CASE-0001 with who and when.
 6. `make db-down`: the red read-only banner appears and the queue, map and cases are still there.
    `make db-up` clears it by itself. Grafana (http://localhost:3000) shows the outage.
 7. `make reset`.
@@ -65,7 +68,7 @@ The analyst view in the UI has the same replay and reset buttons. What each scen
 ## Tests
 
 ```bash
-make test        # API (158) and ranker (4) tests inside their containers
+make test        # API (159) and ranker (4) tests inside their containers
 make validate    # role validation against the labelled set: generated/validation/report.json
 make loadtest    # Locust at 10/25/50 users (docs/LOADTEST.md)
 ```
@@ -86,6 +89,7 @@ make loadtest    # Locust at 10/25/50 users (docs/LOADTEST.md)
 | [RESILIENCE](docs/RESILIENCE.md) | Failures, read-only mode, demo script |
 | [OBSERVABILITY](docs/OBSERVABILITY.md) | Metrics, dashboard, alerts, logs |
 | [LOADTEST](docs/LOADTEST.md) | Load test method and results |
+| [DEMO](docs/DEMO.md) | Demo runbook: setup, script, fallbacks, likely questions |
 | [Scenes deck](docs/WASA-control-scenes.pptx) | The UI scene by scene |
 | [PLAN](PLAN.md), [HANDOFF](HANDOFF.md) | Build plan and progress; state for whoever picks this up next |
 

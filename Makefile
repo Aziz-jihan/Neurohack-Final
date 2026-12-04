@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation export-mocks analyze queue rerank cases ranker-down ranker-up db-down db-up redis-down redis-up deps validate loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation export-mocks analyze queue rerank cases ranker-down ranker-up db-down db-up redis-down redis-up deps validate demo-check loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -99,6 +99,9 @@ export-mocks:    ## Regenerate docs/mocks/*.json from real API output (throwaway
 	docker compose exec api chown -R $(HOST_UID) /data/generated
 	rm -f docs/mocks/*.json
 	cp generated/mocks/*.json docs/mocks/
+
+demo-check:      ## Pre-demo check: walk the demo path (B and C twice each) against the running stack, end on the baseline
+	docker compose exec api python -m app.demo_check
 
 loadtest:        ## Locust at 10/25/50 users, 2 min each (make loadtest DURATION=30s USERS="10")
 	loadtest/run.sh $(or $(DURATION),2m) $(or $(USERS),10 25 50)

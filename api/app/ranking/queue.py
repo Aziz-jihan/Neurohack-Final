@@ -266,12 +266,16 @@ def refresh_safe() -> dict | None:
         return None
 
 
-def seed_demo_case_safe() -> dict | None:
-    """After reset: open the demo case on rank #1 (config `seed_demo_case`) and refresh the queue."""
+def seed_demo_case_safe(only_if_no_cases: bool = False) -> dict | None:
+    """After reset: open the demo case on rank #1 (config `seed_demo_case`) and refresh the queue.
+    `only_if_no_cases` (first `seed` on a new machine): do it only while the database has no case at all,
+    so re-seeding never adds a second demo case or touches real work."""
     if not settings.seed_demo_case:
         return None
     try:
         with db.connect() as conn:
+            if only_if_no_cases and conn.execute("SELECT 1 FROM cases LIMIT 1").fetchone():
+                return None
             c = cases_wf.seed_demo_case(conn)
             if c:
                 rerank_from_db(conn)

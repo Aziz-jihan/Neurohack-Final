@@ -1,7 +1,7 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–14 are done and committed. **Next is Phase 15 (demo preparation): ask the user first.**
+> progress log) and the docs it links. Phases 0–15 are done, committed and pushed. All planned phases are complete; **only the optional `PLAN.md` §8 items remain: ask the user first.**
 > Last updated: 2026-12-04, end of Phase 8.
 
 ---
@@ -166,14 +166,17 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 15 (demo preparation) — **ask the user before starting**
+## 7. Next: nothing planned; optional extras only — **ask the user before starting**
 
-Phase 14 is done: README rewritten (run, URLs, five-minute demo, tests, doc index), `docs/ARCHITECTURE.md`
-with `docs/diagrams/architecture.{svg,png}` (re-render: `rsvg-convert -w 1600`), `docs/RESPONSIBLE_DESIGN.md`.
-Every relative link, URL and command in the docs was checked.
+Phase 15 is done: `docs/DEMO.md` (runbook: setup, timed script, fallbacks, likely questions), `make demo-check`
+(`api/app/demo_check.py`, 42 checks against the live stack, ends on the baseline), demo-path screenshots in
+`docs/screenshots/demo/`, fresh-clone test passed. The first `make seed` on an empty database now opens the demo
+case (`seed_demo_case_safe(only_if_no_cases=True)`).
 
-For Phase 15 see `PLAN.md` §5 and §9: fresh-clone test (clone → `make up` → `make seed`), rehearse the demo
-(B ×2, C ×2), backup screenshots and a screen recording, presenter/driver/Q&A roles.
+Left for the team, not code: a spoken rehearsal with a timer, presenter/driver/Q&A names in `docs/DEMO.md`,
+a backup screen recording. Optional extras are in `PLAN.md` §8 (GitHub Actions running pytest is the cheapest).
+Known UI nit for the user's polish: in the evidence chart the "1 Dec"/"2 Dec" axis labels and the last point's
+value label overlap after a replay moves the data clock to 2 Dec (`ui/src/components/NightFlowChart.jsx`).
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -188,10 +191,11 @@ For Phase 15 see `PLAN.md` §5 and §9: fresh-clone test (clone → `make up` �
 | 12 | Load test (done) | `docs/LOADTEST.md`, `make loadtest` |
 | 13 | Scenario verification (done) | `docs/SCENARIOS.md`, `tests/test_scenarios.py` |
 | 14 | Docs (done) | README, `docs/ARCHITECTURE.md` (+ diagram), `docs/RESPONSIBLE_DESIGN.md` |
-| 15 | Demo prep | fresh-clone test, rehearsal script in `PLAN.md` §9 |
+| 15 | Demo prep (done) | `docs/DEMO.md`, `make demo-check`, `docs/screenshots/demo/` |
 
 ## 9. Known gaps and gotchas
 
+- Fresh-clone test: use `COMPOSE_PROJECT_NAME=<other>` so it does not share the `neurahack` volume, and stop the main stack first (same ports).
 - Breaker state is per process: CLI commands (`make queue`, `make replay`) can pay one slow first failure (~8 s DNS).
 - Ranker metrics (`ranker_mode`, `ranker_requests_total`) count only the API process; CLI re-ranks
   (`make replay` etc.) run in a separate process.

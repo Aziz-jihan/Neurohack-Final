@@ -130,14 +130,16 @@ def main(argv=None) -> int:
         _print(fn(with_history=False))
         if not a.no_history:
             _print_history(generator.generate_history())
-        if a.cmd == "reset":
-            r = rq.rerank_safe()
-            c = rq.seed_demo_case_safe() if r["rerank_triggered"] else None
-            if c:
-                print(f"demo case {c['case_id']} on {c['dma_id']}: {c['status']}, owner {c['owner']}, "
-                      f"assigned {c['assigned_to']} ({c['assigned_role']}), linked {c['linked_wo']}")
-            return _print_queue(rq.get_queue()) if r["rerank_triggered"] else 0
-        return _rerank_and_print()
+        r = rq.rerank_safe()
+        if not r["rerank_triggered"]:
+            print(f"queue not re-ranked: {r['rerank_error']}")
+            return 0
+        # reset always opens the demo case; seed only on a database with no cases yet (first run on a new machine)
+        c = rq.seed_demo_case_safe(only_if_no_cases=a.cmd == "seed")
+        if c:
+            print(f"demo case {c['case_id']} on {c['dma_id']}: {c['status']}, owner {c['owner']}, "
+                  f"assigned {c['assigned_to']} ({c['assigned_role']}), linked {c['linked_wo']}")
+        return _print_queue(rq.get_queue())
     if a.cmd == "history":
         return _print_history(generator.generate_history())
     if a.cmd == "export-validation":
