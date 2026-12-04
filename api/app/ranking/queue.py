@@ -26,6 +26,7 @@ from app.analysis import engine
 from app.analysis import snapshot as snap
 from app.cases import workflow as cases_wf
 from app.config import settings
+from app.resilience import REDIS
 from app.ranking import client, crews as crew_mod
 from app.roles.impact import crew_availability
 
@@ -168,32 +169,40 @@ def _key() -> str:
     return f"{settings.queue_cache_key}:{settings.db_schema}"
 
 
+_REDIS_CLIENT: redis.Redis | None = None
+
+
 def _redis() -> redis.Redis:
-    return redis.Redis.from_url(settings.redis_url, socket_timeout=1, socket_connect_timeout=1)
+    global _REDIS_CLIENT
+    if _REDIS_CLIENT is None:
+        _REDIS_CLIENT = redis.Redis.from_url(settings.redis_url, socket_timeout=1, socket_connect_timeout=1)
+    return _REDIS_CLIENT
+
+
+def redis_call(fn, default=None):
+    """Run fn(client) through the Redis breaker. The cache is optional: any failure returns `default`."""
+    if not REDIS.allow():
+        return default
+    try:
+        out = fn(_redis())
+    except Exception as exc:  # noqa: BLE001
+        REDIS.fail(exc)
+        return default
+    REDIS.ok()
+    return out
 
 
 def cache_set(payload: dict) -> bool:
-    try:
-        _redis().set(_key(), json.dumps(payload, default=str))
-        return True
-    except Exception as exc:  # noqa: BLE001 - the cache is optional
-        log.warning(json.dumps({"event": "queue_cache_failed", "error": type(exc).__name__}))
-        return False
+    return bool(redis_call(lambda r: r.set(_key(), json.dumps(payload, default=str)), default=False))
 
 
 def cache_get() -> dict | None:
-    try:
-        raw = _redis().get(_key())
-        return json.loads(raw) if raw else None
-    except Exception:  # noqa: BLE001
-        return None
+    raw = redis_call(lambda r: r.get(_key()))
+    return json.loads(raw) if raw else None
 
 
 def cache_clear() -> None:
-    try:
-        _redis().delete(_key())
-    except Exception:  # noqa: BLE001
-        pass
+    redis_call(lambda r: r.delete(_key()))
 
 
 # ---------- entry points ----------
@@ -324,4 +333,5 @@ def get_queue() -> dict:
                 has_run = conn.execute("SELECT 1 FROM role_runs LIMIT 1").fetchone()
                 payload = rerank_from_db(conn) if has_run else rerank(conn)[1]
                 payload["served_from"] = "computed"
-    return _maybe_recheck_ranker(payload)
+    from app.resilience import DB
+    return {**_maybe_recheck_ranker(payload), "read_only": DB.is_open}

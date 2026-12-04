@@ -52,6 +52,13 @@ def reset():
     results = pipeline.reset(with_history=False)
     out = {"reset": True, **_summary(results), "history": generate_history(), **rq.rerank_safe()}
     out["demo_case"] = rq.seed_demo_case_safe()
+    from app import lastgood
+    lastgood.clear()  # last good copies belong to the data that was just cleared
+    try:
+        from app.views import dma as dma_view
+        dma_view.map_layer()  # and start a fresh one for the map
+    except Exception:  # noqa: BLE001
+        pass
     return out
 
 

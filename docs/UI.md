@@ -45,6 +45,10 @@ ui/src/
 | Hatched | Feed delayed, rank frozen | status line, frozen stamp, key |
 | Hollow dot | Nothing unusual | map, key |
 
+Banners, top to bottom: **Database unreachable: read-only** (red edge, `queue.read_only`, Phase 10: last saved
+picture, case changes paused, "Read-only" in the header), **Feeds delayed** (hatched), **Ranking service not
+answering** (dashed ochre). Strings `b_read_only*`, `readOnly`, `b_retry_auto` in `lib/i18n.jsx`.
+
 ## Views
 
 - **Coordinator:** the ranked queue. The lead card shows why the item ranks first, its confidence, next step,

@@ -1,7 +1,7 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–9 are done and committed. **Next is Phase 10 (resilience demos): ask the user first.**
+> progress log) and the docs it links. Phases 0–10 are done and committed. **Next is Phase 11 (observability): ask the user first.**
 > Last updated: 2026-12-04, end of Phase 8.
 
 ---
@@ -69,7 +69,7 @@ make cases                 # list cases with their audit trail
 make export-mocks          # regenerate docs/mocks/*.json from real API output (demo data untouched)
 make rerank                # rank the newest fusion run again
 make ranker-down / ranker-up   # fallback-ranker demo (stop / start the ranker container + re-rank)
-make test                  # pytest in api (140 tests, ~57 s) and ranker (4 tests) containers
+make test                  # pytest in api (147 tests, ~68 s) and ranker (4 tests) containers
 make validate              # offline validation -> generated/validation/report.json
 make ingest-invalid        # demo: invalid_ingest.csv -> 6/6 rows rejected with reasons
 make rejections            # rejection log
@@ -166,15 +166,15 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 10 (resilience demos) — **ask the user before starting**
+## 7. Next: Phase 11 (observability) — **ask the user before starting**
 
-Phase 9 is done: `/api/dma/{id}/explain?lang=en|bn` builds sentences from evidence fields only
-(`api/app/explain/templates.py`, contract in `docs/API_CONTRACT.md`), shown as "In plain words" in the evidence view.
-The UI still has its own `plainHeadline` regex (headline line) and `roleSentence` (signals table); they could move to
-the API later. Audit notes and report categories are still English from the API.
+Phase 10 is done: see `docs/RESILIENCE.md`. Breakers for Postgres, Redis and the ranker live in
+`api/app/resilience.py` (background monitor every 5 s, fail fast, retry 1–10 s); last good copies for read-only
+mode in `api/app/lastgood.py`. Demo targets: `make db-down/db-up/redis-down/redis-up/deps`, `ranker-down/up`.
 
-For Phase 10 see `PLAN.md` §5: ranker down / invalid ingest / stale sensor already work; DB and Redis down
-(read-only snapshot, retry with backoff) and `docs/RESILIENCE.md` are the main gaps.
+For Phase 11 see `PLAN.md` §5: Prometheus + Grafana containers and a provisioned dashboard. Metrics already
+emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total`,
+`ranker_requests_total`, `ranker_mode`. Breaker state is not yet a metric (`dependency_up{name}` would be easy).
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -184,7 +184,7 @@ For Phase 10 see `PLAN.md` §5: ranker down / invalid ingest / stale sensor alre
 | 7 | Real API | replace the 4 mock endpoints with real data in the `docs/API_CONTRACT.md` shapes (queue item fields are listed there); keep `mock` key absent |
 | 8 | Operator UI (done) | `docs/UI.md`; React 19 + Vite + Tailwind v4 + Leaflet; left: map critical sites/clusters, disagreement section, ingest panel |
 | 9 | Explanations EN + বাংলা (done) | `api/app/explain/templates.py`; sentences carry their source fields |
-| 10 | Resilience demos | ranker down, invalid ingest, stale sensor, role down (done), DB/Redis down → read-only snapshot; `docs/RESILIENCE.md` |
+| 10 | Resilience demos (done) | `docs/RESILIENCE.md`; breakers + read-only mode |
 | 11 | Observability | Prometheus + Grafana containers, provisioned dashboard; metrics already emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total` |
 | 12 | Load test | Locust on `/api/queue` etc., 10/25/50 users, p50/p95/p99 + errors → `docs/LOADTEST.md` |
 | 13 | Scenario verification | make each of A–E replay cleanly from `make reset`; automated B and C assertions (mostly exist in `test_fusion.py`) |
@@ -193,6 +193,7 @@ For Phase 10 see `PLAN.md` §5: ranker down / invalid ingest / stale sensor alre
 
 ## 9. Known gaps and gotchas
 
+- Breaker state is per process: CLI commands (`make queue`, `make replay`) can pay one slow first failure (~8 s DNS).
 - Ranker metrics (`ranker_mode`, `ranker_requests_total`) count only the API process; CLI re-ranks
   (`make replay` etc.) run in a separate process.
 - In Scenario C the frozen priorities equal the live ones (priority factors don't use the stale

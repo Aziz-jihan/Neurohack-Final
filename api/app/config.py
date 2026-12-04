@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NH_", env_file=".env", extra="ignore")
 
     # --- Versions (exposed in every API response) ---
-    api_version: str = "0.9.0"
+    api_version: str = "0.10.0"
     policy_version: str = "fusion-1.0.0"
     model_version: str = "roles-1.0.0"
 
@@ -21,6 +21,9 @@ class Settings(BaseSettings):
     redis_url: str = "redis://redis:6379/0"
     ranker_url: str = "http://ranker:8001"
     ranker_timeout_ms: int = 500
+    breaker_base_backoff_s: float = 1.0   # Phase 10: first wait after a DB/Redis failure, doubled each time
+    breaker_max_backoff_s: float = 10.0
+    health_probe_interval_s: float = 5.0  # background DB/Redis probe while they are up (0 = off)
     ranker_recheck_seconds: float = 15.0  # GET /api/queue re-checks the ranker at most this often
     queue_cache_key: str = "nh:queue:latest"  # Redis key (schema name appended, so tests never collide)
     db_schema: str = "public"  # tests use an isolated schema

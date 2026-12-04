@@ -32,6 +32,10 @@ def _timeout() -> float:
 
 def rank_remote(items: list[dict]) -> dict:
     """POST /rank. Raises RankerUnavailable on timeout, connection error, bad status or bad body."""
+    from app.resilience import RANKER
+    if not RANKER.allow():
+        RANKER_CALLS.labels("error").inc()
+        raise RankerUnavailable(f"ranker unavailable ({RANKER.last_error}), retrying in the background")
     t0 = time.perf_counter()
     try:
         r = httpx.post(f"{settings.ranker_url}/rank", json={"items": items}, timeout=_timeout())
@@ -41,13 +45,17 @@ def rank_remote(items: list[dict]) -> dict:
         if got != {i["dma_id"] for i in items} or not all(0 <= x["priority"] <= 1 for x in body["items"]):
             raise ValueError("incomplete or out-of-range ranking")
     except httpx.TimeoutException as exc:
+        RANKER.fail(exc)
         RANKER_CALLS.labels("timeout").inc()
         raise RankerUnavailable(f"timeout after {settings.ranker_timeout_ms} ms") from exc
     except Exception as exc:  # noqa: BLE001 - any failure means: use the fallback
+        if isinstance(exc, httpx.TransportError):
+            RANKER.fail(exc)
         RANKER_CALLS.labels("error").inc()
         raise RankerUnavailable(f"{type(exc).__name__}: {exc}"[:160]) from exc
     finally:
         RANKER_SECONDS.observe(time.perf_counter() - t0)
+    RANKER.ok()
     RANKER_CALLS.labels("ok").inc()
     return body
 
@@ -64,10 +72,17 @@ def rank_local(items: list[dict]) -> dict:
 
 
 def health() -> dict:
-    """Used by /ready and by the queue's automatic ranker re-check."""
+    """Used by /ready and by the queue's automatic ranker re-check. While the ranker is known to be down this
+    answers at once from the breaker; a background thread keeps retrying it (app.resilience)."""
+    from app.resilience import RANKER
+    if not RANKER.allow():
+        return {"ok": False, "error": RANKER.last_error, **RANKER.state()}
     try:
         r = httpx.get(f"{settings.ranker_url}/health", timeout=_timeout())
         r.raise_for_status()
-        return {"ok": True, "model_version": r.json().get("model_version")}
+        version = r.json().get("model_version")
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": type(exc).__name__}
+        RANKER.fail(exc)
+        return {"ok": False, "error": type(exc).__name__, **RANKER.state()}
+    RANKER.ok()
+    return {"ok": True, "model_version": version}

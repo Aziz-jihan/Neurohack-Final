@@ -31,6 +31,8 @@ export function StatusLine({ queue, offline }) {
       <span className="num font-semibold">{queue ? stamp(queue.data_as_of) : "–"}</span>
       {offline ? (
         <span className="flex items-center gap-2 font-semibold text-signal"><ReviewDash />{t("offline")}</span>
+      ) : queue?.read_only ? (
+        <span className="flex items-center gap-2 font-semibold text-signal"><ReviewDash />{t("readOnly")}</span>
       ) : queue?.ranker_mode === "fallback" ? (
         <span className="flex items-center gap-2 font-semibold"><ReviewDash />{t("backupRanking")}</span>
       ) : n ? (

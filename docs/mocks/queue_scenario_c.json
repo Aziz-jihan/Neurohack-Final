@@ -1,7 +1,7 @@
 {
   "_sample": "Sample generated from real API output by `make export-mocks` (scenario C on baseline). Timestamps such as computed_at / audit 'at' are wall-clock times of the export run.",
   "data_as_of": "2025-12-01T18:00:00Z",
-  "computed_at": "2026-12-04T07:30:21Z",
+  "computed_at": "2026-12-04T07:50:38Z",
   "run_id": 2,
   "snapshot_id": 3,
   "policy_version": "fusion-1.0.0",
@@ -159,7 +159,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -279,7 +279,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -376,7 +376,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -470,7 +470,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -564,7 +564,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -658,7 +658,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -752,7 +752,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     },
     {
@@ -846,7 +846,7 @@
       "policy_version": "fusion-1.0.0",
       "ranker_mode": "model",
       "ranker_version": "ranker-weighted-1.0.0",
-      "computed_at": "2026-12-04T07:30:21Z",
+      "computed_at": "2026-12-04T07:50:38Z",
       "data_as_of": "2025-12-01T18:00:00Z"
     }
   ],
@@ -915,5 +915,6 @@
       "suggested_jobs": []
     }
   ],
-  "served_from": "cache"
+  "served_from": "cache",
+  "read_only": false
 }

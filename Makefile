@@ -1,5 +1,5 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation export-mocks analyze queue rerank cases ranker-down ranker-up validate loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation export-mocks analyze queue rerank cases ranker-down ranker-up db-down db-up redis-down redis-up deps validate loadtest clean
 
 help:            ## List targets
 	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
@@ -66,6 +66,22 @@ ranker-up:       ## Start the ranker service again and re-rank (back to model mo
 	docker compose start ranker
 	@sleep 2
 	$(INGEST) queue --rerank
+
+db-down:         ## Resilience demo: stop Postgres. The API turns read-only (cached queue, detail, map, cases; writes 503)
+	docker compose stop db
+	@echo "UI shows 'Database unreachable: read-only' within ~15 s. Check with: make deps"
+
+db-up:           ## Start Postgres again. The API notices by itself within ~10 s
+	docker compose start db
+
+redis-down:      ## Resilience demo: stop Redis. The queue and detail are served from Postgres instead
+	docker compose stop redis
+
+redis-up:        ## Start Redis again
+	docker compose start redis
+
+deps:            ## Show dependency state as the API sees it (breakers, retry wait)
+	@curl -s localhost:8000/ready | python3 -m json.tool
 
 validate:        ## Offline role validation (needs the baseline loaded): writes generated/validation/report.json
 	$(INGEST) validate

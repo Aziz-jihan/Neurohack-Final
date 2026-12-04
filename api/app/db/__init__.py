@@ -21,13 +21,25 @@ DATA_TABLES = [
 
 
 def connect() -> psycopg.Connection:
-    """Open a connection using the configured schema (tests use their own schema)."""
-    return psycopg.connect(
-        settings.database_url,
-        row_factory=dict_row,
-        connect_timeout=3,
-        options=f"-c search_path={settings.db_schema}",
-    )
+    """Open a connection using the configured schema (tests use their own schema).
+
+    While the DB breaker is open this fails at once (psycopg.OperationalError, so callers and the 503 handler
+    treat it like any other connection failure) instead of waiting on DNS and the connect timeout."""
+    from app.resilience import DB
+    if not DB.allow():
+        raise psycopg.OperationalError(f"database unavailable, retry in {DB.state().get('retry_in_s', 0)} s")
+    try:
+        conn = psycopg.connect(
+            settings.database_url,
+            row_factory=dict_row,
+            connect_timeout=3,
+            options=f"-c search_path={settings.db_schema}",
+        )
+    except psycopg.OperationalError as exc:
+        DB.fail(exc)
+        raise
+    DB.ok()
+    return conn
 
 
 def init_schema(conn: psycopg.Connection | None = None) -> None:
@@ -43,7 +55,9 @@ def init_schema(conn: psycopg.Connection | None = None) -> None:
 
 
 def init_schema_with_retry(attempts: int = 15, delay_s: float = 2.0) -> bool:
+    from app.resilience import DB
     for i in range(1, attempts + 1):
+        DB.reset()  # start-up has its own retry loop; don't let the breaker skip attempts
         try:
             init_schema()
             return True

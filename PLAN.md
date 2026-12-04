@@ -269,13 +269,14 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 - [ ] (Optional, after hour 6) local small LLM rephrase with number-check guard + template fallback (skipped)
 
 ### Phase 10: Resilience
-- [ ] Ranker down → fallback banner → restart → normal
-- [ ] Invalid ingest → rejected + logged
-- [ ] Stale sensor (C) → degraded DMA, frozen rank, capped confidence
-- [ ] Low confidence → no auto-dispatch
-- [ ] DB down → read-only Redis snapshot, retry with backoff
+- [x] Ranker down → fallback banner → restart → normal (ranker breaker: no request waits, switch within ~15 s)
+- [x] Invalid ingest → rejected + logged
+- [x] Stale sensor (C) → degraded DMA, frozen rank, capped confidence
+- [x] Low confidence → no auto-dispatch (nothing dispatches; every suggestion needs a person)
+- [x] DB down → read-only Redis snapshot, retry with backoff (`app/resilience.py`, `app/lastgood.py`, red read-only banner)
+- [x] Redis down → served from Postgres at normal speed
 - [x] One role down: `NH_DISABLED_ROLES=hydraulic` → fusion F5 "Hydraulic role unavailable", review_required (tested)
-- [ ] RESILIENCE.md with trigger commands, expected behaviour, screenshots
+- [x] RESILIENCE.md with trigger commands, expected behaviour, screenshots
 
 ### Phase 11: Observability
 - [x] `/health` and `/ready` (DB, Redis required; ranker reported, non-critical). `/metrics` endpoint live
@@ -466,3 +467,4 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 | 2026-12-04 | 7 | Real `/api/dma/{id}` (queue item + same-run evidence, series with generated labels, R1's own baseline band, report clusters with PII masked, sensors with original timestamps, WOs + history, open case + audit; Redis-cached so it serves with the DB down), real `/api/status` (roles, feeds, sources, rejections, cases, problems), explain stub, one error format for all errors, mocks regenerated from real API output; contract-0.2.0. 137 API + 4 ranker tests pass. | Phase 8 (UI) |
 | 2026-12-04 | 8 | Operator UI "WASA control" after 3 design rounds on the Claude Design canvas: coordinator queue (lead card, queue table, tinted OSM Leaflet map, key with live counts, crews table), evidence view (night-flow chart, four signals, reports, case timeline + role-filtered actions), crew lead phone view, analyst status + demo controls, full EN/বাংলা with Bangla digits and Dhaka time, banners for stale data / fallback. Tailwind v4 tokens in one file. New `GET /api/map`; contract-0.3.0. Checked in the browser: baseline, C, ranker down, Bangla, crew Start work, reset. 138 API + 4 ranker tests pass. | Phase 9 (explanations EN + বাংলা) |
 | 2026-12-04 | 9 | `/explain` now returns template explanations in English and Bangla, built only from the DMA detail evidence: one sentence per evidence group, each listing its source fields, missing fields leave the sentence out; Bangla digits, Dhaka time labelled, confidence words high/medium/low (উচ্চ/মাঝারি/কম). Shown as "In plain words" in the evidence view (hover a sentence to see its fields). Checked A–E text and the Bangla page in the browser. contract-0.4.0, api 0.9.0. 140 API + 4 ranker tests pass. LLM rephrase skipped. | Phase 10 (resilience demos) |
+| 2026-12-04 | 10 | Resilience. Found that a stopped container made requests hang 7–15 s (Docker DNS lookups ignore connect timeouts): `/api/status` with the DB down, almost everything with Redis down, the queue with the ranker down. Added breakers for Postgres, Redis and the ranker: a background monitor probes every 5 s, calls fail at once while a dependency is down, background retry with backoff 1–10 s. DB down is read-only: queue, detail, map, cases and status serve their last good copy with `read_only: true`, writes get 503 + Retry-After, red banner and "Read-only" in the UI. Redis down: served from Postgres. New `make db-down/db-up/redis-down/redis-up/deps`, `docs/RESILIENCE.md`. contract-0.5.0, api 0.10.0. 147 API + 4 ranker tests pass. | Phase 11 (observability) |

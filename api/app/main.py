@@ -40,8 +40,16 @@ HTTP_CODES = {400: "bad_request", 401: "unauthorized", 403: "forbidden", 404: "n
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     # Create tables if needed. If the DB is down the API still starts; /ready reports it.
-    if not db.init_schema_with_retry():
+    from app.resilience import start_monitor
+    if db.init_schema_with_retry():
+        try:  # keep a last good copy of the map from the start, so it draws even if the DB goes down early
+            from app.views import dma as dma_view
+            dma_view.map_layer()
+        except Exception:  # noqa: BLE001
+            pass
+    else:
         log.error(json.dumps({"event": "db_init_failed"}))
+    start_monitor()  # background DB/Redis probes (Phase 10)
     yield
 
 
@@ -85,9 +93,12 @@ async def validation_error(request: Request, exc: RequestValidationError):
 @app.exception_handler(psycopg.OperationalError)
 async def db_down(request: Request, exc: psycopg.OperationalError):
     log.error(json.dumps({"event": "db_unavailable", "path": request.url.path, "error": type(exc).__name__}))
-    return JSONResponse({"detail": {"error": "database_unavailable",
-                                    "message": "The database is unreachable; cached views may still work."}},
-                        status_code=503)
+    from app.resilience import DB
+    retry = max(1, round(DB.state().get("retry_in_s", 1)))
+    return JSONResponse({"detail": {"error": "database_unavailable", "read_only": True, "retry_in_s": retry,
+                                    "message": "The database is unreachable: read-only, changes are paused. "
+                                               "Cached views still work."}},
+                        status_code=503, headers={"Retry-After": str(retry)})
 
 
 @app.exception_handler(Exception)

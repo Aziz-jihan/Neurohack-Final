@@ -35,18 +35,12 @@ def _cache_key(q: dict, dma_id: str) -> str:
 
 
 def cached(q: dict, dma_id: str) -> dict | None:
-    try:
-        raw = rq._redis().get(_cache_key(q, dma_id))
-        return json.loads(raw) if raw else None
-    except Exception:  # noqa: BLE001
-        return None
+    raw = rq.redis_call(lambda r: r.get(_cache_key(q, dma_id)))
+    return json.loads(raw) if raw else None
 
 
 def _cache_put(q: dict, dma_id: str, body: dict) -> None:
-    try:
-        rq._redis().set(_cache_key(q, dma_id), json.dumps(body, default=str), ex=3600)
-    except Exception:  # noqa: BLE001
-        pass
+    rq.redis_call(lambda r: r.set(_cache_key(q, dma_id), json.dumps(body, default=str), ex=3600))
 
 
 def _metrics(conn: Connection, dma_id: str, as_of) -> list[dict]:
@@ -186,24 +180,17 @@ def explain(detail: dict, lang: str) -> dict:
     return templates.build(detail, lang)
 
 
-_MAP_LAST: dict | None = None
-
-
 def map_layer() -> dict:
-    """Areas (centroid + polygon or null) and critical sites, for the map. Keeps the last good copy so the map
-    still draws while Postgres is down."""
-    global _MAP_LAST
-    try:
+    """Areas (centroid + polygon or null) and critical sites, for the map. The last good copy is kept in Redis
+    and memory (app.lastgood), so the map still draws while Postgres is down."""
+    from app import lastgood
+
+    def fn():
         with db.connect() as conn:
             dmas = conn.execute("SELECT dma_id, name, zone_code, centroid_lat, centroid_lon, population_est, geometry "
                                 "FROM dma ORDER BY dma_id").fetchall()
             sites = conn.execute("SELECT site_id, name, site_type, dma_id, lat, lon FROM critical_sites "
                                  "ORDER BY site_id").fetchall()
-    except Exception:
-        if _MAP_LAST is not None:
-            return {**_MAP_LAST, "served_from": "memory"}
-        raise
-    body = {"dmas": [dict(d) for d in dmas],
-            "critical_sites": [{**dict(s), "type": s["site_type"]} for s in sites]}
-    _MAP_LAST = body
-    return {**body, "served_from": "db"}
+        return {"dmas": [dict(d) for d in dmas], "critical_sites": [{**dict(s), "type": s["site_type"]} for s in sites],
+                "served_from": "db"}
+    return json.loads(json.dumps(lastgood.read("map", fn), default=str))

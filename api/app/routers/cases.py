@@ -6,7 +6,7 @@ from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
-from app import db
+from app import db, lastgood
 from app.cases import workflow as wf
 from app.ranking import queue as rq
 
@@ -43,8 +43,10 @@ def _csv(body: str, name: str) -> Response:
 
 @router.get("")
 def list_cases(status: str | None = Query(None, description="comma-separated"), dma_id: str | None = None):
-    with db.connect() as conn:
-        return {"items": wf.list_cases(conn, status, dma_id)}
+    def fn():
+        with db.connect() as conn:
+            return {"items": wf.list_cases(conn, status, dma_id)}
+    return lastgood.read(f"cases:{status}:{dma_id}", fn)
 
 
 @router.post("", status_code=201)
@@ -66,9 +68,11 @@ def all_audit_csv():
 
 @router.get("/{case_id}")
 def get(case_id: str):
-    try:
+    def fn():
         with db.connect() as conn:
             return wf.get(conn, case_id)
+    try:
+        return lastgood.read(f"case:{case_id}", fn)
     except wf.CaseError as exc:
         _err(exc)
 

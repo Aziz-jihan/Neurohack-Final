@@ -16,8 +16,8 @@
   "data_as_of_at_open": "2025-12-01T16:14:00Z",
   "resolution_code": null,
   "close_reason": null,
-  "created_at": "2026-12-04T07:30:21Z",
-  "updated_at": "2026-12-04T07:30:21Z",
+  "created_at": "2026-12-04T07:50:39Z",
+  "updated_at": "2026-12-04T07:50:39Z",
   "allowed_actions": [
     "start",
     "escalate",
@@ -29,7 +29,7 @@
     {
       "id": 1,
       "case_id": "CASE-0001",
-      "at": "2026-12-04T07:30:21Z",
+      "at": "2026-12-04T07:50:39Z",
       "data_as_of": "2025-12-01T16:14:00Z",
       "actor": "coordinator_night",
       "actor_role": "coordinator",
@@ -48,7 +48,7 @@
     {
       "id": 2,
       "case_id": "CASE-0001",
-      "at": "2026-12-04T07:30:21Z",
+      "at": "2026-12-04T07:50:39Z",
       "data_as_of": "2025-12-01T16:14:00Z",
       "actor": "coordinator_night",
       "actor_role": "coordinator",
@@ -69,7 +69,7 @@
     {
       "id": 3,
       "case_id": "CASE-0001",
-      "at": "2026-12-04T07:30:21Z",
+      "at": "2026-12-04T07:50:39Z",
       "data_as_of": "2025-12-01T16:14:00Z",
       "actor": "crew_lead_night",
       "actor_role": "crew_lead",
@@ -82,7 +82,7 @@
     {
       "id": 4,
       "case_id": "CASE-0001",
-      "at": "2026-12-04T07:30:21Z",
+      "at": "2026-12-04T07:50:39Z",
       "data_as_of": "2025-12-01T16:14:00Z",
       "actor": "system:work_order_sync",
       "actor_role": "system",

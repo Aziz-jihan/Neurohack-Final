@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from app import db
+from app import db, lastgood
 from app.cases import workflow as cases_wf
 from app.config import settings
 from app.health import check_db, check_redis
@@ -104,6 +104,7 @@ def build() -> dict:
     body["ranker"] = {"mode": body["ranker_mode"], "service_ok": deps["ranker"]["ok"],
                       "service_version": deps["ranker"].get("model_version"),
                       "fallback_version": client.FALLBACK_VERSION, "timeout_ms": settings.ranker_timeout_ms}
+    db_part = ("roles", "feeds", "sources", "global_ingest_status", "cases", "open_cases")
     try:
         with db.connect() as conn:
             run = conn.execute("SELECT * FROM role_runs ORDER BY run_id DESC LIMIT 1").fetchone()
@@ -116,8 +117,14 @@ def build() -> dict:
             body["cases"] = {r["status"]: r["n"] for r in conn.execute(
                 "SELECT status, count(*) AS n FROM cases GROUP BY status ORDER BY status").fetchall()}
             body["open_cases"] = sum(v for k, v in body["cases"].items() if k in cases_wf.OPEN)
+        lastgood.put("status_db_part", {k: body[k] for k in db_part})
     except Exception as exc:  # noqa: BLE001
-        body["problems"].append(f"database unavailable ({type(exc).__name__}); showing the cached queue only")
+        body["problems"].append(f"database unavailable ({type(exc).__name__}); read-only: showing the last saved "
+                                "picture, changes are paused")
+        last = lastgood.get("status_db_part")
+        if last:
+            body.update(last[0])
+            body["db_part_served_from"] = last[1]
         body.setdefault("roles", {})
         body.setdefault("feeds", [])
         body.setdefault("sources", [])
@@ -125,5 +132,6 @@ def build() -> dict:
         body["problems"].append("redis unavailable: queue served from the database")
     if not deps["ranker"]["ok"]:
         body["problems"].append("ranker service unavailable: fallback ranking")
+    body["read_only"] = not deps["db"]["ok"]
     body["status"] = "ok" if not body["problems"] and not body.get("degraded_dmas") else "degraded"
     return body

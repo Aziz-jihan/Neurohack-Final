@@ -1,23 +1,22 @@
-"""Dependency checks used by /ready."""
+"""Dependency checks used by /ready and /api/status. They go through the breakers, so while a dependency
+is down they answer at once with its backoff state instead of waiting on the network."""
 
-import psycopg
-import redis
-
-from app.config import settings
+from app import db
+from app.resilience import DB, REDIS
 
 
 def check_db() -> dict:
     try:
-        with psycopg.connect(settings.database_url, connect_timeout=2) as conn:
+        with db.connect() as conn:
             conn.execute("SELECT 1")
         return {"ok": True}
     except Exception as exc:  # report, never crash the probe
-        return {"ok": False, "error": type(exc).__name__}
+        return {"ok": False, "error": DB.last_error or type(exc).__name__, **DB.state()}
 
 
 def check_redis() -> dict:
-    try:
-        redis.Redis.from_url(settings.redis_url, socket_timeout=2).ping()
+    from app.ranking import queue as rq
+    if rq.redis_call(lambda r: r.ping(), default=False):
         return {"ok": True}
-    except Exception as exc:
-        return {"ok": False, "error": type(exc).__name__}
+    return {"ok": False, "error": REDIS.last_error or "unavailable", **REDIS.state()}
+

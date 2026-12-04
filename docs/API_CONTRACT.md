@@ -1,6 +1,6 @@
 # API Contract (frozen at Phase 0)
 
-Version: **contract-0.4.0** (Phase 9: `/explain` returns EN / Bangla template sentences; Phase 8 adds `GET /api/map`; Phase 7: every endpoint is real, no mocks remain in the API). The UI and backend
+Version: **contract-0.5.0** (Phase 10: `read_only` flags, read-only mode while the DB is down, breaker state; Phase 9: `/explain` returns EN / Bangla template sentences; Phase 8 adds `GET /api/map`; Phase 7: every endpoint is real, no mocks remain in the API). The UI and backend
 both build against this. Changes need the whole team's agreement and a version bump here.
 
 > `docs/mocks/*.json` are **samples of real API output** (`make export-mocks`, run in a throwaway schema):
@@ -19,7 +19,8 @@ both build against this. Changes need the whole team's agreement and a version b
   Status codes: 400 bad input · 404 `not_found` · 405 `method_not_allowed` · 409 conflict (`invalid_transition`,
   `case_exists`, `no_data`) · 413 `file_too_large` · 422 `validation_error` (adds `fields: [{loc, msg, type}]`) ·
   500 `internal_error` (no internals in the message; details in the API log) · 503 `database_unavailable` /
-  `queue_unavailable`. `/ready` 503 keeps its own `{"detail": {"status", "checks"}}` shape.
+  `queue_unavailable`. `database_unavailable` also carries `read_only: true` and `retry_in_s`, with a
+  `Retry-After` header (Phase 10). `/ready` 503 keeps its own `{"detail": {"status", "checks"}}` shape.
 
 ## Enumerations
 
@@ -77,6 +78,8 @@ Since Phase 5 the response also carries `rerank_triggered` (true when ≥1 row w
 Re-ranked automatically after every ingest / replay / reset. At most every `ranker_recheck_seconds` (15 s) the
 API re-checks the ranker; if it has come back or gone away, the stored fusion run is ranked again.
 409 `no_data` when nothing is loaded; 503 when there is no cached queue and the DB is down.
+`read_only: true` while the API knows the database is down (Phase 10): the UI shows the read-only banner and
+case changes are refused. See `docs/RESILIENCE.md`.
 ```
 {
   data_as_of, computed_at, run_id, snapshot_id, served_from,
@@ -147,6 +150,12 @@ Contains the DMA's **full queue item** (same rank/priority/confidence as the que
 - Confidence words: ≥ 0.8 high / উচ্চ, ≥ 0.5 medium / মাঝারি, else low / কম. Times are Dhaka time (UTC+6), labelled.
   Bangla uses Bangla digits; IDs (WO-8831, SNS-GUL-14A) and units (kPa) stay as they are.
 
+### Read-only mode (Phase 10)
+While Postgres is down, read endpoints serve their last good copy (Redis, then process memory) and add
+`read_only: true` and `served_from: "cache"|"memory"`: `/api/map`, `/api/cases`, `/api/cases/{id}`; the status
+endpoint fills `roles`, `feeds`, `sources`, `cases` from its last good copy (`db_part_served_from`). Writes answer
+503 `database_unavailable`. Copies are cleared on `POST /api/reset`. Details: `docs/RESILIENCE.md`.
+
 ### Map layer (Phase 8)
 **GET `/api/map`** — everything the map needs in one call:
 `{"dmas":[{dma_id, name, zone_code, centroid_lat, centroid_lon, population_est, geometry: GeoJSON|null}],
@@ -160,7 +169,8 @@ each part is gathered on its own and failures are listed in `problems`.
 {status: "ok"|"degraded", computed_at, data_as_of, last_refresh, snapshot_id, queue_served_from,
  api_version, policy_version, model_version,
  ranker_mode, ranker_version, ranker_error, ranker: {mode, service_ok, service_version, fallback_version, timeout_ms},
- dependencies: {db: {ok}, redis: {ok}, ranker: {ok, model_version?}},
+ dependencies: {db: {ok, open?, down_since?, failures?, last_error?, retry_in_s?}, redis: {…same}, ranker: {ok, model_version?, …same}},
+ read_only, db_part_served_from?,
  roles: {role: {status: "ok"|"degraded"|"unavailable", raw_status, last_run_at, note}},
  feeds: [{dma_id, feed: "pressure", sensor, status, last_live_at, minutes_since_live, freshness}
        | {dma_id, feed: "dma_metrics", status: "live"|"stale"|"estimated", last_data_day, flags, freshness}],
