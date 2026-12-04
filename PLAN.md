@@ -80,22 +80,22 @@ With 3 people, merge P4 into P1.
 
 ```
 neurahack/
-├── PLAN.md                  # this file
-├── docker-compose.yml
-├── Makefile                 # up, seed, replay, test, loadtest, down, reset
-├── .env.example
-├── api/app/{main,config}.py, db/, ingest/, roles/, fusion/, ranking/,
-│        cases/, explain/, routers/      + api/tests/
+├── PLAN.md, HANDOFF.md, README.md
+├── docker-compose.yml       # 7 containers: api, db, redis, ranker, ui, prometheus, grafana
+├── Makefile                 # every command (`make help`)
+├── api/app/{main,config}.py, db/, ingest/, history/, analysis/, roles/, fusion/,
+│        ranking/, cases/, explain/, validation/, views/, routers/   + api/tests/
 ├── ranker/                  # separate service
-├── ui/                      # React + Vite + Leaflet + Tailwind
-├── tools/generate_history.py, tools/replay.py
-├── loadtest/locustfile.py
-├── ops/prometheus.yml, ops/grafana/
+├── ui/                      # React + Vite + Leaflet + Tailwind, nginx
+├── loadtest/                # locustfile.py, run.sh, results/
+├── observability/           # prometheus/, grafana/
 ├── Data_Pack/               # provided, kept unchanged
-└── docs/ README, ARCHITECTURE, DATA_NOTE, RESPONSIBLE_DESIGN,
-          VALIDATION, LOADTEST, RESILIENCE, API_CONTRACT, mocks/
+├── generated/               # mocks/, validation/
+└── docs/ ARCHITECTURE, RESPONSIBLE_DESIGN, DATA_NOTE, VALIDATION, FUSION, RANKING, UI,
+          SCENARIOS, RESILIENCE, OBSERVABILITY, LOADTEST, API_CONTRACT, diagrams/, screenshots/
 ```
-
+(Updated in Phase 14 to match the repo: history generation is `api/app/history/`, replay is
+`make replay`/`POST /api/replay/{s}`.)
 ---
 
 ## 4. Data model
@@ -304,14 +304,14 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 - [x] Automated tests for B and C (end-to-end for all of A–E: `api/tests/test_scenarios.py`; `docs/SCENARIOS.md`)
 
 ### Phase 14: Documentation
-- [ ] README: prerequisites, `make up`, `make seed`, `make replay`, URLs, health check
-- [ ] ARCHITECTURE.md + diagram PNG
-- [ ] DATA_NOTE.md
-- [ ] RESPONSIBLE_DESIGN.md
-- [ ] VALIDATION.md
-- [ ] LOADTEST.md
-- [ ] RESILIENCE.md
-- [ ] Fusion rule table + confidence formula documented
+- [x] README: prerequisites, `make up`, `make seed`, `make replay`, URLs, health check
+- [x] ARCHITECTURE.md + diagram PNG
+- [x] DATA_NOTE.md
+- [x] RESPONSIBLE_DESIGN.md
+- [x] VALIDATION.md
+- [x] LOADTEST.md
+- [x] RESILIENCE.md
+- [x] Fusion rule table + confidence formula documented
 
 ### Phase 15: Demo preparation
 - [ ] Fresh-machine test (clone → make up → make seed)
@@ -471,3 +471,4 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 | 2026-12-04 | 11 | Observability. Prometheus (:9090, 5 s scrapes of API and ranker, 6 alert rules) and Grafana (:3000, anonymous view, provisioned dashboard "NeuraHack: platform health": trust row, per-area priority/confidence/input delay, HTTP rate/latency/status by route, pipeline). New metrics: HTTP per route template, breaker state, read-only, queue and per-DMA gauges read at scrape time, ranker service counters. Checked live: Scenario C delays (3.47 h / 7.92 h), DB down turns the tile red and fires ApiReadOnly + DependencyDown. `docs/OBSERVABILITY.md`. 149 API + 4 ranker tests pass. | Phase 12 (load test) |
 | 2026-12-04 | 12 | Load test with Locust (`make loadtest`): 80 % queue, 20 % detail/explain/cases, 1 s pacing (one user ≈ ten UI screens). 10/25/50 users × 2 min: 0 errors in 10,120 requests, p95 9 ms, p99 ≤ 21 ms, throughput = users. Stress 200 users: 199 req/s, 0 errors, p95 15 ms, p99 290 ms, API at ~70 % of one core (single uvicorn worker is the limit; DB/Redis near idle). No fixes needed. `docs/LOADTEST.md`, Grafana screenshot 19. | Phase 13 (scenario replay verification) |
 | 2026-12-04 | 13 | Scenario verification end to end through the API (`tests/test_scenarios.py`, 9 tests): baseline, A–E, B+C in either order, replay twice, reset restores the exact baseline. Checked every scenario in the UI in EN and বাংলা. Fixed: D's second cause (demand) was dropped from the UI headline and missing from `/explain` (new `demand_surge` sentence); A and E headlines stayed English in Bangla; nginx let browsers keep an old UI (now `no-cache` for index.html, immutable hashed assets). `docs/SCENARIOS.md`. 158 API + 4 ranker tests pass. | Phase 14 (documentation) |
+| 2026-12-04 | 14 | Documentation. Architecture diagram (`docs/diagrams/architecture.svg` + PNG), `docs/ARCHITECTURE.md` (containers, data flow, roles, cases, repo layout), `docs/RESPONSIBLE_DESIGN.md` (must-not rules each tied to its enforcing code and test, audit, personal data, ground truth, access, limitations), README rewritten (run, URLs incl. Grafana/Prometheus, scenarios, five-minute demo, tests, doc index). Checked every relative link, URL and command; PLAN §3 layout corrected. 158 API + 4 ranker tests pass. | Phase 15 (demo preparation) |

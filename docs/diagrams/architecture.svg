@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" font-family="DejaVu Sans, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0E3A5B"/></marker>
+    <marker id="o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B7791F"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5E7A8C"/></marker>
+    <style>
+      .box{fill:#FFFFFF;stroke:#0E3A5B;stroke-width:2}
+      .svc{fill:#FFFFFF;stroke:#0E3A5B;stroke-width:3}
+      .t{font-size:19px;font-weight:700;fill:#0E3A5B}
+      .s{font-size:14.5px;fill:#33495A}
+      .c{font-size:13px;fill:#5E7A8C}
+      .h{font-size:15px;font-weight:700;fill:#5E7A8C;letter-spacing:0.5px}
+      .port{font-size:13px;font-weight:700;fill:#FFFFFF}
+      .flow{stroke:#0E3A5B;stroke-width:2.2;fill:none;marker-end:url(#a)}
+      .fb{stroke:#B7791F;stroke-width:2.2;fill:none;stroke-dasharray:7 5;marker-end:url(#o)}
+      .obs{stroke:#5E7A8C;stroke-width:1.8;fill:none;stroke-dasharray:4 4;marker-end:url(#g)}
+    </style>
+  </defs>
+  <rect width="1600" height="1000" fill="#F3F7F9"/>
+  <text x="40" y="44" font-size="28" font-weight="800" fill="#0E3A5B">NeuraHack NRW platform: how a reading becomes a decision</text>
+
+  <!-- column headings -->
+  <text x="40" y="78" class="h">INPUTS</text>
+  <text x="380" y="78" class="h">INGEST AND STORE</text>
+  <text x="750" y="78" class="h">ANALYSE (at the data clock)</text>
+  <text x="1160" y="78" class="h">SERVE AND DECIDE</text>
+
+  <!-- INPUTS -->
+  <rect class="box" x="40" y="92" width="290" height="112" rx="6"/>
+  <text x="56" y="120" class="t">Data_Pack files</text>
+  <text x="56" y="144" class="s">DMA metrics, pressure events,</text>
+  <text x="56" y="164" class="s">work orders, citizen reports,</text>
+  <text x="56" y="184" class="s">crews, sites, gazetteer, polygons</text>
+  <rect class="box" x="40" y="222" width="290" height="70" rx="6"/>
+  <text x="56" y="250" class="t">Scenario replay A–E</text>
+  <text x="56" y="274" class="s">make replay · POST /api/replay</text>
+  <rect class="box" x="40" y="310" width="290" height="70" rx="6"/>
+  <text x="56" y="338" class="t">Upload</text>
+  <text x="56" y="362" class="s">POST /api/ingest/{source}</text>
+  <rect class="box" x="40" y="418" width="290" height="88" rx="6"/>
+  <text x="56" y="446" class="t">History generator</text>
+  <text x="56" y="470" class="s">extends short baselines;</text>
+  <text x="56" y="490" class="s">every row labelled "generated"</text>
+  <path d="M330 148H352M330 257H352M330 345H352M352 148V345" stroke="#0E3A5B" stroke-width="2.2" fill="none"/>
+  <path class="flow" d="M352 165H380"/>
+  <path class="flow" d="M330 462H380"/>
+
+  <!-- INGEST + STORE -->
+  <rect class="box" x="380" y="92" width="320" height="160" rx="6"/>
+  <text x="396" y="120" class="t">Ingest</text>
+  <text x="396" y="146" class="s">JSON-schema and type checks</text>
+  <text x="396" y="168" class="s">unknown DMA, bad time → rejected</text>
+  <text x="396" y="190" class="s">with a reason, logged, row kept</text>
+  <text x="396" y="212" class="s">phone numbers and e-mails masked</text>
+  <text x="396" y="234" class="s">idempotent: replays don't double</text>
+  <path class="flow" d="M540 252V298"/>
+  <rect class="svc" x="380" y="298" width="320" height="200" rx="6"/>
+  <rect x="610" y="306" width="82" height="22" rx="4" fill="#0E3A5B"/><text x="619" y="322" class="port">Postgres</text>
+  <text x="396" y="326" class="t">Database</text>
+  <text x="396" y="352" class="s">metrics with origin labels</text>
+  <text x="396" y="374" class="s">role runs and evidence</text>
+  <text x="396" y="396" class="s">fusion results</text>
+  <text x="396" y="418" class="s">queue snapshots</text>
+  <text x="396" y="440" class="s">cases + append-only audit</text>
+  <text x="396" y="462" class="s">rejections, ingest runs</text>
+  <text x="396" y="484" class="c">truth labels kept apart (validation only)</text>
+  <rect class="svc" x="380" y="530" width="320" height="130" rx="6"/>
+  <rect x="628" y="538" width="64" height="22" rx="4" fill="#0E3A5B"/><text x="639" y="554" class="port">Redis</text>
+  <text x="396" y="558" class="t">Cache</text>
+  <text x="396" y="584" class="s">newest queue snapshot</text>
+  <text x="396" y="606" class="s">area detail per snapshot</text>
+  <text x="396" y="628" class="s">last good copies for read-only</text>
+  <text x="396" y="648" class="c">optional: the API falls back to Postgres</text>
+
+  <!-- ANALYSE -->
+  <path class="flow" d="M700 330H724V118H750"/>
+  <rect class="box" x="750" y="92" width="360" height="52" rx="6"/>
+  <text x="766" y="124" class="t">Snapshot at the data clock</text>
+  <path class="flow" d="M930 144V166"/>
+  <rect class="box" x="750" y="166" width="174" height="96" rx="6"/>
+  <text x="764" y="192" class="t">R1 Temporal</text>
+  <text x="764" y="214" class="s">night flow vs baseline</text>
+  <text x="764" y="234" class="s">CUSUM drift, isolation</text>
+  <text x="764" y="252" class="s">forest, billing artifact</text>
+  <rect class="box" x="936" y="166" width="174" height="96" rx="6"/>
+  <text x="950" y="192" class="t">R2 Hydraulic</text>
+  <text x="950" y="214" class="s">low-pressure events</text>
+  <text x="950" y="234" class="s">sensor freshness, last</text>
+  <text x="950" y="252" class="s">value with its own time</text>
+  <rect class="box" x="750" y="274" width="174" height="96" rx="6"/>
+  <text x="764" y="300" class="t">R3 Reports</text>
+  <text x="764" y="322" class="s">language, place, near-</text>
+  <text x="764" y="342" class="s">duplicates, viral bursts:</text>
+  <text x="764" y="362" class="s">distinct complaints</text>
+  <rect class="box" x="936" y="274" width="174" height="96" rx="6"/>
+  <text x="950" y="300" class="t">R4 Impact</text>
+  <text x="950" y="322" class="s">people, clinics, schools</text>
+  <text x="950" y="342" class="s">work-order SLA</text>
+  <text x="950" y="362" class="s">crews on shift</text>
+  <path class="flow" d="M930 370V398"/>
+  <rect class="svc" x="750" y="398" width="360" height="142" rx="6"/>
+  <text x="766" y="426" class="t">Fusion policy, rules F1–F8</text>
+  <text x="766" y="452" class="s">pattern, next step, headline, caveats,</text>
+  <text x="766" y="474" class="s">alternatives, review required</text>
+  <text x="766" y="498" class="s">confidence = agreement × freshness</text>
+  <text x="766" y="518" class="s">× coverage × lead, capped on stale data</text>
+  <path class="flow" d="M830 540V566"/>
+  <rect class="svc" x="750" y="566" width="160" height="96" rx="6"/>
+  <text x="764" y="592" class="t">Ranker</text>
+  <rect x="764" y="602" width="94" height="22" rx="4" fill="#0E3A5B"/><text x="772" y="618" class="port">ranker :8001</text>
+  <text x="764" y="646" class="s">weighted factors</text>
+  <rect x="950" y="566" width="160" height="96" rx="6" fill="#FBF1DE" stroke="#B7791F" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="964" y="592" class="t" fill="#8A5A12">Backup</text>
+  <text x="964" y="614" class="s">same formula in</text>
+  <text x="964" y="634" class="s">the API; every</text>
+  <text x="964" y="654" class="s">item → review</text>
+  <path class="fb" d="M910 614H948"/>
+  <text x="914" y="604" class="c" fill="#8A5A12">down</text>
+  <path class="flow" d="M830 662V700"/>
+  <path class="fb" d="M1030 662V700"/>
+  <rect class="box" x="750" y="700" width="360" height="86" rx="6"/>
+  <text x="766" y="726" class="t">Queue snapshot</text>
+  <text x="766" y="750" class="s">frozen rank for stale areas,</text>
+  <text x="766" y="772" class="s">crew suggestions (never assigned)</text>
+  <path class="flow" d="M750 743H724V610H700"/>
+
+  <!-- SERVE -->
+  <path class="flow" d="M540 660V930H1136V500H1160"/>
+  <text x="560" y="922" class="c">reads: Redis first, then Postgres; last good copy while the database is down</text>
+  <rect class="svc" x="1160" y="400" width="400" height="200" rx="6"/>
+  <rect x="1470" y="408" width="82" height="22" rx="4" fill="#0E3A5B"/><text x="1477" y="424" class="port">api :8000</text>
+  <text x="1176" y="428" class="t">FastAPI</text>
+  <text x="1176" y="454" class="s">queue, area detail, map, crews, status</text>
+  <text x="1176" y="476" class="s">plain explanations, English and বাংলা</text>
+  <text x="1176" y="498" class="s">cases: one state machine, audited</text>
+  <text x="1176" y="520" class="s">breakers: fail fast, retry in background</text>
+  <text x="1176" y="542" class="s">read-only while the database is down</text>
+  <text x="1176" y="564" class="s">one error format; /health, /ready</text>
+  <text x="1176" y="586" class="c">writes go back to the database</text>
+  <path class="flow" d="M1360 400V372"/>
+  <path class="flow" d="M1340 372V400"/>
+  <rect class="svc" x="1160" y="236" width="400" height="136" rx="6"/>
+  <rect x="1470" y="244" width="82" height="22" rx="4" fill="#0E3A5B"/><text x="1479" y="260" class="port">ui :8080</text>
+  <text x="1176" y="264" class="t">Operator UI "WASA control"</text>
+  <text x="1176" y="290" class="s">Coordinator: queue, map, evidence</text>
+  <text x="1176" y="312" class="s">Crew lead: phone view, in Bangla</text>
+  <text x="1176" y="334" class="s">Analyst: feeds, roles, demo controls</text>
+  <text x="1176" y="356" class="c">banners: delayed feeds, backup ranking, read-only</text>
+  <path class="flow" d="M1360 236V212"/>
+  <path class="flow" d="M1340 212V236"/>
+  <rect x="1160" y="92" width="400" height="120" rx="6" fill="#FFFFFF" stroke="#C0362C" stroke-width="4"/>
+  <text x="1176" y="122" class="t" fill="#C0362C">A person decides</text>
+  <text x="1176" y="148" class="s">assigns the crew, acknowledges,</text>
+  <text x="1176" y="170" class="s">resolves or closes as false alarm (with</text>
+  <text x="1176" y="192" class="s">a reason). Nothing is dispatched alone.</text>
+
+  <rect class="box" x="1160" y="650" width="400" height="104" rx="6"/>
+  <text x="1176" y="678" class="t">Prometheus :9090 → Grafana :3000</text>
+  <text x="1176" y="702" class="s">HTTP per route, dependencies, queue,</text>
+  <text x="1176" y="724" class="s">per-area gauges; scrapes API and ranker</text>
+  <text x="1176" y="744" class="c">JSON logs, personal data masked</text>
+  <path class="obs" d="M1300 650V602"/>
+  <rect class="box" x="1160" y="790" width="400" height="58" rx="6"/>
+  <text x="1176" y="816" class="t">Locust load test</text>
+  <text x="1176" y="838" class="s">0 errors to 200 users (docs/LOADTEST.md)</text>
+  <path class="obs" d="M1540 790V602"/>
+
+  <!-- legend -->
+  <g transform="translate(40 960)">
+    <path d="M0 0H44" class="flow"/><text x="54" y="5" class="c">data flow</text>
+    <path d="M150 0H194" class="fb"/><text x="204" y="5" class="c">fallback path</text>
+    <path d="M320 0H364" class="obs"/><text x="374" y="5" class="c">monitoring</text>
+    <rect x="480" y="-10" width="26" height="20" fill="#FFFFFF" stroke="#C0362C" stroke-width="3"/><text x="516" y="5" class="c">a person decides</text>
+    <rect x="650" y="-10" width="26" height="20" fill="#FFFFFF" stroke="#0E3A5B" stroke-width="3"/><text x="686" y="5" class="c">container (7 in docker-compose.yml)</text>
+  </g>
+</svg>

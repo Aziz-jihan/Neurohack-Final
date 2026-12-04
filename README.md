@@ -1,52 +1,107 @@
 # NRW / Leak Prioritization Command Platform (NeuraHack 2026)
 
-Decision support for a water utility control room: fuses DMA metrics, pressure,
-work orders and citizen reports into a ranked, explained, human-owned investigation queue.
+Decision support for a water utility control room. It fuses DMA flow metrics, pressure events, work orders
+and citizen reports (Bangla and English) into one ranked, explained investigation queue. **A person decides
+every step**: the system suggests where to look and which crew could go, never dispatches, never accuses.
 
-> Status: **Phase 0 skeleton.** The API serves contract-shaped mock data (`"mock": true`).
-> See [PLAN.md](PLAN.md) for the full plan and progress.
+![Architecture](docs/diagrams/architecture.png)
 
 ## Prerequisites
+
 - Docker 24+ with Compose v2
-- ~4 GB free RAM, ports 8000 (API) and 8080 (UI) free
-- `make` and `curl` (optional; the raw `docker compose` commands work too)
+- About 4 GB free RAM; ports 8000, 8001, 8080, 9090 and 3000 free
+- `make` and `curl` (optional: every target is a plain `docker compose` command, see the `Makefile`)
+- The provided `Data_Pack/` folder in the repo root (mounted read-only into the API)
 
 ## Run
+
 ```bash
-make up        # docker compose up -d --build
-make health    # liveness + readiness (db, redis)
-make test      # API tests inside the container
+make up        # build and start the 7 containers
+make seed      # load the baseline (first run; safe to re-run)
+make health    # liveness and readiness
 ```
 
 | URL | What |
 |---|---|
-| http://localhost:8080 | Operator UI |
+| http://localhost:8080 | Operator UI (coordinator, crew lead, analyst; English and Bangla) |
 | http://localhost:8000/docs | API docs (OpenAPI) |
-| http://localhost:8000/health | Liveness |
-| http://localhost:8000/ready | Readiness (503 with details if a dependency is down) |
+| http://localhost:8000/health, `/ready` | Liveness; readiness with each dependency's state |
+| http://localhost:3000 | Grafana dashboard "NeuraHack: platform health" (no login to view) |
+| http://localhost:9090 | Prometheus: targets, queries, alerts |
+| http://localhost:8000/metrics/, http://localhost:8001/metrics/ | Raw metrics (API, ranker) |
 
-### Loading the Data_Pack
-Put the provided `Data_Pack/` folder in the repo root (it is mounted read-only into the API
-at `/data/Data_Pack`). Then:
+`make help` lists every command. `make down` stops the stack; `make clean` also deletes the database volume.
+
+## Data and scenarios
 
 ```bash
-make seed                  # load the baseline (safe to re-run)
-make replay SCENARIO=B     # apply a scenario on top
-make reset                 # back to a clean baseline
-make ingest-invalid        # demo: every bad row rejected with a reason
+make reset                 # clean baseline: 8 areas, demo case CASE-0001 open
+make replay SCENARIO=B     # apply a scenario (A–E) on top
+make queue                 # ranked queue with crew suggestions, in the terminal
+make cases                 # cases and their audit trail
+make ingest-invalid        # every bad row rejected with a reason
 make rejections            # latest rejection log
 ```
 
+The analyst view in the UI has the same replay and reset buttons. What each scenario shows is in
+[docs/SCENARIOS.md](docs/SCENARIOS.md).
+
+## A five-minute demo
+
+1. Open http://localhost:8080 as **coordinator**. Mohammadpur Beribadh (GUL-014) and Mirpur-10 (MDP-007) are at
+   the top: suspected physical loss, night flow drifting up since 29 Nov. Open one to see the evidence, the
+   plain explanation and the suggested crew.
+2. Switch the language to **বাংলা**, and the role to **crew lead** (phone view).
+3. Analyst view → replay **B**: a social media burst about Dhanmondi. Ten reports, six distinct; it is marked
+   "verify on site first" and stays below the real leaks.
+4. Replay **C**: two pressure feeds go silent. "Feeds delayed in 2 areas"; those areas keep their rank and
+   their confidence is capped.
+5. On the coordinator view, open CASE-0001 (GUL-014, crew assigned and acknowledged), start it, and read its
+   audit trail: every step with who, when and why.
+6. `make db-down`: the red read-only banner appears and the queue, map and cases are still there.
+   `make db-up` clears it by itself. Grafana (http://localhost:3000) shows the outage.
+7. `make reset`.
+
+## Tests
+
+```bash
+make test        # API (158) and ranker (4) tests inside their containers
+make validate    # role validation against the labelled set: generated/validation/report.json
+make loadtest    # Locust at 10/25/50 users (docs/LOADTEST.md)
+```
+
+## Documentation
+
+| Document | What it covers |
+|---|---|
+| [ARCHITECTURE](docs/ARCHITECTURE.md) | Containers, data flow, roles, fusion, ranking, cases, repository layout |
+| [RESPONSIBLE_DESIGN](docs/RESPONSIBLE_DESIGN.md) | What the system must not do, human decisions, audit, personal data, limitations |
+| [API_CONTRACT](docs/API_CONTRACT.md) | Every endpoint, field and error |
+| [DATA_NOTE](docs/DATA_NOTE.md) | The provided data, its quirks, generated history, the validation set |
+| [VALIDATION](docs/VALIDATION.md) | How the roles are scored, results, ground-truth discipline |
+| [FUSION](docs/FUSION.md) | Fusion rules F1–F8 and confidence |
+| [RANKING](docs/RANKING.md) | Priority formula, backup ranking, rank freezing, crew suggestion |
+| [UI](docs/UI.md) | The operator UI, its views and visual language |
+| [SCENARIOS](docs/SCENARIOS.md) | Scenarios A–E and what each one shows |
+| [RESILIENCE](docs/RESILIENCE.md) | Failures, read-only mode, demo script |
+| [OBSERVABILITY](docs/OBSERVABILITY.md) | Metrics, dashboard, alerts, logs |
+| [LOADTEST](docs/LOADTEST.md) | Load test method and results |
+| [Scenes deck](docs/WASA-control-scenes.pptx) | The UI scene by scene |
+| [PLAN](PLAN.md), [HANDOFF](HANDOFF.md) | Build plan and progress; state for whoever picks this up next |
+
+## Configuration
+
+Every threshold, weight and version is in `api/app/config.py` and can be overridden with an `NH_*`
+environment variable (for example `NH_DISABLED_ROLES=hydraulic make up` to demo a missing role).
+
 ### Building behind a TLS-inspecting proxy
-Only if `pip`/`npm` fail with certificate errors during the build: copy
+
+Only if `pip` or `npm` fail with certificate errors during the build: copy
 `docker-compose.override.example.yml` to `docker-compose.override.yml` and set the CA bundle path.
 Not needed on a normal machine.
 
-## Repository layout
-See [PLAN.md §3](PLAN.md#3-repository-layout). API contract: [docs/API_CONTRACT.md](docs/API_CONTRACT.md).
-
 ## Team workflow
-- `main` is always runnable. Each person works on a branch (`p1-ingest`, `p2-intel`, `p3-ui`, `p4-platform`).
-- Merge into `main` at least every hour; run `make test` before merging.
+
+- `main` is always runnable. Run `make test` before merging.
 - Contract changes (`docs/API_CONTRACT.md`) need team agreement and a version bump.
-- Thresholds and weights live in `api/app/config.py` (overridable via `NH_*` env vars), never inline.
+- Thresholds and weights live in `api/app/config.py`, never inline.
