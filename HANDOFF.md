@@ -1,7 +1,7 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–11 are done and committed. **Next is Phase 12 (load test): ask the user first.**
+> progress log) and the docs it links. Phases 0–12 are done and committed. **Next is Phase 13 (scenario replay verification): ask the user first.**
 > Last updated: 2026-12-04, end of Phase 8.
 
 ---
@@ -166,14 +166,13 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 12 (load test) — **ask the user before starting**
+## 7. Next: Phase 13 (scenario replay verification) — **ask the user before starting**
 
-Phase 11 is done: see `docs/OBSERVABILITY.md`. Prometheus + Grafana are in `docker-compose.yml`, config in
-`observability/`; API metrics in `api/app/observability.py` (HTTP per route template, scrape-time state
-collector). The Grafana dashboard's API traffic row is where the Phase 12 load test will show up.
+Phase 12 is done: `docs/LOADTEST.md` (0 errors to 200 users; the single uvicorn worker is the limit).
+`make loadtest` runs `loadtest/run.sh` (Locust container on the Compose network); results in `loadtest/results/`.
 
-For Phase 12 see `PLAN.md` §5: Locust against `/api/queue`, `/api/dma/{id}`, `/api/status` etc. at 10/25/50
-users; record p50/p95/p99 and errors in `docs/LOADTEST.md` (Grafana screenshots during the run help).
+For Phase 13 see `PLAN.md` §5: each of Scenarios A–E must replay cleanly from `make reset`, with automated
+assertions for B and C (many already exist in `api/tests/test_fusion.py`, `test_api.py`, `test_cases.py`).
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -185,7 +184,7 @@ users; record p50/p95/p99 and errors in `docs/LOADTEST.md` (Grafana screenshots 
 | 9 | Explanations EN + বাংলা (done) | `api/app/explain/templates.py`; sentences carry their source fields |
 | 10 | Resilience demos (done) | `docs/RESILIENCE.md`; breakers + read-only mode |
 | 11 | Observability (done) | `docs/OBSERVABILITY.md`; Prometheus :9090, Grafana :3000 |
-| 12 | Load test | Locust on `/api/queue` etc., 10/25/50 users, p50/p95/p99 + errors → `docs/LOADTEST.md` |
+| 12 | Load test (done) | `docs/LOADTEST.md`, `make loadtest` |
 | 13 | Scenario verification | make each of A–E replay cleanly from `make reset`; automated B and C assertions (mostly exist in `test_fusion.py`) |
 | 14 | Docs | README, ARCHITECTURE (+ diagram), RESPONSIBLE_DESIGN, RESILIENCE, LOADTEST; DATA_NOTE/VALIDATION/FUSION exist |
 | 15 | Demo prep | fresh-clone test, rehearsal script in `PLAN.md` §9 |

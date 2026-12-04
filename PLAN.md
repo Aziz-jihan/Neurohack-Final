@@ -287,11 +287,11 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 - [x] Screenshots in docs/ (`docs/OBSERVABILITY.md`, 16–18)
 
 ### Phase 12: Load test
-- [ ] Locust: 80% `/api/queue`, 20% dma detail + cases
-- [ ] 10 / 25 / 50 users, 2 min each
-- [ ] RPS, p50/p95/p99, error % recorded; CSV + HTML exported
-- [ ] Machine specs noted
-- [ ] LOADTEST.md with method, table, Grafana screenshot, interpretation
+- [x] Locust: 80% `/api/queue`, 20% dma detail + cases (`loadtest/locustfile.py`, Locust container on the Compose network)
+- [x] 10 / 25 / 50 users, 2 min each (+ 200-user stress run, 60 s)
+- [x] RPS, p50/p95/p99, error % recorded; CSV + HTML exported (`loadtest/results/`)
+- [x] Machine specs noted
+- [x] LOADTEST.md with method, table, Grafana screenshot, interpretation
 
 ### Phase 13: Scenario replay verification
 - [ ] A: artifact detected, confidence lowered, data review step
@@ -469,3 +469,4 @@ Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now
 | 2026-12-04 | 9 | `/explain` now returns template explanations in English and Bangla, built only from the DMA detail evidence: one sentence per evidence group, each listing its source fields, missing fields leave the sentence out; Bangla digits, Dhaka time labelled, confidence words high/medium/low (উচ্চ/মাঝারি/কম). Shown as "In plain words" in the evidence view (hover a sentence to see its fields). Checked A–E text and the Bangla page in the browser. contract-0.4.0, api 0.9.0. 140 API + 4 ranker tests pass. LLM rephrase skipped. | Phase 10 (resilience demos) |
 | 2026-12-04 | 10 | Resilience. Found that a stopped container made requests hang 7–15 s (Docker DNS lookups ignore connect timeouts): `/api/status` with the DB down, almost everything with Redis down, the queue with the ranker down. Added breakers for Postgres, Redis and the ranker: a background monitor probes every 5 s, calls fail at once while a dependency is down, background retry with backoff 1–10 s. DB down is read-only: queue, detail, map, cases and status serve their last good copy with `read_only: true`, writes get 503 + Retry-After, red banner and "Read-only" in the UI. Redis down: served from Postgres. New `make db-down/db-up/redis-down/redis-up/deps`, `docs/RESILIENCE.md`. contract-0.5.0, api 0.10.0. 147 API + 4 ranker tests pass. | Phase 11 (observability) |
 | 2026-12-04 | 11 | Observability. Prometheus (:9090, 5 s scrapes of API and ranker, 6 alert rules) and Grafana (:3000, anonymous view, provisioned dashboard "NeuraHack: platform health": trust row, per-area priority/confidence/input delay, HTTP rate/latency/status by route, pipeline). New metrics: HTTP per route template, breaker state, read-only, queue and per-DMA gauges read at scrape time, ranker service counters. Checked live: Scenario C delays (3.47 h / 7.92 h), DB down turns the tile red and fires ApiReadOnly + DependencyDown. `docs/OBSERVABILITY.md`. 149 API + 4 ranker tests pass. | Phase 12 (load test) |
+| 2026-12-04 | 12 | Load test with Locust (`make loadtest`): 80 % queue, 20 % detail/explain/cases, 1 s pacing (one user ≈ ten UI screens). 10/25/50 users × 2 min: 0 errors in 10,120 requests, p95 9 ms, p99 ≤ 21 ms, throughput = users. Stress 200 users: 199 req/s, 0 errors, p95 15 ms, p99 290 ms, API at ~70 % of one core (single uvicorn worker is the limit; DB/Redis near idle). No fixes needed. `docs/LOADTEST.md`, Grafana screenshot 19. | Phase 13 (scenario replay verification) |

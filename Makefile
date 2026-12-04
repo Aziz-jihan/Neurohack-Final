@@ -100,8 +100,8 @@ export-mocks:    ## Regenerate docs/mocks/*.json from real API output (throwaway
 	rm -f docs/mocks/*.json
 	cp generated/mocks/*.json docs/mocks/
 
-loadtest:        ## Run Locust (Phase 12)
-	@echo "Not implemented yet (Phase 12)"
+loadtest:        ## Locust at 10/25/50 users, 2 min each (make loadtest DURATION=30s USERS="10")
+	loadtest/run.sh $(or $(DURATION),2m) $(or $(USERS),10 25 50)
 
 clean:           ## Stop the stack and delete its database volume
 	docker compose down --volumes
