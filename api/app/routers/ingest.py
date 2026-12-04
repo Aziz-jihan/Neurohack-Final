@@ -6,6 +6,7 @@ from app import db
 from app.config import settings
 from app.history.generator import generate_history
 from app.ingest import pipeline
+from app.ranking import queue as rq
 
 router = APIRouter(prefix="/api", tags=["ingest"])
 
@@ -30,22 +31,27 @@ async def ingest_upload(source: str, file: UploadFile):
     data = await file.read(settings.max_upload_bytes + 1)
     if len(data) > settings.max_upload_bytes:
         _bad("file_too_large", f"limit is {settings.max_upload_bytes} bytes", 413)
-    return pipeline.ingest_bytes(source, data, file.filename or "upload", origin="upload").to_dict()
+    res = pipeline.ingest_bytes(source, data, file.filename or "upload", origin="upload").to_dict()
+    # Re-rank only when something new was accepted (a fully rejected file changes nothing).
+    rr = rq.rerank_safe() if res["accepted"] else {"rerank_triggered": False}
+    return {**res, **rr}
 
 
 @router.post("/replay/{scenario}")
 def replay(scenario: str):
     try:
-        return {"scenario": scenario.upper(), **_summary(pipeline.replay(scenario))}
+        out = {"scenario": scenario.upper(), **_summary(pipeline.replay(scenario))}
     except pipeline.UnknownSource as exc:
         _bad("unknown_scenario", str(exc), 404)
+    return {**out, **rq.rerank_safe()}
 
 
 @router.post("/reset")
 def reset():
     """Demo only: clear everything and reload the baseline plus generated history."""
     results = pipeline.reset(with_history=False)
-    return {"reset": True, **_summary(results), "history": generate_history()}
+    out = {"reset": True, **_summary(results), "history": generate_history()}
+    return {**out, **rq.rerank_safe()}
 
 
 @router.get("/history/summary")

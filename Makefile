@@ -1,8 +1,8 @@
 # NeuraHack command platform. Run `make help` for targets.
-.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation analyze validate loadtest clean
+.PHONY: help up down logs ps health test seed replay reset ingest ingest-invalid rejections history export-validation analyze queue rerank ranker-down ranker-up validate loadtest clean
 
 help:            ## List targets
-	@grep -E '^[a-z]+:.*##' Makefile | sed 's/:.*##/ -/'
+	@grep -E '^[a-z-]+:.*##' Makefile | sed 's/:.*##/ -/'
 
 up:              ## Build and start the stack
 	docker compose up -d --build
@@ -20,8 +20,9 @@ health:          ## Check liveness and readiness
 	@curl -fsS localhost:8000/health && echo
 	@curl -fsS localhost:8000/ready && echo
 
-test:            ## Run API tests inside the container
+test:            ## Run API and ranker tests inside their containers
 	docker compose exec api pytest -q
+	docker compose exec ranker pytest -q
 
 INGEST = docker compose exec api python -m app.ingest.cli
 HOST_UID := $(shell id -u):$(shell id -g)
@@ -45,8 +46,23 @@ ingest-invalid:  ## Demo: ingest invalid_ingest.csv and show every rejection
 rejections:      ## Show the latest ingest rejections
 	$(INGEST) rejections
 
-analyze:         ## Run the four intelligence roles and print a summary table
+analyze:         ## Run roles + fusion + ranking; print roles, fused results and the queue
 	$(INGEST) analyze
+
+queue:           ## Print the current ranked queue with crew suggestions
+	$(INGEST) queue
+
+rerank:          ## Rank the newest fusion run again (e.g. after restarting the ranker)
+	$(INGEST) queue --rerank
+
+ranker-down:     ## Resilience demo: stop the ranker service, then re-rank (fallback mode)
+	docker compose stop ranker
+	$(INGEST) queue --rerank
+
+ranker-up:       ## Start the ranker service again and re-rank (back to model mode)
+	docker compose start ranker
+	@sleep 2
+	$(INGEST) queue --rerank
 
 validate:        ## Offline role validation (needs the baseline loaded): writes generated/validation/report.json
 	$(INGEST) validate

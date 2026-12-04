@@ -4,6 +4,9 @@ services:
   api:
     build:
       secrets: [extra_ca]
+  ranker:
+    build:
+      secrets: [extra_ca]
   ui:
     build:
       secrets: [extra_ca]

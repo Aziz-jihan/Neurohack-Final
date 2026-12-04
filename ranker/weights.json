@@ -1,0 +1,5 @@
+{
+  "version": "ranker-weighted-1.0.0",
+  "method": "weighted sum of fused factors (hand-set, documented; not learned)",
+  "weights": {"loss_risk": 0.35, "impact": 0.25, "sla_urgency": 0.15, "report_signal": 0.25}
+}

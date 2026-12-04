@@ -1,5 +1,5 @@
-# Phase 0 stack: db, redis, api, ui.
-# ranker, prometheus and grafana are added in Phases 5 and 11.
+# Stack: db, redis, ranker, api, ui. prometheus and grafana are added in Phase 11.
+# The ranker can be stopped (`make ranker-down`) to demo the API's fallback ranker.
 name: neurahack
 
 services:
@@ -25,6 +25,11 @@ services:
       timeout: 3s
       retries: 10
 
+  ranker:
+    build: ./ranker
+    ports:
+      - "8001:8001"
+
   api:
     build:
       context: .
@@ -32,6 +37,7 @@ services:
     environment:
       NH_DATABASE_URL: ${NH_DATABASE_URL:-postgresql://neurahack:neurahack@db:5432/neurahack}
       NH_REDIS_URL: ${NH_REDIS_URL:-redis://redis:6379/0}
+      NH_RANKER_URL: ${NH_RANKER_URL:-http://ranker:8001}
     volumes:
       - ./Data_Pack:/data/Data_Pack:ro
       - ./generated:/data/generated
@@ -40,6 +46,7 @@ services:
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
+      ranker: {condition: service_started, required: false}   # API runs without it (fallback ranker)
 
   ui:
     build: ./ui

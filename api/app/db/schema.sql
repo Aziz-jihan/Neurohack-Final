@@ -215,3 +215,27 @@ CREATE TABLE IF NOT EXISTS fusion_results (
     policy_version  TEXT NOT NULL,
     PRIMARY KEY (run_id, dma_id)
 );
+
+-- Phase 5: ranked queue snapshots (one per re-rank). The newest is also cached in Redis.
+-- queue_items lets rank freezing look back for a DMA's last non-degraded priority.
+CREATE TABLE IF NOT EXISTS queue_snapshots (
+    snapshot_id    BIGSERIAL PRIMARY KEY,
+    run_id         BIGINT REFERENCES role_runs(run_id) ON DELETE CASCADE,
+    data_as_of     TIMESTAMPTZ NOT NULL,
+    computed_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ranker_mode    TEXT NOT NULL,          -- model | fallback
+    ranker_version TEXT NOT NULL,
+    payload        JSONB NOT NULL          -- the full /api/queue response
+);
+
+CREATE TABLE IF NOT EXISTS queue_items (
+    snapshot_id    BIGINT NOT NULL REFERENCES queue_snapshots(snapshot_id) ON DELETE CASCADE,
+    dma_id         TEXT NOT NULL,
+    rank           INT NOT NULL,
+    priority       DOUBLE PRECISION NOT NULL,   -- as shown (frozen value when rank_frozen)
+    priority_live  DOUBLE PRECISION NOT NULL,   -- what this run computed
+    degraded       BOOLEAN NOT NULL,
+    rank_frozen    BOOLEAN NOT NULL,
+    suggested_crew TEXT,
+    PRIMARY KEY (snapshot_id, dma_id)
+);

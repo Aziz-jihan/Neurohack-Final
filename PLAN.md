@@ -216,13 +216,15 @@ Full write-up: `docs/FUSION.md`.
 - [x] Unit test for each rule + scenario A–E + role-down + safe-wording tests (`tests/test_fusion.py`)
 
 ### Phase 5: Ranking & crew suggestion (P2, 3:00–4:00)
-- [ ] Ranker service: weighted priority with factor breakdown
-- [ ] (Optional) LightGBM-tuned weights, documented as synthetic
-- [ ] Fallback ranker in API on timeout/down → `ranker_mode=fallback` + review_required + banner
-- [ ] Rank freezing for stale DMAs with `frozen_at`
-- [ ] Greedy crew suggestion by skill; human confirms
-- [ ] Re-rank after every ingest/replay; cached in Redis
-- [ ] Versions on every item (model, policy, ranker_mode, computed_at)
+Full write-up: `docs/RANKING.md`.
+- [x] Ranker service (`ranker/`, container :8001): weighted priority with factor breakdown (`contributions`), versioned weights file
+- [ ] (Optional) LightGBM-tuned weights: skipped (no real outcome labels); documented in RANKING.md
+- [x] Fallback ranker in API on timeout (500 ms) / down / bad answer → `ranker_mode=fallback` + review_required on every item + banner; auto-switch back on the next `GET /api/queue` (≤ 15 s re-check); `make ranker-down` / `ranker-up`
+- [x] Rank freezing for stale DMAs with `frozen_at` (priority from the last snapshot where the DMA was not degraded; `priority_live` still shown)
+- [x] Greedy crew suggestion by skill, shift, capacity, home zone; reasons when none free; human confirms
+- [x] Re-rank after every accepted ingest/replay/reset (API + CLI); snapshots in `queue_snapshots`/`queue_items`, newest cached in Redis
+- [x] Versions on every item (model, policy, ranker_mode, ranker_version, computed_at, data_as_of)
+- [x] Real `GET /api/queue`, `GET /api/crews`, `POST /api/queue/rerank`; ranker in `/ready` (non-critical)
 
 ### Phase 6: Case workflow & audit (3:30–4:30)
 - [ ] States: NEW → ASSIGNED → ACKNOWLEDGED → IN_PROGRESS → RESOLVED / CLOSED_FALSE_POSITIVE; ESCALATED from any open state
@@ -269,7 +271,7 @@ Full write-up: `docs/FUSION.md`.
 - [ ] RESILIENCE.md with trigger commands, expected behaviour, screenshots
 
 ### Phase 11: Observability
-- [~] `/health` and `/ready` (DB, Redis done; ranker check in Phase 5). `/metrics` endpoint live
+- [x] `/health` and `/ready` (DB, Redis required; ranker reported, non-critical). `/metrics` endpoint live
 - [ ] HTTP latency/error metrics per route
 - [ ] `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total`, `ranker_mode`, `case_transitions_total`, `dma_data_freshness_seconds`
 - [ ] JSON logs with event/dma_id/case_id/run_id; PII redaction
@@ -452,3 +454,4 @@ Full write-up: `docs/FUSION.md`.
 | 2026-12-04 | 2 | History generator (35 days/DMA, seeded, labelled `generated`, real rows untouched), wired into seed/reset; validation-only injected dataset + export; `/api/history/summary`; DATA_NOTE.md. Fixed a ~4 % consumption step at the generated/real boundary. 39 tests pass. | Phase 3 (intelligence roles) |
 | 2026-12-04 | 3 | Four roles (temporal, hydraulic, reports, impact) as pure functions of a data-clock snapshot; isolated role engine with persistence, report annotations, `/api/analysis/*`, `make analyze`; validation harness (`make validate`) + VALIDATION.md. Scenarios A–E verified. Fixed: demand-surge mislabel on MDP-007 baseline. 64 tests pass. | Phase 4 (fusion policy) |
 | 2026-12-04 | 4 | Fusion policy F1–F8 with explicit confidence formula, stored per run, logged + counted; scenarios A–E and role-down verified; docs/FUSION.md. Narrowed F6 after it flagged MDP-007 on a stale pressure event. 84 tests pass. | Phase 5 (ranker service, fallback, rank freeze, crews) |
+| 2026-12-04 | 5 | Ranker service container (weighted, versioned weights, factor breakdown) + API fallback (timeout/down/bad answer → fallback mode, review on every item, banner, auto-recovery); rank freezing from the last non-degraded snapshot; greedy crew suggestion (skill, shift, capacity, zone, reasons); re-rank after every ingest/replay/reset with Postgres snapshots + Redis cache; real `/api/queue`, `/api/crews`, `/api/queue/rerank`; ranker in `/ready`; RANKING.md. Verified live: baseline, B, C, ranker stop → fallback → restart → model. 100 API + 4 ranker tests pass. | Phase 6 (case workflow & audit) |

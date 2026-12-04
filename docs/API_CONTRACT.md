@@ -37,7 +37,7 @@ the whole team's agreement and a version bump here.
 | Method | Path | Response |
 |---|---|---|
 | GET | `/health` | `{"status":"ok","api_version":"…"}` (liveness) |
-| GET | `/ready` | 200 `{"status":"ready","checks":{"db":{"ok":true},"redis":{"ok":true},"ranker":{"ok":true}}}`, or 503 with the same shape |
+| GET | `/ready` | 200 `{"status":"ready","checks":{"db":{"ok":true},"redis":{"ok":true},"ranker":{"ok":true,"model_version":"…","critical":false,"mode":"model"}}}`, or 503 with the same shape when **db or redis** is down. The ranker is reported but not required (`critical:false`, `mode:"fallback"` when it is down) |
 | GET | `/metrics` | Prometheus text format |
 
 ### Ingest & replay
@@ -51,7 +51,9 @@ the whole team's agreement and a version bump here.
  "warnings":[]}
 ```
 `row_no` is the 1-based line in the CSV (header = 1), or the item index for JSON. Bad rows never stop the file.
-`rerank_triggered` is added in Phase 5.
+Since Phase 5 the response also carries `rerank_triggered` (true when ≥1 row was accepted) and, when it ran,
+`queue: {snapshot_id, data_as_of, ranker_mode, degraded_dmas, top:[{rank,dma_id,priority,pattern,suggested_crew}]}`
+(or `rerank_error`). `/api/replay/{s}` and `/api/reset` add the same keys.
 
 **POST `/api/replay/{scenario}`** (`A`–`E`, case-insensitive; unknown → 404):
 `{"scenario":"B","accepted":11,"rejected":0,"runs":[<ingest result>, …]}`
@@ -66,24 +68,44 @@ the whole team's agreement and a version bump here.
 **POST `/api/analysis/run`**: runs all roles at the data clock. `{"run_id","as_of","role_status":{"temporal":"ok",…},"unresolved_reports":[…]}` (409 if no data loaded)
 **GET `/api/analysis/latest?dma_id=`**: `{"run_id","as_of","role_status","summary","dmas":{dma_id:{role:{score,confidence,freshness,pattern_tags,evidence,model_version}}}}`
 
-### Queue
-**GET `/api/queue`** — see `mocks/queue.json`.
+### Queue (real since Phase 5)
+**GET `/api/queue`** — newest queue snapshot, served from Redis (`served_from`: `cache` | `db` | `computed` | `rerank`).
+Re-ranked automatically after every ingest / replay / reset. At most every `ranker_recheck_seconds` (15 s) the
+API re-checks the ranker; if it has come back or gone away, the stored fusion run is ranked again.
+409 `no_data` when nothing is loaded; 503 when there is no cached queue and the DB is down.
 ```
 {
-  data_as_of, computed_at, policy_version, model_version, ranker_mode,
+  data_as_of, computed_at, run_id, snapshot_id, served_from,
+  policy_version, model_version, ranker_mode, ranker_version, ranker_error, ranker_weights,
+  role_status: {role: "ok" | "disabled" | "failed: …"},
   degraded_dmas: [dma_id],
+  banners: [{code: "ranker_fallback"|"stale_data"|"role_unavailable", level, message, dmas?, roles?}],
+  auto_dispatch: false,
+  crews: [{crew_id, crew_name, crew_type, shift, status, on_shift, available, base_zone_code,
+           max_jobs_per_shift, suggested_jobs: [dma_id]}],
   items: [{
-    rank, dma_id, dma_name, priority, confidence, review_required,
-    pattern, next_step, headline,
-    factors: {loss_risk, impact, sla_urgency, report_signal},   // each 0-1, weighted contributions
-    roles: {temporal|hydraulic|reports|impact: {score, confidence, freshness, status}},
-    caveats: [string], conflicts: [string],
-    frozen_at: ts|null,          // set when rank is frozen due to stale data
-    case_id: string|null,
-    suggested_crew: string|null   // suggestion only; a human confirms
+    rank, dma_id, dma_name,
+    priority,          // what the queue is sorted by (the frozen value when rank_frozen)
+    priority_live,     // what this run computed
+    contributions: {loss_risk, impact, sla_urgency, report_signal},   // weight x factor; sums to priority_live
+    factors:       {loss_risk, impact, sla_urgency, report_signal},   // raw 0-1 factors from fusion
+    confidence, confidence_parts, review_required, review_reasons: ["fusion: F2, F8", "ranker_fallback"],
+    pattern, next_step, headline, caveats, conflicts, alternatives, rules_fired,
+    roles: {temporal|hydraulic|reports|impact: {score, confidence, freshness, status, tags}},
+    degraded, frozen_at: ts|null,   // last good data time when inputs are stale/offline
+    rank_frozen, frozen_from: {snapshot_id, rank, data_as_of, priority}|null,
+    case_id: null,                  // Phase 6
+    suggested_crew: crew_id|null,   // suggestion only; a human confirms
+    crew_suggestion: {crew_id, crew_name?, crew_type?, slot?: "1/2", status: "suggested"|"no_crew_available"|"not_needed",
+                      needs_human_confirmation, reason},
+    human_decides: [string], auto_dispatch: false,
+    model_version, policy_version, ranker_mode, ranker_version, computed_at, data_as_of
   }]
 }
 ```
+In `fallback` mode every item has `review_required: true` and a `ranker_fallback` banner is present.
+**POST `/api/queue/rerank?full=false`** — rank the newest fusion run again (`full=true` also re-runs roles + fusion).
+Returns the snapshot summary plus `ranker_mode`, `ranker_error`.
 
 ### DMA detail
 **GET `/api/dma/{dma_id}`** — see `mocks/dma_detail.json`. Contains the full queue item plus:
@@ -135,4 +157,6 @@ RESOLVED / CLOSED_FALSE_POSITIVE --reopen--> NEW
 "Open" = NEW, ASSIGNED, ACKNOWLEDGED, IN_PROGRESS, ESCALATED.
 
 ### Crews
-**GET `/api/crews`**: `{"items":[{crew_id, name, skill, shift, available}], "suggestions":[{dma_id, crew_id, reason}]}`
+**GET `/api/crews`** (real since Phase 5): crews at the data clock plus the queue's suggestions.
+`{"data_as_of","snapshot_id","items":[{crew_id, name, skill, shift, status, on_shift, available, base_zone_code, max_jobs_per_shift, suggested_jobs}], "suggestions":[{rank, dma_id, next_step, crew_id|null, status, reason, needs_human_confirmation:true}]}`
+(items whose next step is `monitor` are left out of `suggestions`).

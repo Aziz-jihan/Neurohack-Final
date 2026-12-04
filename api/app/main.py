@@ -1,6 +1,6 @@
 """FastAPI entry point.
 
-Health/readiness, Prometheus /metrics, real ingest endpoints (Phase 1), plus mock endpoints that follow docs/API_CONTRACT.md,
+Health/readiness, Prometheus /metrics, real ingest endpoints (Phase 1), plus the ranked queue (Phase 5), plus mock endpoints that follow docs/API_CONTRACT.md,
 so the UI can be built against the frozen contract before the real pipeline exists.
 Mock responses carry "mock": true and are replaced phase by phase.
 """
@@ -20,6 +20,8 @@ from app.config import settings
 from app.health import check_db, check_redis
 from app.routers import analysis as analysis_router
 from app.routers import ingest as ingest_router
+from app.routers import queue as queue_router
+from app.ranking import client as ranker_client
 
 logging.basicConfig(level=logging.INFO, format='{"ts":"%(asctime)s","level":"%(levelname)s","logger":"%(name)s","msg":%(message)s}')
 log = logging.getLogger("api")
@@ -39,6 +41,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(title="NeuraHack NRW Command Platform API", version=settings.api_version, lifespan=lifespan)
 app.include_router(ingest_router.router)
 app.include_router(analysis_router.router)
+app.include_router(queue_router.router)
 app.mount("/metrics", make_asgi_app())
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
@@ -65,20 +68,18 @@ def health():
 
 @app.get("/ready")
 def ready():
-    """Readiness: dependencies reachable. Ranker check is added in Phase 5."""
-    checks = {"db": check_db(), "redis": check_redis()}
-    ok = all(c["ok"] for c in checks.values())
+    """Readiness: DB and Redis are required. The ranker is reported but not required:
+    without it the API keeps serving with the fallback ranker."""
+    rk = ranker_client.health()
+    checks = {"db": check_db(), "redis": check_redis(),
+              "ranker": {**rk, "critical": False, "mode": "model" if rk["ok"] else "fallback"}}
+    ok = checks["db"]["ok"] and checks["redis"]["ok"]
     if not ok:
         raise HTTPException(status_code=503, detail={"status": "degraded", "checks": checks})
     return {"status": "ready", "checks": checks}
 
 
 # ---- Mock endpoints (contract-shaped) ----
-
-@app.get("/api/queue")
-def queue():
-    return _mock("queue")
-
 
 @app.get("/api/status")
 def status():

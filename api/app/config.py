@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NH_", env_file=".env", extra="ignore")
 
     # --- Versions (exposed in every API response) ---
-    api_version: str = "0.4.0"
+    api_version: str = "0.5.0"
     policy_version: str = "fusion-1.0.0"
     model_version: str = "roles-1.0.0"
 
@@ -21,6 +21,8 @@ class Settings(BaseSettings):
     redis_url: str = "redis://redis:6379/0"
     ranker_url: str = "http://ranker:8001"
     ranker_timeout_ms: int = 500
+    ranker_recheck_seconds: float = 15.0  # GET /api/queue re-checks the ranker at most this often
+    queue_cache_key: str = "nh:queue:latest"  # Redis key (schema name appended, so tests never collide)
     db_schema: str = "public"  # tests use an isolated schema
     data_pack_dir: str = "/data/Data_Pack"  # mounted read-only by docker compose
     max_upload_bytes: int = 5_000_000
@@ -73,6 +75,15 @@ class Settings(BaseSettings):
     w_impact: float = 0.25
     w_sla_urgency: float = 0.15
     w_report_signal: float = 0.25
+
+    # --- Crew suggestion (Phase 5): which crew types can do which next step, best first ---
+    # A suggestion only; a human always confirms. "monitor" needs no crew.
+    crew_skills_for_step: dict[str, list[str]] = {
+        "acoustic_survey": ["acoustic_survey"],
+        "verify_on_site": ["acoustic_survey", "pressure_survey", "meter_audit"],
+        "pressure_check": ["pressure_survey", "acoustic_survey"],
+        "dma_data_review": ["meter_audit"],
+    }
 
     # --- Display ---
     local_tz: str = "Asia/Dhaka"

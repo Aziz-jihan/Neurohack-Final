@@ -1,8 +1,14 @@
-"""Phase 0 smoke tests: health and contract-shaped mock endpoints."""
+"""Phase 0 smoke tests: health and the contract-shaped mocks the UI is built against.
+(The real /api/queue is tested in test_ranking.py on an isolated schema.)"""
+
+import json
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
 from app.main import app
+
+MOCK_QUEUE = json.loads((Path(__file__).parents[1] / "app" / "mocks" / "queue.json").read_text(encoding="utf-8"))
 
 client = TestClient(app)
 
@@ -17,8 +23,8 @@ def test_health():
     assert r.status_code == 200 and r.json()["status"] == "ok"
 
 
-def test_queue_matches_contract():
-    body = client.get("/api/queue").json()
+def test_queue_mock_matches_contract():
+    body = MOCK_QUEUE
     for key in ("data_as_of", "policy_version", "model_version", "ranker_mode", "items"):
         assert key in body
     for item in body["items"]:
@@ -29,7 +35,7 @@ def test_queue_matches_contract():
 
 def test_low_confidence_items_require_review():
     """Contract rule F8: confidence below threshold => review_required."""
-    for item in client.get("/api/queue").json()["items"]:
+    for item in MOCK_QUEUE["items"]:
         if item["confidence"] < 0.6:
             assert item["review_required"]
 

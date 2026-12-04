@@ -25,15 +25,21 @@ OPEN_WO = {"open", "assigned", "in_progress", "escalated"}
 SLA_HORIZON_H = 72.0
 
 
-def crews_at(snapshot: Snapshot) -> list[dict]:
+def crew_availability(crews: list[dict], as_of) -> list[dict]:
+    """Crews as seen at `as_of`: available = status 'available' AND inside the shift window."""
     out = []
-    for c in snapshot.crews:
-        on_shift = c["shift_start"] <= snapshot.as_of <= c["shift_end"]
-        out.append({"crew_id": c["crew_id"], "crew_type": c["crew_type"], "status": c["status"],
-                    "on_shift": on_shift, "available": c["status"] == "available" and on_shift,
+    for c in crews:
+        on_shift = c["shift_start"] <= as_of <= c["shift_end"]
+        out.append({"crew_id": c["crew_id"], "crew_name": c.get("crew_name"), "crew_type": c["crew_type"],
+                    "status": c["status"], "shift": c.get("shift"), "on_shift": on_shift,
+                    "available": c["status"] == "available" and on_shift,
                     "base_zone_code": c["base_zone_code"], "max_jobs_per_shift": c["max_jobs_per_shift"],
                     "assignee_role": c["assignee_role"]})
     return out
+
+
+def crews_at(snapshot: Snapshot) -> list[dict]:
+    return crew_availability(snapshot.crews, snapshot.as_of)
 
 
 def assess(snapshot: Snapshot, dma_id: str, max_pop: int, crews: list[dict]) -> RoleOutput:
