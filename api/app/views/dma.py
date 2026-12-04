@@ -180,6 +180,29 @@ def explain(detail: dict, lang: str) -> dict:
     return templates.build(detail, lang)
 
 
+def _report_clusters(conn) -> list[dict]:
+    """Citizen reports in the report window before the data clock, grouped per area and place: raw count and
+    distinct complaints (R3 clusters). Placed at the report's own point, else its landmark, else the area centre."""
+    r = conn.execute("SELECT as_of FROM role_runs ORDER BY run_id DESC LIMIT 1").fetchone()
+    if not r:
+        return []
+    rows = conn.execute(
+        """SELECT cr.dma_resolved AS dma_id, COALESCE(lm.landmark, cr.landmark) AS place,
+                  AVG(COALESCE(cr.lat, lm.lat, d.centroid_lat)) AS lat, AVG(COALESCE(cr.lon, lm.lon, d.centroid_lon)) AS lon,
+                  COUNT(*) AS raw, COUNT(DISTINCT COALESCE(cr.cluster_id, cr.report_id)) AS distinct_complaints,
+                  MIN(cr.ts) AS first_at, MAX(cr.ts) AS last_at
+           FROM citizen_reports cr
+           JOIN dma d ON d.dma_id = cr.dma_resolved
+           LEFT JOIN landmarks lm ON lm.dma_id = cr.dma_resolved AND lm.landmark = cr.landmark
+           WHERE cr.ts > %s - make_interval(hours => %s) AND cr.ts <= %s
+           GROUP BY cr.dma_resolved, COALESCE(lm.landmark, cr.landmark)
+           ORDER BY raw DESC""",
+        (r["as_of"], settings.report_window_hours, r["as_of"])).fetchall()
+    z = lambda t: t.strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: E731  (stored UTC)
+    return [{**dict(x), "lat": round(x["lat"], 5), "lon": round(x["lon"], 5), "first_at": z(x["first_at"]),
+             "last_at": z(x["last_at"])} for x in rows]
+
+
 def map_layer() -> dict:
     """Areas (centroid + polygon or null) and critical sites, for the map. The last good copy is kept in Redis
     and memory (app.lastgood), so the map still draws while Postgres is down."""
@@ -191,6 +214,7 @@ def map_layer() -> dict:
                                 "FROM dma ORDER BY dma_id").fetchall()
             sites = conn.execute("SELECT site_id, name, site_type, dma_id, lat, lon FROM critical_sites "
                                  "ORDER BY site_id").fetchall()
+            clusters = _report_clusters(conn)
         return {"dmas": [dict(d) for d in dmas], "critical_sites": [{**dict(s), "type": s["site_type"]} for s in sites],
-                "served_from": "db"}
+                "report_clusters": clusters, "served_from": "db"}
     return json.loads(json.dumps(lastgood.read("map", fn), default=str))

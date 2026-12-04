@@ -159,7 +159,11 @@ endpoint fills `roles`, `feeds`, `sources`, `cases` from its last good copy (`db
 ### Map layer (Phase 8)
 **GET `/api/map`** — everything the map needs in one call:
 `{"dmas":[{dma_id, name, zone_code, centroid_lat, centroid_lon, population_est, geometry: GeoJSON|null}],
-"critical_sites":[{site_id, name, type, site_type, dma_id, lat, lon}], "served_from": "db"|"memory"}`.
+"critical_sites":[{site_id, name, type, site_type, dma_id, lat, lon}],
+"report_clusters":[{dma_id, place, lat, lon, raw, distinct_complaints, first_at, last_at}], "served_from": "db"|"memory"}`.
+`report_clusters` (added after Phase 15, additive): citizen reports in the report window before the data clock,
+grouped per area and place; `distinct_complaints` counts R3 clusters. Placed at the reports' own point, else the
+landmark, else the area centre.
 The API keeps the last good copy in memory, so the map still draws while Postgres is down.
 
 ### Status (real since Phase 7)

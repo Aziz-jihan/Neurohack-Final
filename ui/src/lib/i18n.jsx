@@ -89,6 +89,16 @@ const S = {
     confidentLive: "Confident, live",
     mustReview: "A person must review first",
     delayedFrozen: "Feed delayed, rank frozen",
+    places: "Places",
+    sitesMeaning: "Clinic or hospital, school",
+    reportsMeaning: "Citizen reports: the number is separate complaints",
+    reportsAt: "{place}: {raw} reports, {n} separate complaints, {from} to {to}",
+    disagreeTitle: "Where the signals disagree",
+    pointsToProblem: "Point to a problem",
+    seesNothing: "See nothing unusual",
+    conflictsTitle: "What does not fit",
+    alternativesTitle: "What else it could be",
+    disagreeNote: "Check these on site before deciding. Impact is left out here: it says how much is at stake, not whether something is wrong.",
     crews: "Crews",
     skill: "Skill",
     base: "Base",
@@ -285,6 +295,16 @@ const S = {
     confidentLive: "নিশ্চিত, সরাসরি",
     mustReview: "আগে একজন মানুষ যাচাই করবেন",
     delayedFrozen: "ডেটা দেরিতে, ক্রম স্থির",
+    places: "স্থান",
+    sitesMeaning: "ক্লিনিক বা হাসপাতাল, স্কুল",
+    reportsMeaning: "নাগরিক অভিযোগ: সংখ্যাটি আলাদা অভিযোগের সংখ্যা",
+    reportsAt: "{place}: {raw}টি অভিযোগ, {n}টি আলাদা, {from} থেকে {to}",
+    disagreeTitle: "যেখানে সংকেতগুলো মেলে না",
+    pointsToProblem: "সমস্যার দিকে ইঙ্গিত করে",
+    seesNothing: "অস্বাভাবিক কিছু দেখে না",
+    conflictsTitle: "যা মেলে না",
+    alternativesTitle: "আর কী হতে পারে",
+    disagreeNote: "সিদ্ধান্তের আগে সরেজমিনে যাচাই করুন। প্রভাব এখানে নেই: এটি বলে কতটা ঝুঁকি, কিছু ভুল আছে কি না তা নয়।",
     crews: "ক্রু",
     skill: "দক্ষতা",
     base: "এলাকা",
@@ -486,4 +506,35 @@ export function plainHeadline(h, i18n) {
       : `Pressure stress: ${m[1]} low-pressure event${m[1] === "1" ? "" : "s"}, last reading ${kpa} kPa at ${at}.`;
   }
   return h.replace(ISO_TS, (s) => (s.length > 10 ? i18n.stamp(s.endsWith("Z") ? s : `${s}Z`) : dayOf(s)));
+}
+
+// Fusion's conflict and alternative texts (api/app/fusion/policy.py) are a fixed set: plain English and Bangla for
+// each. An unknown text is shown as it came, so a new rule never disappears from the screen.
+const FUSION_TEXT = {
+  "A real loss hidden by the billing batch: re-check night flow over the next days.":
+    ["A real loss hidden by the billing batch. Check night flow again over the next days.", "বিলিং ব্যাচের আড়ালে সত্যিকারের ক্ষতি। আগামী কয়েক দিন রাতের প্রবাহ আবার দেখুন।"],
+  "Demand surge only: check whether night flow returns to baseline as demand falls.":
+    ["Only higher demand. Check whether night flow falls back as demand drops.", "শুধু চাহিদা বেড়েছে। চাহিদা কমলে রাতের প্রবাহ স্বাভাবিকে ফেরে কি না দেখুন।"],
+  "Demand-driven pressure drop (consumption is up), not a network fault.":
+    ["Pressure dropped because people use more water, not a fault in the pipes.", "মানুষ বেশি পানি ব্যবহার করায় চাপ কমেছে, পাইপে ত্রুটি নয়।"],
+  "Temporal role sees a billing/metering artifact, but pressure or reports still point to a problem.":
+    ["The meters look like a billing or metering error, but pressure or citizen reports still point to a problem.", "মিটার দেখে বিলিং বা মিটারিং ত্রুটি মনে হয়, কিন্তু চাপ বা নাগরিক অভিযোগ এখনো সমস্যার দিকে ইঙ্গিত করে।"],
+  "Artifact and a separate field problem at the same time.":
+    ["A billing error and a separate problem in the field, at the same time.", "একই সময়ে বিলিং ত্রুটি এবং মাঠে আলাদা একটি সমস্যা।"],
+  "Night flow and citizen reports suggest loss, but the live pressure feed shows no stress.":
+    ["Night flow and citizen reports suggest a loss, but live pressure looks normal.", "রাতের প্রবাহ ও নাগরিক অভিযোগ ক্ষতির ইঙ্গিত দেয়, কিন্তু চলমান চাপ স্বাভাবিক।"],
+  "A leak too small to drop pressure.": ["A leak too small to lower the pressure.", "এত ছোট লিক যে চাপ কমেনি।"],
+  "Inflow meter drift.": ["The inflow meter reading drifting, not the water.", "পানি নয়, প্রবাহ মিটারের রিডিং সরে গেছে।"],
+  "Physical loss signal plus a viral report wave: reports may exaggerate the scale.":
+    ["Signs of a real loss, plus a wave of shared posts: the posts may make it look bigger than it is.", "সত্যিকারের ক্ষতির লক্ষণ, সাথে শেয়ার করা পোস্টের ঢেউ: পোস্টগুলো সমস্যাকে বড় দেখাতে পারে।"],
+  "Pressure drop explained by higher demand.": ["Pressure dropped because demand is higher.", "চাহিদা বেশি বলে চাপ কমেছে।"],
+  "Local supply problem below DMA-meter level (building pump, service line).":
+    ["A problem inside a building or a single service line, below the area meter.", "এলাকার মিটারের নিচে, কোনো ভবন বা একক সংযোগ লাইনে সমস্যা।"],
+  "Repost or rumour wave on social media.": ["A wave of reposts or rumours on social media.", "সামাজিক মাধ্যমে রিপোস্ট বা গুজবের ঢেউ।"],
+  "Scheduled supply interruption not communicated.": ["A planned supply cut that people were not told about.", "পরিকল্পিত সরবরাহ বন্ধ, যা মানুষকে জানানো হয়নি।"],
+};
+
+export function plainFusion(text, lang) {
+  const known = FUSION_TEXT[text];
+  return known ? known[lang === "bn" ? 1 : 0] : text;
 }

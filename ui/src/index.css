@@ -49,6 +49,7 @@
 .cyan-map .leaflet-tooltip.area-label { background: transparent; border: 0; box-shadow: none; color: #F3F7F9;
   font-family: var(--font-sans); font-size: 15px; padding: 0; text-shadow: 0 0 3px #0E3A5B, 0 0 3px #0E3A5B, 0 0 6px #0E3A5B; }
 .cyan-map .leaflet-tooltip.area-label::before { display: none; }
+.cyan-map .map-mark { background: none; border: 0; }
 .cyan-map .leaflet-tooltip.area-label.lead { font-size: 19px; font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

@@ -56,3 +56,21 @@ export function Logo({ size = 40 }) {
     </svg>
   );
 }
+
+// Map marks for places (Phase 15 follow-up). The same SVG is drawn on the map (as a Leaflet divIcon) and in the
+// key, so the key always matches. Cross = clinic or hospital, triangle = school; ring with a number = citizen
+// reports at one place, the number being separate complaints (not raw reports).
+export const SITE_SVG = {
+  clinic: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" fill="#F3F7F9" stroke="#0E3A5B" stroke-width="1.5"/><path d="M9 4v10M4 9h10" stroke="#0E3A5B" stroke-width="3"/></svg>',
+  school: '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5 17 16.5H1Z" fill="#F3F7F9" stroke="#0E3A5B" stroke-width="1.5"/></svg>',
+};
+SITE_SVG.hospital = SITE_SVG.clinic;
+
+export function reportSvg(n, size = 30) {
+  const r = size / 2 - 2;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="#0E3A5B" stroke="#B9D7E7" stroke-width="3" stroke-dasharray="4 3"/><text x="50%" y="50%" dy=".35em" text-anchor="middle" font-size="${size * 0.45}" font-weight="700" fill="#F3F7F9" font-family="inherit">${n}</text></svg>`;
+}
+
+export function SvgMark({ svg }) {
+  return <span className="inline-block align-middle leading-none" dangerouslySetInnerHTML={{ __html: svg }} />;
+}

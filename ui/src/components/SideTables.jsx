@@ -1,11 +1,11 @@
 import { useI18n } from "../lib/i18n.jsx";
 import { crewLoad, keyCounts } from "../lib/queue.js";
-import { HollowDot, RedBox } from "./Marks.jsx";
+import { HollowDot, RedBox, SITE_SVG, SvgMark, reportSvg } from "./Marks.jsx";
 
 const TH = "border-b-[1.5px] border-shallow pb-1.5 pr-3 text-left text-[15px] font-normal text-foam";
 const TD = "py-1.5 pr-3";
 
-export function KeyTable({ items }) {
+export function KeyTable({ items, mapData }) {
   const { t, digits } = useI18n();
   const k = keyCounts(items);
   const row = (n) => (n ? "font-semibold" : "text-foam");
@@ -27,6 +27,13 @@ export function KeyTable({ items }) {
           <td className={TD}>{t("mustReview")}</td><td className="num py-1.5 text-right">{digits(k.review)}</td></tr>
         <tr className={row(k.frozen)}><td className={TD}><span className="hatch block h-3 w-9 border-2 border-paper text-paper" /></td>
           <td className={TD}>{t("delayedFrozen")}</td><td className="num py-1.5 text-right">{digits(k.frozen)}</td></tr>
+      </tbody>
+      <tbody className="border-t-[1.5px] border-shallow">
+        <tr><th scope="rowgroup" rowSpan={2} className={`${TD} align-top font-semibold text-paper text-left`}>{t("places")}</th>
+          <td className={TD}><span className="flex gap-1"><SvgMark svg={SITE_SVG.clinic} /><SvgMark svg={SITE_SVG.school} /></span></td>
+          <td className={TD}>{t("sitesMeaning")}</td><td className="num py-1.5 text-right">{digits(mapData?.critical_sites?.length || 0)}</td></tr>
+        <tr className={row(mapData?.report_clusters?.length)}><td className={TD}><SvgMark svg={reportSvg(digits(6), 28)} /></td>
+          <td className={TD}>{t("reportsMeaning")}</td><td className="num py-1.5 text-right">{digits(mapData?.report_clusters?.length || 0)}</td></tr>
       </tbody>
     </table>
   );

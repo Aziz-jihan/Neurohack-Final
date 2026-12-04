@@ -1,5 +1,5 @@
 import { api, usePoll } from "../lib/api.js";
-import { plainHeadline, useI18n } from "../lib/i18n.jsx";
+import { plainFusion, plainHeadline, useI18n } from "../lib/i18n.jsx";
 import { roleSentence } from "../lib/evidence.js";
 import { confWord, isActionable, ROLES } from "../lib/queue.js";
 import NightFlowChart from "../components/NightFlowChart.jsx";
@@ -18,6 +18,46 @@ function Bar({ v, review }) {
       <span className="block h-2.5 w-[70px] bg-mist"><span className="block h-2.5" style={{ width: `${Math.round(v * 100)}%`, background: review ? "#B7791F" : "#0E3A5B" }} /></span>
       <span className="num">{num(v)}</span>
     </span>
+  );
+}
+
+// Roles that say whether something is wrong (impact only says how much is at stake, so it is left out).
+const EVIDENCE_ROLES = ["temporal", "hydraulic", "reports"];
+const PROBLEM_SCORE = 0.3;
+
+// Shown when the evidence does not all point one way: roles split, fusion recorded a conflict, or it lists other
+// explanations. A person should see the case against the headline before committing a crew.
+function Disagreement({ d }) {
+  const { t, num, lang } = useI18n();
+  const roles = EVIDENCE_ROLES.filter((r) => d.roles?.[r]?.status === "ok");
+  const yes = roles.filter((r) => d.roles[r].score >= PROBLEM_SCORE);
+  const no = roles.filter((r) => d.roles[r].score < PROBLEM_SCORE);
+  const split = yes.length > 0 && no.length > 0;
+  const conflicts = d.conflicts || [];
+  const alternatives = d.alternatives || [];
+  if (!split && !conflicts.length && !alternatives.length) return null;
+  const roleList = (rs) => rs.map((r) => (
+    <li key={r} className="flex items-baseline gap-2"><span className="font-semibold">{t(`r_${r}`)}</span><span className="num text-quiet">{num(d.roles[r].score)}</span></li>
+  ));
+  return (
+    <section aria-labelledby="disagree" className="max-w-[80ch] border-l-4 border-ochre bg-ochre-wash py-3 pr-5 pl-5">
+      <h2 id="disagree" className="m-0 mb-2 text-[22px] font-bold">{t("disagreeTitle")}</h2>
+      {split && (
+        <div className="mb-3 grid grid-cols-2 gap-6 text-[19px] max-md:grid-cols-1">
+          <div><h3 className="m-0 mb-1 text-[17px] font-normal text-quiet">{t("pointsToProblem")}</h3><ul className="m-0 list-none p-0">{roleList(yes)}</ul></div>
+          <div><h3 className="m-0 mb-1 text-[17px] font-normal text-quiet">{t("seesNothing")}</h3><ul className="m-0 list-none p-0">{roleList(no)}</ul></div>
+        </div>
+      )}
+      {conflicts.length > 0 && (
+        <><h3 className="m-0 mb-1 text-[17px] font-normal text-quiet">{t("conflictsTitle")}</h3>
+          <ul className="m-0 mb-3 list-disc pl-5 text-[19px] leading-snug">{conflicts.map((c) => <li key={c}>{plainFusion(c, lang)}</li>)}</ul></>
+      )}
+      {alternatives.length > 0 && (
+        <><h3 className="m-0 mb-1 text-[17px] font-normal text-quiet">{t("alternativesTitle")}</h3>
+          <ul className="m-0 mb-2 list-disc pl-5 text-[19px] leading-snug">{alternatives.map((a) => <li key={a}>{plainFusion(a, lang)}</li>)}</ul></>
+      )}
+      <p className="m-0 text-[15px] text-quiet">{t("disagreeNote")}</p>
+    </section>
   );
 }
 
@@ -59,6 +99,7 @@ export default function EvidenceView({ id, queue, role, onChanged }) {
             <p className="m-0 mt-1.5 text-[15px] text-quiet">{t("plainWordsNote")}</p>
           </section>
         )}
+        <Disagreement d={d} />
         <div className="rounded border-2 border-ink bg-sheet px-5 pt-4 pb-2">
           <div className="flex flex-wrap items-baseline justify-between gap-4">
             <h2 className="m-0 text-[26px] font-bold">{t("nightFlowTitle")}</h2>

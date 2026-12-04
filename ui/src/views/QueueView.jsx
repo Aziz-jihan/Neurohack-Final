@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { api, usePoll } from "../lib/api.js";
 import { useI18n } from "../lib/i18n.jsx";
 import LeadCard from "../components/LeadCard.jsx";
@@ -5,13 +6,18 @@ import QueueTable from "../components/QueueTable.jsx";
 import MapSheet from "../components/MapSheet.jsx";
 import { CrewsTable, KeyTable } from "../components/SideTables.jsx";
 
-export function useMapData() {
-  return usePoll(api.map, 0).data;
+// Report clusters change with every replay, so reload with each new queue snapshot; keep the last copy while
+// loading so the map does not blank out.
+export function useMapData(snapshot) {
+  const last = useRef(null);
+  const { data } = usePoll(api.map, 0, [snapshot]);
+  if (data) last.current = data;
+  return last.current;
 }
 
 export default function QueueView({ queue }) {
   const { t, digits } = useI18n();
-  const mapData = useMapData();
+  const mapData = useMapData(`${queue.snapshot_id}-${queue.computed_at}`);
   const items = queue.items || [];
   const [lead, ...rest] = items;
   const pop = Object.fromEntries((mapData?.dmas || []).map((d) => [d.dma_id, d.population_est]));
@@ -32,7 +38,7 @@ export default function QueueView({ queue }) {
           <span className="text-base text-foam">{t("areasSurveyed", { n: digits(items.length), m: digits(surveyed) })}</span>
         </div>
         <MapSheet mapData={mapData} items={items} height={340} />
-        <KeyTable items={items} />
+        <KeyTable items={items} mapData={mapData} />
         <div className="border-t border-deep pt-4"><CrewsTable crews={queue.crews || []} items={items} /></div>
       </aside>
     </main>
