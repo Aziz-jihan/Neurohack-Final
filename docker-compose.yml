@@ -38,6 +38,7 @@ services:
       NH_DATABASE_URL: ${NH_DATABASE_URL:-postgresql://neurahack:neurahack@db:5432/neurahack}
       NH_REDIS_URL: ${NH_REDIS_URL:-redis://redis:6379/0}
       NH_RANKER_URL: ${NH_RANKER_URL:-http://ranker:8001}
+      NH_DISABLED_ROLES: ${NH_DISABLED_ROLES:-}   # e.g. hydraulic: resilience demo of a missing role
     volumes:
       - ./Data_Pack:/data/Data_Pack:ro
       - ./generated:/data/generated

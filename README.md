@@ -67,6 +67,9 @@ runbook, with timings, fallbacks and likely questions, is [docs/DEMO.md](docs/DE
 
 ## Tests
 
+The full testing guide, from a one-minute smoke test to a manual UI pass and failure tests, is
+[docs/TESTING.md](docs/TESTING.md).
+
 ```bash
 make test        # API (159) and ranker (4) tests inside their containers
 make validate    # role validation against the labelled set: generated/validation/report.json
@@ -89,6 +92,7 @@ make loadtest    # Locust at 10/25/50 users (docs/LOADTEST.md)
 | [RESILIENCE](docs/RESILIENCE.md) | Failures, read-only mode, demo script |
 | [OBSERVABILITY](docs/OBSERVABILITY.md) | Metrics, dashboard, alerts, logs |
 | [LOADTEST](docs/LOADTEST.md) | Load test method and results |
+| [TESTING](docs/TESTING.md) | How to test it: automated tests, validation, manual UI pass, failures, load, fresh clone |
 | [DEMO](docs/DEMO.md) | Demo runbook: setup, script, fallbacks, likely questions |
 | [Scenes deck](docs/WASA-control-scenes.pptx) | The UI scene by scene |
 | [PLAN](PLAN.md), [HANDOFF](HANDOFF.md) | Build plan and progress; state for whoever picks this up next |
@@ -96,7 +100,7 @@ make loadtest    # Locust at 10/25/50 users (docs/LOADTEST.md)
 ## Configuration
 
 Every threshold, weight and version is in `api/app/config.py` and can be overridden with an `NH_*`
-environment variable (for example `NH_DISABLED_ROLES=hydraulic make up` to demo a missing role).
+environment variable (for example `NH_DISABLED_ROLES=hydraulic make up`, then `make reset`, to demo a missing role).
 
 ### Building behind a TLS-inspecting proxy
 

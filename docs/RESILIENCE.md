@@ -14,7 +14,7 @@ weaker picture send a crew out on its own.**
 | Invalid rows in a file | `make ingest-invalid`, then `make rejections` | Bad rows rejected one by one with a reason; good rows (if any) still load | n/a | `test_ingest.py` |
 | Sensor goes stale (Scenario C) | `make replay SCENARIO=C` | "Feeds delayed in 2 areas" banner; those areas keep the rank they had at their last live data; confidence capped; last values shown with their own time | When fresh data arrives | `test_fusion.py`, `test_api.py::test_detail_scenario_c_*` |
 | Low confidence | any item with confidence < threshold | Dashed confidence line, "needs review"; crew suggestions say "confirm after review" | n/a | `test_fusion.py::test_f8_*`, `test_phase0.py` |
-| One analysis role down | `NH_DISABLED_ROLES=hydraulic make up` | "Hydraulic role unavailable" on every item, review required | Remove the setting | `test_fusion.py::test_role_down_demo` |
+| One analysis role down | `NH_DISABLED_ROLES=hydraulic make up`, then `make reset` | "Hydraulic role unavailable" on every item, review required | `make up` without it, then `make reset` | `test_fusion.py::test_role_down_demo` |
 | **Database down** | `make db-down` | Red "Database unreachable: read-only" banner, "Read-only" in the header. Queue, area detail, map, cases and status keep showing the last saved picture. Case changes are refused | `make db-up`; banner clears by itself within ~10 s | `test_resilience.py` |
 | **Redis down** | `make redis-down` | Nothing visible to the operator; the API reads from Postgres. Analyst view lists "redis unavailable" | `make redis-up` | `test_resilience.py::test_redis_down_serves_from_db_fast` |
 
