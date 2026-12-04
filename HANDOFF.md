@@ -1,8 +1,8 @@
 # Session handoff: NeuraHack 2026 NRW platform
 
 > **For the next Claude session:** read this file first, then `PLAN.md` (the master checklist +
-> progress log) and the docs it links. Phases 0–7 are done and committed. **Next is Phase 8 (UI): ask the user first.**
-> Last updated: 2026-12-04, end of Phase 7.
+> progress log) and the docs it links. Phases 0–8 are done and committed. **Next is Phase 9 (explanations EN + বাংলা): ask the user first.**
+> Last updated: 2026-12-04, end of Phase 8.
 
 ---
 
@@ -51,9 +51,11 @@ but **everything runs in the `api` container (Python 3.12)**. The `.venv` in the
   `docs/API_CONTRACT.md` if endpoints changed, and **commit locally** (author = the repo's existing
   author, message ends with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`).
   **Do not push without asking.**
-- **Frontend checkpoint:** the user wants to customise the UI themselves. **Stop and check with the
-  user before starting Phase 8 (Operator UI)**, and before touching `ui/` at all.
-  The UI is built against `docs/API_CONTRACT.md` + `docs/mocks/`.
+- **Frontend:** the UI ("WASA control") was designed with the user over 3 rounds on a Claude Design canvas
+  and built in Phase 8 (`docs/UI.md`). The user will polish or change it later: keep the design tokens in
+  `ui/src/index.css` (`@theme`) and all strings in `ui/src/lib/i18n.jsx`, and ask before redesigning anything.
+  Their design feedback so far: minimal header, red for importance (not only shades of blue), a real street map,
+  tables to structure information.
 
 ## 4. Running it
 
@@ -164,19 +166,13 @@ Data facts worth remembering: metrics are **daily**; crews: only `CREW-N1` (acou
 16:00–02:00Z, max 2 jobs) is available on the demo evening, `CREW-N2` busy, day crews off shift;
 polygons only for GUL-014 and MDP-007; SLA = `work_orders.sla_hours_remaining`.
 
-## 7. Next: Phase 8 (Operator UI) — **ask the user before starting**
+## 7. Next: Phase 9 (explanations EN + বাংলা) — **ask the user before starting**
 
-The user wants to customise the frontend themselves. Do not touch `ui/` until they say how they want to
-proceed (they may build it, or ask for a base to customise). What they need to know:
-- Contract: `docs/API_CONTRACT.md` (contract-0.2.0); samples: `docs/mocks/*.json` (real output, B/C/E variants).
-- UI checklist in `PLAN.md` §Phase 8: status bar, queue, Leaflet map (polygons for GUL-014 + MDP-007, centroids for
-  the rest, `geometry` null otherwise), evidence drawer (roles, series with generated history shaded,
-  `series.baseline` band, clusters), case actions (`allowed_actions` on each case), banners (`banners[]` on the
-  queue), Bangla toggle (Phase 9 explanations; bundle Noto Sans Bengali), role switcher.
-- The UI container is nginx serving the Vite build with `/api` proxied to the API (Phase 0 shell).
-
-If the user wants to skip ahead instead, Phases 9–13 do not depend on the UI (explanations, resilience, Grafana,
-Locust, scenario checks).
+Phase 8 is done: see `docs/UI.md` (stack, files, visual language, what is left). For Phase 9:
+- `/api/dma/{id}/explain?lang=en|bn` is still a stub. The UI currently turns the API headline into plain EN/BN
+  with regexes in `ui/src/lib/i18n.jsx` (`plainHeadline`) and builds signal sentences in `ui/src/lib/evidence.js`.
+  Phase 9 should move this into server-side templates built from evidence fields, then show them in the evidence view.
+- Audit notes and report categories are English from the API.
 
 ## 8. Later phases (see `PLAN.md` §5 for full checklists)
 
@@ -184,7 +180,7 @@ Locust, scenario checks).
 |---|---|---|
 | 6 | Case workflow & audit | states NEW→ASSIGNED→ACKNOWLEDGED→IN_PROGRESS→RESOLVED / CLOSED_FALSE_POSITIVE, ESCALATED; 409 on bad transitions; `case_audit`; Scenario E merges WO-8831 (owner `crew_lead_night` preserved); CSV audit export |
 | 7 | Real API | replace the 4 mock endpoints with real data in the `docs/API_CONTRACT.md` shapes (queue item fields are listed there); keep `mock` key absent |
-| **8** | **Operator UI** | **STOP and ask the user first — they will customise it.** Queue, Leaflet map (2 polygons + centroids), evidence drawer, case actions, degraded banners, Bangla toggle (bundle Noto Sans Bengali) |
+| 8 | Operator UI (done) | `docs/UI.md`; React 19 + Vite + Tailwind v4 + Leaflet; left: map critical sites/clusters, disagreement section, ingest panel |
 | 9 | Explanations EN + বাংলা | templates from evidence fields only; Bangla digits; Asia/Dhaka time labelled |
 | 10 | Resilience demos | ranker down, invalid ingest, stale sensor, role down (done), DB/Redis down → read-only snapshot; `docs/RESILIENCE.md` |
 | 11 | Observability | Prometheus + Grafana containers, provisioned dashboard; metrics already emitted: `ingest_rows_total`, `role_run_seconds`, `role_failures_total`, `fusion_decisions_total` |
@@ -206,6 +202,10 @@ Locust, scenario checks).
 - A degraded, low-confidence item can still take the only free crew in the greedy suggestion
   (e.g. C: GUL-014 conf 0.34 gets CREW-N1); the reason says it needs review first. Revisit if judges object.
 - Optional folder watcher for ingest not built.
+- Map tiles: CARTO basemaps now answer "API key required", so the UI uses `tile.openstreetmap.org` (attribution
+  kept; fine for a demo, not for heavy use). Tiles need internet; without it the map shows the grid and the marks.
+  The Claude Design canvas still references CARTO tiles.
+- The dev-server preview config lives in the parent folder: `../.claude/launch.json` (`ui-dev`, port 5173).
 - `/metrics` `ingest_rows_total` counts only API-process ingests (CLI runs are separate processes; they log instead).
 - `/metrics` is mounted as an ASGI sub-app: `/metrics` redirects to `/metrics/`.
 - Files written into `generated/` by the container are root-owned; the `make validate` /

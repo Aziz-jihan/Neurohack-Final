@@ -12,7 +12,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NH_", env_file=".env", extra="ignore")
 
     # --- Versions (exposed in every API response) ---
-    api_version: str = "0.7.0"
+    api_version: str = "0.8.0"
     policy_version: str = "fusion-1.0.0"
     model_version: str = "roles-1.0.0"
 

@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Design tokens: cyanotype blueprint. Change them here to restyle the whole UI. */
+@theme {
+  --font-sans: "Anek Bangla Variable", system-ui, sans-serif;
+
+  --color-paper: #F3F7F9;      /* page */
+  --color-sheet: #FFFFFF;      /* cards */
+  --color-ink: #0E3A5B;        /* Prussian blue: text, rules, solid marks */
+  --color-tide: #1F6E99;       /* links, secondary marks */
+  --color-wave: #5E9DBF;
+  --color-shallow: #8FC3DC;
+  --color-frost: #DCE9F0;      /* hairlines */
+  --color-mist: #E3EDF3;       /* empty bar track */
+  --color-quiet: #2C5878;      /* secondary text */
+  --color-foam: #B9D7E7;       /* secondary text on Prussian */
+  --color-deep: #3E6A8C;       /* rules on Prussian */
+  --color-signal: #C0362C;     /* act on this now (on paper) */
+  --color-signal-bright: #F0705F; /* act on this now (on Prussian) */
+  --color-ochre: #B7791F;      /* needs a person to review */
+  --color-ochre-bright: #F3C77A;
+  --color-ochre-wash: #FBF4E6;
+}
+
+@layer base {
+  html { background: var(--color-paper); color: var(--color-ink); }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 3px solid var(--color-ochre); outline-offset: 2px; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; opacity: 0.5; }
+}
+
+@utility num { font-variant-numeric: tabular-nums; }
+@utility wide { font-stretch: 118%; }
+@utility hatch {
+  background-image: repeating-linear-gradient(45deg, currentColor 0 2px, transparent 2px 7px);
+}
+@utility hatch-warm {
+  background-image: repeating-linear-gradient(45deg, #FBF1DE 0 10px, #F6E4C1 10px 12px);
+}
+
+/* Map: tint the street tiles Prussian blue so they read as a blueprint sheet. */
+.cyan-map { background: var(--color-ink); isolation: isolate;
+  background-image: linear-gradient(#3E6A8C55 1px, transparent 1px), linear-gradient(90deg, #3E6A8C55 1px, transparent 1px);
+  background-size: 30px 30px; }
+.cyan-map .leaflet-tile-pane { mix-blend-mode: luminosity; filter: grayscale(1) invert(1) brightness(1.05) contrast(1.35); opacity: 0.8; }
+.cyan-map .leaflet-control-attribution { background: #0E3A5BCC; color: var(--color-foam); font-size: 11px; }
+.cyan-map .leaflet-control-attribution a { color: var(--color-foam); }
+.cyan-map .leaflet-tooltip.area-label { background: transparent; border: 0; box-shadow: none; color: #F3F7F9;
+  font-family: var(--font-sans); font-size: 15px; padding: 0; text-shadow: 0 0 3px #0E3A5B, 0 0 3px #0E3A5B, 0 0 6px #0E3A5B; }
+.cyan-map .leaflet-tooltip.area-label::before { display: none; }
+.cyan-map .leaflet-tooltip.area-label.lead { font-size: 19px; font-weight: 700; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

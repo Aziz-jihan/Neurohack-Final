@@ -188,3 +188,26 @@ def explain_stub(detail: dict, lang: str) -> dict:
     return {"lang": "en", "requested_lang": lang, "text": " ".join(parts),
             "fields_used": ["headline", "caveats", "review_required"], "generator": "stub",
             "note": "Template explanations (English and Bangla) arrive in Phase 9." if lang != "en" else None}
+
+
+_MAP_LAST: dict | None = None
+
+
+def map_layer() -> dict:
+    """Areas (centroid + polygon or null) and critical sites, for the map. Keeps the last good copy so the map
+    still draws while Postgres is down."""
+    global _MAP_LAST
+    try:
+        with db.connect() as conn:
+            dmas = conn.execute("SELECT dma_id, name, zone_code, centroid_lat, centroid_lon, population_est, geometry "
+                                "FROM dma ORDER BY dma_id").fetchall()
+            sites = conn.execute("SELECT site_id, name, site_type, dma_id, lat, lon FROM critical_sites "
+                                 "ORDER BY site_id").fetchall()
+    except Exception:
+        if _MAP_LAST is not None:
+            return {**_MAP_LAST, "served_from": "memory"}
+        raise
+    body = {"dmas": [dict(d) for d in dmas],
+            "critical_sites": [{**dict(s), "type": s["site_type"]} for s in sites]}
+    _MAP_LAST = body
+    return {**body, "served_from": "db"}

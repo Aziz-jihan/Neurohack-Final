@@ -30,6 +30,11 @@ def explain(dma_id: str = DMA_ID, lang: Literal["en", "bn"] = Query("en")):
     return dma_view.explain_stub(_detail(dma_id), lang)
 
 
+@router.get("/map")
+def map_layer():
+    return dma_view.map_layer()
+
+
 @router.get("/status")
 def status():
     return status_view.build()

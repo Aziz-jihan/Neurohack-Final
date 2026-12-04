@@ -1,55 +1,55 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { api, usePoll } from "./lib/api.js";
+import { I18nContext, makeI18n } from "./lib/i18n.jsx";
+import Header from "./components/Header.jsx";
+import Banners, { ErrorPanel } from "./components/Banners.jsx";
+import QueueView from "./views/QueueView.jsx";
+import EvidenceView from "./views/EvidenceView.jsx";
+import CrewView from "./views/CrewView.jsx";
+import AnalystView from "./views/AnalystView.jsx";
 
-// Phase 0 shell: proves UI -> nginx -> API wiring against the frozen contract.
-// The real queue, map and case views are built in Phase 8.
-export default function App() {
-  const [health, setHealth] = useState(null);
-  const [queue, setQueue] = useState(null);
-  const [error, setError] = useState(null);
+const stored = (k, d) => {
+  try { return localStorage.getItem(k) || d; } catch { return d; }
+};
 
+function useHashRoute() {
+  const [hash, setHash] = useState(window.location.hash || "#/");
   useEffect(() => {
-    fetch("/health").then((r) => r.json()).then(setHealth).catch((e) => setError(String(e)));
-    fetch("/api/queue").then((r) => r.json()).then(setQueue).catch((e) => setError(String(e)));
+    const on = () => setHash(window.location.hash || "#/");
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
   }, []);
+  const m = hash.match(/^#\/dma\/([A-Za-z0-9-]+)/);
+  return m ? { name: "dma", id: m[1] } : { name: "queue" };
+}
+
+export default function App() {
+  const [lang, setLangState] = useState(() => stored("nh.lang", "en"));
+  const [role, setRoleState] = useState(() => stored("nh.role", "coordinator"));
+  const setLang = (v) => { setLangState(v); try { localStorage.setItem("nh.lang", v); } catch { /* private mode */ } };
+  const setRole = (v) => { setRoleState(v); try { localStorage.setItem("nh.role", v); } catch { /* private mode */ } };
+  const i18n = useMemo(() => makeI18n(lang), [lang]);
+  const route = useHashRoute();
+  const queue = usePoll(api.queue, 10000);
+  const offline = queue.error && queue.data;
+
+  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+
+  let body;
+  if (!queue.data && queue.error) body = <ErrorPanel error={queue.error} onRetry={queue.reload} />;
+  else if (!queue.data) body = <p className="p-10 text-xl text-quiet">{i18n.t("loading")}</p>;
+  else if (route.name === "dma") body = <EvidenceView id={route.id} queue={queue.data} role={role} onChanged={queue.reload} />;
+  else if (role === "crew") body = <CrewView queue={queue.data} onChanged={queue.reload} />;
+  else if (role === "analyst") body = <AnalystView queue={queue.data} onChanged={queue.reload} />;
+  else body = <QueueView queue={queue.data} />;
 
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: 16, maxWidth: 1100, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 20 }}>NRW / Leak Prioritization Command</h1>
-      <p>
-        API: <b>{health ? health.status : error ? "unreachable" : "…"}</b>
-        {queue && (
-          <>
-            {" · "}policy {queue.policy_version} · ranker {queue.ranker_mode}
-            {queue.mock && <b style={{ color: "#b45309" }}> · MOCK DATA</b>}
-          </>
-        )}
-      </p>
-      {queue && (
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ borderCollapse: "collapse", width: "100%" }}>
-            <thead>
-              <tr>
-                {["#", "DMA", "Pattern", "Priority", "Confidence", "Review", "Next step"].map((h) => (
-                  <th key={h} style={{ textAlign: "left", borderBottom: "1px solid #ccc", padding: 6 }}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {queue.items.map((it) => (
-                <tr key={it.dma_id}>
-                  <td style={{ padding: 6 }}>{it.rank}</td>
-                  <td style={{ padding: 6 }}>{it.dma_id}</td>
-                  <td style={{ padding: 6 }}>{it.pattern}</td>
-                  <td style={{ padding: 6 }}>{it.priority.toFixed(2)}</td>
-                  <td style={{ padding: 6 }}>{it.confidence.toFixed(2)}</td>
-                  <td style={{ padding: 6 }}>{it.review_required ? "needs review" : ""}</td>
-                  <td style={{ padding: 6 }}>{it.next_step}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </main>
+    <I18nContext.Provider value={i18n}>
+      <div className="flex min-h-screen flex-col bg-paper text-ink">
+        <Header queue={queue.data} offline={offline} role={role} setRole={setRole} lang={lang} setLang={setLang} />
+        <Banners queue={queue.data} />
+        {body}
+      </div>
+    </I18nContext.Provider>
   );
 }

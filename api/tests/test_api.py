@@ -204,3 +204,14 @@ def test_no_mock_endpoints_left(conn):
     for path in ("/api/queue", "/api/status", "/api/dma/DMA-GUL-014", "/api/cases", "/api/crews"):
         assert "mock" not in api.get(path).json(), path
     assert dma_view.TIGHT == 2.0
+
+
+# ---------- Map layer (Phase 8) ----------
+
+def test_map_layer(conn):
+    m = api.get("/api/map").json()
+    assert len(m["dmas"]) == 8 and m["served_from"] == "db"
+    gul = next(d for d in m["dmas"] if d["dma_id"] == "DMA-GUL-014")
+    assert gul["geometry"]["type"] == "Polygon" and abs(gul["centroid_lat"] - 23.7563) < 1e-6
+    assert any(d["geometry"] is None for d in m["dmas"])  # only 2 DMAs have surveyed boundaries
+    assert {s["type"] for s in m["critical_sites"]} >= {"clinic", "school"}

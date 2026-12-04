@@ -1,6 +1,6 @@
 # API Contract (frozen at Phase 0)
 
-Version: **contract-0.2.0** (Phase 7: every endpoint is real; no mocks remain in the API). The UI and backend
+Version: **contract-0.3.0** (Phase 8 adds `GET /api/map`; Phase 7: every endpoint is real, no mocks remain in the API). The UI and backend
 both build against this. Changes need the whole team's agreement and a version bump here.
 
 > `docs/mocks/*.json` are **samples of real API output** (`make export-mocks`, run in a throwaway schema):
@@ -136,6 +136,12 @@ Contains the DMA's **full queue item** (same rank/priority/confidence as the que
 ```json
 {"lang":"en","requested_lang":"bn","text":"…","fields_used":["headline","caveats","review_required"],"generator":"stub","note":"…"}
 ```
+
+### Map layer (Phase 8)
+**GET `/api/map`** — everything the map needs in one call:
+`{"dmas":[{dma_id, name, zone_code, centroid_lat, centroid_lon, population_est, geometry: GeoJSON|null}],
+"critical_sites":[{site_id, name, type, site_type, dma_id, lat, lon}], "served_from": "db"|"memory"}`.
+The API keeps the last good copy in memory, so the map still draws while Postgres is down.
 
 ### Status (real since Phase 7)
 **GET `/api/status`** — see `mocks/status.json`, `mocks/status_scenario_c.json`. Always 200 unless the code crashes:

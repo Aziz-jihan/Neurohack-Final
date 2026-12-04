@@ -246,16 +246,20 @@ Code: `api/app/cases/workflow.py`, `api/app/routers/cases.py`; contract in `docs
 - [x] `docs/mocks/` regenerated from real output (`make export-mocks`, throwaway schema; B/C/E variants); contract-0.2.0
 
 ### Phase 8: Operator UI (P3, 0:30–5:30)
-- [ ] Status bar: feed status per source, ranker mode, policy version, last refresh
-- [ ] Ranked queue: rank, DMA, pattern, priority, confidence bar, review badge, frozen icon, top factors
-- [ ] Leaflet map: polygons by priority, stale hatched/grey, critical sites, report clusters; "no geometry" handled
-- [ ] Evidence drawer: priority card, role-by-role panel, disagreement section, "humans still decide", night-flow chart (generated shaded), report clusters, EN/বাংলা toggle
-- [ ] Case actions: assign, acknowledge, escalate, resolve, close false positive (reason), audit timeline
-- [ ] Degraded mode banners and frozen-rank labels
+Design: 3 rounds on the Claude Design canvas (cyanotype blueprint, red = act now). Build: React 19 + Vite + Tailwind v4 + Leaflet; see `docs/UI.md`.
+- [x] Status bar: data time, all live / feeds delayed / backup ranking / server unreachable in the header; per-source feeds, roles and versions in the Analyst view
+- [x] Ranked queue: rank, DMA, plain headline, priority bar, confidence line (dashed = review), frozen label, factor breakdown on the lead card, crew column
+- [x] Leaflet map: polygons for the 2 surveyed DMAs, centroids for the rest ("no geometry" handled), red rings for act-now, dashed for review/degraded; OSM tiles tinted, works without tiles
+- [ ] Map: critical sites and report clusters on the map
+- [x] Evidence view: priority + factors, role-by-role table with plain sentences, "a person decides", night-flow chart (rebuilt history dashed, usual-range band), citizen reports, EN/বাংলা toggle
+- [ ] Evidence: explicit disagreement section (conflicts/alternatives) when roles disagree
+- [x] Case actions: open case, confirm crew (assign), acknowledge, start, escalate, resolve, close false positive (reason), reopen; audit timeline; actions filtered by role
+- [x] Degraded mode banners (stale data, ranker fallback, role unavailable) and frozen-rank labels
 - [ ] (Optional) ingest upload panel with rejection list
-- [ ] Safe-wording sweep
-- [ ] Role switcher (Coordinator / Crew lead / Analyst)
-- [ ] Noto Sans Bengali font bundled
+- [x] Safe-wording sweep: "suspected", "a person decides", no auto-dispatch wording anywhere
+- [x] Role switcher (Coordinator / Crew lead / Analyst), crew lead view works at phone width
+- [x] Bangla font bundled (Anek Bangla via @fontsource-variable, chosen over Noto for its width axis)
+- [x] `GET /api/map` (areas + polygons + critical sites, last good copy kept in memory) + test
 
 ### Phase 9: Explanations & Bangla
 - [ ] English template from evidence only; missing fields omitted
@@ -459,4 +463,5 @@ Code: `api/app/cases/workflow.py`, `api/app/routers/cases.py`; contract in `docs
 | 2026-12-04 | 4 | Fusion policy F1–F8 with explicit confidence formula, stored per run, logged + counted; scenarios A–E and role-down verified; docs/FUSION.md. Narrowed F6 after it flagged MDP-007 on a stale pressure event. 84 tests pass. | Phase 5 (ranker service, fallback, rank freeze, crews) |
 | 2026-12-04 | 5 | Ranker service container (weighted, versioned weights, factor breakdown) + API fallback (timeout/down/bad answer → fallback mode, review on every item, banner, auto-recovery); rank freezing from the last non-degraded snapshot; greedy crew suggestion (skill, shift, capacity, zone, reasons); re-rank after every ingest/replay/reset with Postgres snapshots + Redis cache; real `/api/queue`, `/api/crews`, `/api/queue/rerank`; ranker in `/ready`; RANKING.md. Verified live: baseline, B, C, ranker stop → fallback → restart → model. 100 API + 4 ranker tests pass. | Phase 6 (case workflow & audit) |
 | 2026-12-04 | 6 | Case workflow (state machine per contract, 409s, one open case per DMA, reason for false positive, reopen), append-only audit with CSV export, human-confirmed crew assignment, WO sync audit for Scenario E (no auto-resolve), demo case seeded on reset, queue shows cases and assigned-crew capacity; real `/api/cases*`. 118 API + 4 ranker tests pass. | Phase 7 (real API for status / DMA detail, error format, regenerate mocks) |
-| 2026-12-04 | 7 | Real `/api/dma/{id}` (queue item + same-run evidence, series with generated labels, R1's own baseline band, report clusters with PII masked, sensors with original timestamps, WOs + history, open case + audit; Redis-cached so it serves with the DB down), real `/api/status` (roles, feeds, sources, rejections, cases, problems), explain stub, one error format for all errors, mocks regenerated from real API output; contract-0.2.0. 137 API + 4 ranker tests pass. | **Stop: Phase 8 (UI) needs the user's go-ahead** |
+| 2026-12-04 | 7 | Real `/api/dma/{id}` (queue item + same-run evidence, series with generated labels, R1's own baseline band, report clusters with PII masked, sensors with original timestamps, WOs + history, open case + audit; Redis-cached so it serves with the DB down), real `/api/status` (roles, feeds, sources, rejections, cases, problems), explain stub, one error format for all errors, mocks regenerated from real API output; contract-0.2.0. 137 API + 4 ranker tests pass. | Phase 8 (UI) |
+| 2026-12-04 | 8 | Operator UI "WASA control" after 3 design rounds on the Claude Design canvas: coordinator queue (lead card, queue table, tinted OSM Leaflet map, key with live counts, crews table), evidence view (night-flow chart, four signals, reports, case timeline + role-filtered actions), crew lead phone view, analyst status + demo controls, full EN/বাংলা with Bangla digits and Dhaka time, banners for stale data / fallback. Tailwind v4 tokens in one file. New `GET /api/map`; contract-0.3.0. Checked in the browser: baseline, C, ranker down, Bangla, crew Start work, reset. 138 API + 4 ranker tests pass. | Phase 9 (explanations EN + বাংলা) |
